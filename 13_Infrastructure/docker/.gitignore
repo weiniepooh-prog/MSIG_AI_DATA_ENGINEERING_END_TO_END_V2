@@ -1,0 +1,3 @@
+# Kafka Connect credential files (created locally from .env) — never commit
+secrets/*
+!secrets/README.md

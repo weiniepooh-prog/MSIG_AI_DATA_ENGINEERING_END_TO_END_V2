@@ -1,0 +1,99 @@
+{
+  "dag_id": "msig_01_basic_etl",
+  "run_id": "dag1_basic_etl__143409",
+  "state": "success",
+  "conf": {},
+  "run_type": "manual",
+  "start": "2026-12-02T07:34:10.340148+00:00",
+  "end": "2026-12-02T07:34:35.226483+00:00",
+  "tasks": [
+    {
+      "task_id": "initialize",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 0.58,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:34:10.486746+00:00"
+    },
+    {
+      "task_id": "incremental_extract",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 2.02,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:34:12.074304+00:00"
+    },
+    {
+      "task_id": "schema_validation",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 0.71,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:34:14.956299+00:00"
+    },
+    {
+      "task_id": "raw_staging",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 1.84,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:34:16.012194+00:00"
+    },
+    {
+      "task_id": "transform",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 2.81,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:34:18.193104+00:00"
+    },
+    {
+      "task_id": "quality_gate",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 5.07,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:34:22.099137+00:00"
+    },
+    {
+      "task_id": "warehouse_publish",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 2.17,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:34:27.295055+00:00"
+    },
+    {
+      "task_id": "refresh_data_marts",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 0.66,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:34:30.545655+00:00"
+    },
+    {
+      "task_id": "reconciliation",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 0.7,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:34:32.141453+00:00"
+    },
+    {
+      "task_id": "commit_watermark",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 0.54,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:34:33.206866+00:00"
+    },
+    {
+      "task_id": "finalize",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 0.5,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:34:34.252005+00:00"
+    }
+  ]
+}

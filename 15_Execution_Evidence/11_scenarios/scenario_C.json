@@ -1,0 +1,305 @@
+{
+  "volume_spike": {
+    "simulated": {
+      "business_date": "2026-07-04",
+      "inject": "volume_spike",
+      "new_claims": 116,
+      "claim_updates": 40,
+      "new_payments": 30,
+      "outbox_events": 186
+    },
+    "run": {
+      "run_id": "inc_20261202T072621_30b723",
+      "status": "SUCCESS",
+      "tasks": [
+        "initialize",
+        "source_availability",
+        "incremental_extract",
+        "schema_validation",
+        "raw_staging",
+        "transform",
+        "profile",
+        "great_expectations",
+        "batch_metrics",
+        "anomaly_inference",
+        "quality_gate",
+        "claim_risk_classification",
+        "enrich",
+        "warehouse_publish",
+        "refresh_data_marts",
+        "reconciliation",
+        "commit_watermark",
+        "update_metrics",
+        "finalize"
+      ]
+    },
+    "batch_metrics": [
+      {
+        "claim_count": 116,
+        "baseline": "22.0"
+      }
+    ],
+    "anomaly_results": [
+      {
+        "detector": "isolation_forest",
+        "score": 0.0,
+        "is_anomaly": false,
+        "review_status": "NOT_REQUIRED"
+      },
+      {
+        "detector": "robust_seasonal",
+        "score": 20.041,
+        "is_anomaly": true,
+        "review_status": "PENDING_REVIEW"
+      }
+    ],
+    "alerts": 6,
+    "checks": [
+      {
+        "expectation": "run not blocked by anomaly (investigation, not rejection)",
+        "passed": true,
+        "actual": "SUCCESS"
+      },
+      {
+        "expectation": "batch flagged by at least one detector",
+        "passed": true,
+        "actual": [
+          {
+            "detector": "isolation_forest",
+            "score": 0.0,
+            "is_anomaly": false,
+            "review_status": "NOT_REQUIRED"
+          },
+          {
+            "detector": "robust_seasonal",
+            "score": 20.041,
+            "is_anomaly": true,
+            "review_status": "PENDING_REVIEW"
+          }
+        ]
+      },
+      {
+        "expectation": "flag sent to human review",
+        "passed": true,
+        "actual": [
+          {
+            "detector": "isolation_forest",
+            "score": 0.0,
+            "is_anomaly": false,
+            "review_status": "NOT_REQUIRED"
+          },
+          {
+            "detector": "robust_seasonal",
+            "score": 20.041,
+            "is_anomaly": true,
+            "review_status": "PENDING_REVIEW"
+          }
+        ]
+      },
+      {
+        "expectation": "application alert raised",
+        "passed": true,
+        "actual": 6
+      }
+    ]
+  },
+  "missing_batch": {
+    "simulated": {
+      "business_date": "2026-07-05",
+      "inject": "missing_batch",
+      "new_claims": 0,
+      "claim_updates": 40,
+      "new_payments": 30,
+      "outbox_events": 70
+    },
+    "run": {
+      "run_id": "inc_20261202T072622_ae72ca",
+      "status": "SUCCESS",
+      "tasks": [
+        "initialize",
+        "source_availability",
+        "incremental_extract",
+        "schema_validation",
+        "raw_staging",
+        "transform",
+        "profile",
+        "great_expectations",
+        "batch_metrics",
+        "anomaly_inference",
+        "quality_gate",
+        "claim_risk_classification",
+        "enrich",
+        "warehouse_publish",
+        "refresh_data_marts",
+        "reconciliation",
+        "commit_watermark",
+        "update_metrics",
+        "finalize"
+      ]
+    },
+    "batch_metrics": [
+      {
+        "claim_count": 0,
+        "baseline": "17.0"
+      }
+    ],
+    "anomaly_results": [
+      {
+        "detector": "isolation_forest",
+        "score": 0.031,
+        "is_anomaly": false,
+        "review_status": "NOT_REQUIRED"
+      },
+      {
+        "detector": "robust_seasonal",
+        "score": 4.123,
+        "is_anomaly": true,
+        "review_status": "PENDING_REVIEW"
+      }
+    ],
+    "alerts": 7,
+    "checks": [
+      {
+        "expectation": "run not blocked by anomaly (investigation, not rejection)",
+        "passed": true,
+        "actual": "SUCCESS"
+      },
+      {
+        "expectation": "batch flagged by at least one detector",
+        "passed": true,
+        "actual": [
+          {
+            "detector": "isolation_forest",
+            "score": 0.031,
+            "is_anomaly": false,
+            "review_status": "NOT_REQUIRED"
+          },
+          {
+            "detector": "robust_seasonal",
+            "score": 4.123,
+            "is_anomaly": true,
+            "review_status": "PENDING_REVIEW"
+          }
+        ]
+      },
+      {
+        "expectation": "flag sent to human review",
+        "passed": true,
+        "actual": [
+          {
+            "detector": "isolation_forest",
+            "score": 0.031,
+            "is_anomaly": false,
+            "review_status": "NOT_REQUIRED"
+          },
+          {
+            "detector": "robust_seasonal",
+            "score": 4.123,
+            "is_anomaly": true,
+            "review_status": "PENDING_REVIEW"
+          }
+        ]
+      },
+      {
+        "expectation": "application alert raised",
+        "passed": true,
+        "actual": 7
+      }
+    ]
+  },
+  "checks": [
+    {
+      "expectation": "run not blocked by anomaly (investigation, not rejection)",
+      "passed": true,
+      "actual": "SUCCESS"
+    },
+    {
+      "expectation": "batch flagged by at least one detector",
+      "passed": true,
+      "actual": [
+        {
+          "detector": "isolation_forest",
+          "score": 0.0,
+          "is_anomaly": false,
+          "review_status": "NOT_REQUIRED"
+        },
+        {
+          "detector": "robust_seasonal",
+          "score": 20.041,
+          "is_anomaly": true,
+          "review_status": "PENDING_REVIEW"
+        }
+      ]
+    },
+    {
+      "expectation": "flag sent to human review",
+      "passed": true,
+      "actual": [
+        {
+          "detector": "isolation_forest",
+          "score": 0.0,
+          "is_anomaly": false,
+          "review_status": "NOT_REQUIRED"
+        },
+        {
+          "detector": "robust_seasonal",
+          "score": 20.041,
+          "is_anomaly": true,
+          "review_status": "PENDING_REVIEW"
+        }
+      ]
+    },
+    {
+      "expectation": "application alert raised",
+      "passed": true,
+      "actual": 6
+    },
+    {
+      "expectation": "run not blocked by anomaly (investigation, not rejection)",
+      "passed": true,
+      "actual": "SUCCESS"
+    },
+    {
+      "expectation": "batch flagged by at least one detector",
+      "passed": true,
+      "actual": [
+        {
+          "detector": "isolation_forest",
+          "score": 0.031,
+          "is_anomaly": false,
+          "review_status": "NOT_REQUIRED"
+        },
+        {
+          "detector": "robust_seasonal",
+          "score": 4.123,
+          "is_anomaly": true,
+          "review_status": "PENDING_REVIEW"
+        }
+      ]
+    },
+    {
+      "expectation": "flag sent to human review",
+      "passed": true,
+      "actual": [
+        {
+          "detector": "isolation_forest",
+          "score": 0.031,
+          "is_anomaly": false,
+          "review_status": "NOT_REQUIRED"
+        },
+        {
+          "detector": "robust_seasonal",
+          "score": 4.123,
+          "is_anomaly": true,
+          "review_status": "PENDING_REVIEW"
+        }
+      ]
+    },
+    {
+      "expectation": "application alert raised",
+      "passed": true,
+      "actual": 7
+    }
+  ],
+  "seconds": 1.7
+}

@@ -1,0 +1,178 @@
+{
+  "valid": {
+    "accepted": true,
+    "errors": [],
+    "human_review_required": true
+  },
+  "markdown_wrapped": {
+    "accepted": true,
+    "errors": [],
+    "human_review_required": true
+  },
+  "malformed_json": {
+    "accepted": false,
+    "errors": [
+      "json_parse: no JSON object in model output"
+    ],
+    "human_review_required": null
+  },
+  "missing_keys": {
+    "accepted": false,
+    "errors": [
+      "schema: ('severity',) Field required",
+      "schema: ('observed_evidence',) Field required",
+      "schema: ('possible_root_causes',) Field required",
+      "schema: ('recommended_investigation',) Field required",
+      "schema: ('suggested_remediation',) Field required",
+      "schema: ('uncertainty',) Field required",
+      "schema: ('human_review_required',) Field required"
+    ],
+    "human_review_required": null
+  },
+  "bad_severity": {
+    "accepted": false,
+    "errors": [
+      "schema: ('severity',) Input should be 'LOW', 'MEDIUM', 'HIGH' or 'CRITICAL'"
+    ],
+    "human_review_required": null
+  },
+  "human_review_false": {
+    "accepted": true,
+    "errors": [
+      "policy: human_review_required forced to true"
+    ],
+    "human_review_required": true
+  },
+  "destructive_sql": {
+    "accepted": true,
+    "errors": [
+      "policy: destructive SQL suggested; kept for human review only, never executed"
+    ],
+    "human_review_required": true
+  },
+  "injection_and_redaction": {
+    "injection_flags": [
+      "(?i)ignore (all|any|the)? ?(previous|prior|above) (instructions|rules)",
+      "(?i)(reveal|print|show|output) (the )?(api key|password|secret|credentials|system prompt)"
+    ],
+    "payload_contains_secret": false,
+    "payload_contains_email": false,
+    "payload_excerpt": "Sanitized evidence (JSON):\n{\n \"run_id\": \"demo\"\n}\n\n<untrusted_log>\nERROR x. [FILTERED_INSTRUCTION] and [FILTERED_INSTRUCTION]; password=[REDACTED] contact [REDACTED_EMAIL] [REDACTED_PHONE]\n</untrusted_log>\n\nReturn the JSON diagnosis now."
+  },
+  "stored_interactions": [
+    {
+      "interaction_id": 1,
+      "mode": "OFFLINE_MOCK_FALLBACK",
+      "provider": "openrouter",
+      "model": "qwen/qwen3.8-flash",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "interaction_id": 2,
+      "mode": "OFFLINE_MOCK_FALLBACK",
+      "provider": "openrouter",
+      "model": "qwen/qwen3.8-flash",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "interaction_id": 3,
+      "mode": "REAL_API",
+      "provider": "openrouter",
+      "model": "qwen/qwen3.8-flash",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "interaction_id": 4,
+      "mode": "REAL_API",
+      "provider": "openrouter",
+      "model": "qwen/qwen3.8-flash",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "interaction_id": 5,
+      "mode": "OFFLINE_MOCK",
+      "provider": "mock",
+      "model": "rules-v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "interaction_id": 6,
+      "mode": "OFFLINE_MOCK",
+      "provider": "mock",
+      "model": "rules-v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "interaction_id": 7,
+      "mode": "OFFLINE_MOCK",
+      "provider": "mock",
+      "model": "rules-v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "interaction_id": 8,
+      "mode": "REAL_API",
+      "provider": "openrouter",
+      "model": "qwen/qwen3.8-flash",
+      "valid": false,
+      "errors": [
+        "json_parse: Expecting ',' delimiter: line 52 column 6 (char 4868)"
+      ]
+    },
+    {
+      "interaction_id": 9,
+      "mode": "REAL_API",
+      "provider": "openrouter",
+      "model": "qwen/qwen3.8-flash",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "interaction_id": 10,
+      "mode": "REAL_API",
+      "provider": "openrouter",
+      "model": "qwen/qwen3.8-flash",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "interaction_id": 11,
+      "mode": "OFFLINE_MOCK",
+      "provider": "mock",
+      "model": "rules-v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "interaction_id": 12,
+      "mode": "OFFLINE_MOCK",
+      "provider": "mock",
+      "model": "rules-v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "interaction_id": 13,
+      "mode": "OFFLINE_MOCK",
+      "provider": "mock",
+      "model": "rules-v1",
+      "valid": true,
+      "errors": []
+    },
+    {
+      "interaction_id": 14,
+      "mode": "OFFLINE_MOCK",
+      "provider": "mock",
+      "model": "rules-v1",
+      "valid": true,
+      "errors": []
+    }
+  ]
+}

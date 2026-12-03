@@ -1,0 +1,456 @@
+{
+  "discovery": {
+    "dags": [
+      {
+        "dag_id": "msig_01_basic_etl",
+        "is_paused": false,
+        "schedule": null,
+        "tags": [
+          "etl",
+          "msig",
+          "M1"
+        ]
+      },
+      {
+        "dag_id": "msig_02_incremental_watermark",
+        "is_paused": false,
+        "schedule": {
+          "__type": "TimeDelta",
+          "days": 0,
+          "microseconds": 0,
+          "seconds": 3600
+        },
+        "tags": [
+          "incremental",
+          "msig",
+          "M1"
+        ]
+      },
+      {
+        "dag_id": "msig_03_data_quality",
+        "is_paused": false,
+        "schedule": null,
+        "tags": [
+          "M3",
+          "msig",
+          "data-quality"
+        ]
+      },
+      {
+        "dag_id": "msig_04_main_ai_pipeline",
+        "is_paused": false,
+        "schedule": {
+          "__type": "TimeDelta",
+          "days": 1,
+          "microseconds": 0,
+          "seconds": 0
+        },
+        "tags": [
+          "msig",
+          "ai",
+          "M5",
+          "M7"
+        ]
+      },
+      {
+        "dag_id": "msig_05_model_training",
+        "is_paused": false,
+        "schedule": {
+          "__type": "CronExpression",
+          "value": "@weekly"
+        },
+        "tags": [
+          "mlops",
+          "M5",
+          "msig"
+        ]
+      }
+    ],
+    "import_errors": []
+  },
+  "dag1_basic_etl": {
+    "dag": "msig_01_basic_etl",
+    "run_id": "dag1_basic_etl__143409",
+    "conf": {},
+    "pre_action": null,
+    "state": "success",
+    "expected_state": "success",
+    "task_expectations_met": true,
+    "passed": true,
+    "tries": {},
+    "task_states": {
+      "initialize": "success",
+      "incremental_extract": "success",
+      "schema_validation": "success",
+      "raw_staging": "success",
+      "transform": "success",
+      "quality_gate": "success",
+      "warehouse_publish": "success",
+      "refresh_data_marts": "success",
+      "reconciliation": "success",
+      "commit_watermark": "success",
+      "finalize": "success"
+    }
+  },
+  "dag2_incremental_with_changes": {
+    "dag": "msig_02_incremental_watermark",
+    "run_id": "dag2_incremental_with_changes__143440",
+    "conf": {
+      "simulate_days": 1
+    },
+    "pre_action": null,
+    "state": "success",
+    "expected_state": "success",
+    "task_expectations_met": true,
+    "passed": true,
+    "tries": {},
+    "task_states": {
+      "simulate_source_activity": "success",
+      "initialize": "success",
+      "incremental_extract": "success",
+      "has_changes": "success",
+      "schema_validation": "success",
+      "raw_staging": "success",
+      "transform": "success",
+      "quality_gate": "success",
+      "warehouse_publish": "success",
+      "refresh_data_marts": "success",
+      "reconciliation": "success",
+      "commit_watermark": "success",
+      "update_metrics": "success",
+      "finalize": "success"
+    }
+  },
+  "dag2_incremental_no_changes": {
+    "dag": "msig_02_incremental_watermark",
+    "run_id": "dag2_incremental_no_changes__143516",
+    "conf": {
+      "simulate_days": 0
+    },
+    "pre_action": null,
+    "state": "success",
+    "expected_state": "success",
+    "task_expectations_met": true,
+    "passed": true,
+    "tries": {},
+    "task_states": {
+      "simulate_source_activity": "success",
+      "initialize": "success",
+      "incremental_extract": "success",
+      "has_changes": "success",
+      "schema_validation": "skipped",
+      "raw_staging": "skipped",
+      "transform": "skipped",
+      "quality_gate": "skipped",
+      "refresh_data_marts": "skipped",
+      "reconciliation": "skipped",
+      "commit_watermark": "skipped",
+      "update_metrics": "skipped",
+      "warehouse_publish": "skipped",
+      "finalize": "skipped"
+    }
+  },
+  "dag3_data_quality": {
+    "dag": "msig_03_data_quality",
+    "run_id": "dag3_data_quality__143521",
+    "conf": {},
+    "pre_action": {
+      "business_date": "2026-07-14",
+      "inject": null,
+      "new_claims": 32,
+      "claim_updates": 40,
+      "new_payments": 30,
+      "outbox_events": 102
+    },
+    "state": "success",
+    "expected_state": "success",
+    "task_expectations_met": true,
+    "passed": true,
+    "tries": {},
+    "task_states": {
+      "initialize": "success",
+      "incremental_extract": "success",
+      "raw_staging": "success",
+      "transform": "success",
+      "great_expectations": "success",
+      "profile": "success",
+      "batch_metrics": "success",
+      "quality_gate": "success",
+      "dq_checklist_report": "success",
+      "finalize": "success"
+    }
+  },
+  "dag4_main_success": {
+    "dag": "msig_04_main_ai_pipeline",
+    "run_id": "dag4_main_success__143537",
+    "conf": {
+      "mode": "INCREMENTAL"
+    },
+    "pre_action": {
+      "business_date": "2026-07-15",
+      "inject": null,
+      "new_claims": 41,
+      "claim_updates": 40,
+      "new_payments": 30,
+      "outbox_events": 111
+    },
+    "state": "success",
+    "expected_state": "success",
+    "task_expectations_met": true,
+    "passed": true,
+    "tries": {},
+    "task_states": {
+      "initialize": "success",
+      "source_availability": "success",
+      "incremental_extract": "success",
+      "schema_validation": "success",
+      "raw_staging": "success",
+      "transform": "success",
+      "batch_metrics": "success",
+      "great_expectations": "success",
+      "profile": "success",
+      "anomaly_inference": "success",
+      "quality_gate": "success",
+      "gate_branch": "success",
+      "quarantine_batch": "skipped",
+      "create_incident": "skipped",
+      "llm_diagnosis": "skipped",
+      "human_review": "skipped",
+      "claim_risk_classification": "success",
+      "notify": "skipped",
+      "mark_run_blocked": "skipped",
+      "enrich": "success",
+      "warehouse_publish": "success",
+      "refresh_data_marts": "success",
+      "reconciliation": "success",
+      "commit_watermark": "success",
+      "update_metrics": "success",
+      "finalize": "success",
+      "incident_on_failure": "skipped",
+      "llm_diagnosis_on_failure": "skipped",
+      "human_review_on_failure": "skipped",
+      "notify_on_failure": "skipped",
+      "mark_run_failed": "skipped"
+    }
+  },
+  "dag4_airflow_retry": {
+    "dag": "msig_04_main_ai_pipeline",
+    "run_id": "dag4_airflow_retry__143644",
+    "conf": {
+      "inject": "airflow_retry:transform"
+    },
+    "pre_action": {
+      "business_date": "2026-07-16",
+      "inject": null,
+      "new_claims": 27,
+      "claim_updates": 40,
+      "new_payments": 30,
+      "outbox_events": 97
+    },
+    "state": "success",
+    "expected_state": "success",
+    "task_expectations_met": true,
+    "passed": true,
+    "tries": {
+      "transform": 2
+    },
+    "task_states": {
+      "initialize": "success",
+      "source_availability": "success",
+      "incremental_extract": "success",
+      "schema_validation": "success",
+      "raw_staging": "success",
+      "transform": "success",
+      "profile": "success",
+      "great_expectations": "success",
+      "batch_metrics": "success",
+      "anomaly_inference": "success",
+      "quality_gate": "success",
+      "gate_branch": "success",
+      "quarantine_batch": "skipped",
+      "create_incident": "skipped",
+      "llm_diagnosis": "skipped",
+      "human_review": "skipped",
+      "claim_risk_classification": "success",
+      "notify": "skipped",
+      "mark_run_blocked": "skipped",
+      "enrich": "success",
+      "warehouse_publish": "success",
+      "refresh_data_marts": "success",
+      "reconciliation": "success",
+      "commit_watermark": "success",
+      "update_metrics": "success",
+      "finalize": "success",
+      "incident_on_failure": "skipped",
+      "llm_diagnosis_on_failure": "skipped",
+      "human_review_on_failure": "skipped",
+      "notify_on_failure": "skipped",
+      "mark_run_failed": "skipped"
+    }
+  },
+  "dag4_quality_gate_blocked": {
+    "dag": "msig_04_main_ai_pipeline",
+    "run_id": "dag4_quality_gate_blocked__143725",
+    "conf": {},
+    "pre_action": {
+      "business_date": "2026-07-17",
+      "inject": "dq_failure",
+      "new_claims": 31,
+      "claim_updates": 40,
+      "new_payments": 30,
+      "outbox_events": 101
+    },
+    "state": "failed",
+    "expected_state": "failed",
+    "task_expectations_met": true,
+    "passed": true,
+    "tries": {},
+    "task_states": {
+      "initialize": "success",
+      "source_availability": "success",
+      "incremental_extract": "success",
+      "schema_validation": "success",
+      "raw_staging": "success",
+      "transform": "success",
+      "profile": "success",
+      "great_expectations": "success",
+      "batch_metrics": "success",
+      "anomaly_inference": "success",
+      "quality_gate": "success",
+      "gate_branch": "success",
+      "claim_risk_classification": "skipped",
+      "enrich": "skipped",
+      "warehouse_publish": "skipped",
+      "refresh_data_marts": "skipped",
+      "quarantine_batch": "success",
+      "reconciliation": "skipped",
+      "commit_watermark": "skipped",
+      "update_metrics": "skipped",
+      "finalize": "skipped",
+      "create_incident": "success",
+      "incident_on_failure": "skipped",
+      "llm_diagnosis_on_failure": "skipped",
+      "human_review_on_failure": "skipped",
+      "llm_diagnosis": "success",
+      "notify_on_failure": "skipped",
+      "mark_run_failed": "skipped",
+      "human_review": "success",
+      "notify": "success",
+      "mark_run_blocked": "failed"
+    }
+  },
+  "dag4_technical_failure": {
+    "dag": "msig_04_main_ai_pipeline",
+    "run_id": "dag4_technical_failure__144104",
+    "conf": {
+      "inject": "fatal:reconciliation"
+    },
+    "pre_action": null,
+    "state": "failed",
+    "expected_state": "failed",
+    "task_expectations_met": true,
+    "passed": true,
+    "tries": {
+      "reconciliation": 2
+    },
+    "task_states": {
+      "initialize": "success",
+      "source_availability": "success",
+      "incremental_extract": "success",
+      "schema_validation": "success",
+      "raw_staging": "success",
+      "transform": "success",
+      "great_expectations": "success",
+      "batch_metrics": "success",
+      "profile": "success",
+      "anomaly_inference": "success",
+      "quality_gate": "success",
+      "gate_branch": "success",
+      "quarantine_batch": "skipped",
+      "create_incident": "skipped",
+      "llm_diagnosis": "skipped",
+      "human_review": "skipped",
+      "claim_risk_classification": "success",
+      "notify": "skipped",
+      "mark_run_blocked": "skipped",
+      "enrich": "success",
+      "warehouse_publish": "success",
+      "refresh_data_marts": "success",
+      "reconciliation": "failed",
+      "commit_watermark": "upstream_failed",
+      "update_metrics": "upstream_failed",
+      "finalize": "upstream_failed",
+      "incident_on_failure": "success",
+      "llm_diagnosis_on_failure": "success",
+      "human_review_on_failure": "success",
+      "notify_on_failure": "success",
+      "mark_run_failed": "failed"
+    }
+  },
+  "dag4_safe_rerun": {
+    "dag": "msig_04_main_ai_pipeline",
+    "run_id": "dag4_safe_rerun__144221",
+    "conf": {},
+    "pre_action": null,
+    "state": "success",
+    "expected_state": "success",
+    "task_expectations_met": true,
+    "passed": true,
+    "tries": {},
+    "task_states": {
+      "initialize": "success",
+      "source_availability": "success",
+      "incremental_extract": "success",
+      "schema_validation": "success",
+      "raw_staging": "success",
+      "transform": "success",
+      "profile": "success",
+      "batch_metrics": "success",
+      "great_expectations": "success",
+      "anomaly_inference": "success",
+      "quality_gate": "success",
+      "gate_branch": "success",
+      "quarantine_batch": "skipped",
+      "create_incident": "skipped",
+      "llm_diagnosis": "skipped",
+      "human_review": "skipped",
+      "claim_risk_classification": "success",
+      "notify": "skipped",
+      "mark_run_blocked": "skipped",
+      "enrich": "success",
+      "warehouse_publish": "success",
+      "refresh_data_marts": "success",
+      "reconciliation": "success",
+      "commit_watermark": "success",
+      "update_metrics": "success",
+      "finalize": "success",
+      "incident_on_failure": "skipped",
+      "llm_diagnosis_on_failure": "skipped",
+      "human_review_on_failure": "skipped",
+      "notify_on_failure": "skipped",
+      "mark_run_failed": "skipped"
+    }
+  },
+  "dag5_model_training": {
+    "dag": "msig_05_model_training",
+    "run_id": "dag5_model_training__144025",
+    "conf": {
+      "activate": false
+    },
+    "pre_action": null,
+    "state": "success",
+    "expected_state": "success",
+    "task_expectations_met": true,
+    "passed": true,
+    "tries": {
+      "train_risk_candidate": 2
+    },
+    "task_states": {
+      "prepare_history": "success",
+      "train_anomaly_candidate": "success",
+      "train_risk_candidate": "success",
+      "evaluate_candidates": "success",
+      "activate_models": "success"
+    }
+  }
+}

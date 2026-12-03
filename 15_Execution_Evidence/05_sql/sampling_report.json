@@ -1,0 +1,83 @@
+{
+  "mode": "MASKING",
+  "rows_requested": 200,
+  "destination": "INTERNAL ONLY (outputs/internal/samples) - never AI workspace",
+  "tables": {
+    "customers": {
+      "rows": 200,
+      "policy": {
+        "customer_id": "KEEP",
+        "customer_code": "KEEP",
+        "full_name": "MASK",
+        "national_id": "MASK",
+        "date_of_birth": "MASK",
+        "gender": "GENERALIZE",
+        "email": "MASK",
+        "phone_number": "MASK",
+        "address_line": "MASK",
+        "city": "GENERALIZE",
+        "province": "KEEP",
+        "region": "KEEP",
+        "occupation": "GENERALIZE",
+        "income_band": "GENERALIZE",
+        "marital_status": "GENERALIZE",
+        "registration_date": "KEEP",
+        "created_at": "KEEP",
+        "updated_at": "KEEP"
+      }
+    },
+    "policies": {
+      "rows": 200,
+      "policy": {
+        "policy_id": "KEEP",
+        "policy_number": "KEEP",
+        "customer_id": "KEEP",
+        "product_code": "KEEP",
+        "agent_id": "KEEP",
+        "application_date": "KEEP",
+        "issue_date": "KEEP",
+        "start_date": "KEEP",
+        "end_date": "KEEP",
+        "sum_assured": "KEEP",
+        "annual_premium": "KEEP",
+        "payment_frequency": "KEEP",
+        "policy_status": "KEEP",
+        "created_at": "KEEP",
+        "updated_at": "KEEP"
+      }
+    },
+    "claims": {
+      "rows": 200,
+      "policy": {
+        "claim_id": "KEEP",
+        "claim_number": "KEEP",
+        "policy_id": "KEEP",
+        "claim_type": "GENERALIZE",
+        "incident_date": "KEEP",
+        "submission_date": "KEEP",
+        "claimed_amount": "KEEP",
+        "diagnosis_code": "EXCLUDE",
+        "hospital_name": "KEEP",
+        "hospital_city": "KEEP",
+        "claim_status": "KEEP",
+        "created_at": "KEEP",
+        "updated_at": "KEEP"
+      }
+    },
+    "premium_payments": {
+      "rows": 200,
+      "policy": {
+        "payment_id": "KEEP",
+        "schedule_id": "KEEP",
+        "policy_id": "KEEP",
+        "payment_date": "KEEP",
+        "paid_amount": "KEEP",
+        "payment_method": "KEEP",
+        "payment_status": "KEEP",
+        "payment_reference": "KEEP",
+        "created_at": "KEEP",
+        "updated_at": "KEEP"
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{"_label": "SAMPLE (hand-written) — Debezium snapshot read (op=r)",
+ "key": {"claim_id": 18001},
+ "value": {"before": null,
+  "after": {"claim_id": 18001, "claim_number": "CLM-20260701-018001", "policy_id": 1204, "claim_type": "OUTPATIENT", "submission_date": 20635, "claimed_amount": "950000.00", "claim_status": "SUBMITTED"},
+  "source": {"version": "2.7.3.Final", "connector": "postgresql", "name": "msigcdc", "ts_ms": 1783000000000, "snapshot": "first", "db": "msig_ai_de", "schema": "source", "table": "claims", "txId": 9001, "lsn": 24023128},
+  "op": "r", "ts_ms": 1783000000100}}

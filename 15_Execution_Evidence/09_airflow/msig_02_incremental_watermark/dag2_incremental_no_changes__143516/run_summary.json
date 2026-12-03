@@ -1,0 +1,125 @@
+{
+  "dag_id": "msig_02_incremental_watermark",
+  "run_id": "dag2_incremental_no_changes__143516",
+  "state": "success",
+  "conf": {
+    "simulate_days": 0
+  },
+  "run_type": "manual",
+  "start": "2026-12-02T07:35:16.425963+00:00",
+  "end": "2026-12-02T07:35:20.624658+00:00",
+  "tasks": [
+    {
+      "task_id": "simulate_source_activity",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 0.47,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:35:16.508890+00:00"
+    },
+    {
+      "task_id": "initialize",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 0.53,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:35:17.542931+00:00"
+    },
+    {
+      "task_id": "incremental_extract",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 0.56,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:35:18.586738+00:00"
+    },
+    {
+      "task_id": "has_changes",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 0.12,
+      "operator": "ShortCircuitOperator",
+      "start": "2026-12-02T07:35:19.654881+00:00"
+    },
+    {
+      "task_id": "schema_validation",
+      "state": "skipped",
+      "try_number": 0,
+      "duration_s": 0,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:35:19.751207+00:00"
+    },
+    {
+      "task_id": "raw_staging",
+      "state": "skipped",
+      "try_number": 0,
+      "duration_s": 0,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:35:19.751207+00:00"
+    },
+    {
+      "task_id": "transform",
+      "state": "skipped",
+      "try_number": 0,
+      "duration_s": 0,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:35:19.751207+00:00"
+    },
+    {
+      "task_id": "quality_gate",
+      "state": "skipped",
+      "try_number": 0,
+      "duration_s": 0,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:35:19.751207+00:00"
+    },
+    {
+      "task_id": "refresh_data_marts",
+      "state": "skipped",
+      "try_number": 0,
+      "duration_s": 0,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:35:19.751207+00:00"
+    },
+    {
+      "task_id": "reconciliation",
+      "state": "skipped",
+      "try_number": 0,
+      "duration_s": 0,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:35:19.751207+00:00"
+    },
+    {
+      "task_id": "commit_watermark",
+      "state": "skipped",
+      "try_number": 0,
+      "duration_s": 0,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:35:19.751207+00:00"
+    },
+    {
+      "task_id": "update_metrics",
+      "state": "skipped",
+      "try_number": 0,
+      "duration_s": 0,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:35:19.751207+00:00"
+    },
+    {
+      "task_id": "warehouse_publish",
+      "state": "skipped",
+      "try_number": 0,
+      "duration_s": 0,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:35:19.751207+00:00"
+    },
+    {
+      "task_id": "finalize",
+      "state": "skipped",
+      "try_number": 0,
+      "duration_s": 0,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:35:19.751207+00:00"
+    }
+  ]
+}

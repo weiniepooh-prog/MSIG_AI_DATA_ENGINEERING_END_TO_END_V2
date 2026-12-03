@@ -1,0 +1,136 @@
+{
+  "database": "msig_ai_de_v2",
+  "steps": [
+    {
+      "step": "03_Database_Setup/step02_create_database_schema.py --reset",
+      "returncode": 0,
+      "seconds": 1.0,
+      "stdout_tail": "{\n  \"target\": \"LOCAL PostgreSQL db=msig_ai_de_v2\",\n  \"objects_per_schema\": {\n    \"governance\": 5,\n    \"monitoring\": 12,\n    \"source\": 13,\n    \"staging\": 25,\n    \"warehouse\": 13\n  },\n  \"roles\": [\n    \"msig_analyst\",\n    \"msig_governance_reviewer\",\n    \"msig_grafana_reader\",\n    \"msig_metadata_preparer\",\n    \"msig_monitoring_viewer\",\n    \"msig_publisher\",\n    \"msig_source_reader\",\n    \"msig_staging_processor\"\n  ],\n  \"files_applied\": [\n    \"01_create_schemas.sql\",\n    \"02_source_tables.sql\",\n    \"03_staging_tables.sql\",\n    \"04_warehouse_tables.sql\",\n    \"05_monitoring_tables.sql\",\n    \"06_governance_tables.sql\",\n    \"07_roles_and_grants.sql\"\n  ]\n}\n"
+    },
+    {
+      "step": "03_Database_Setup/step03_load_source_data.py --version v2 --size medium",
+      "returncode": 0,
+      "seconds": 1.9,
+      "stdout_tail": "{\n  \"status\": \"LOADED\",\n  \"version\": \"v2\",\n  \"size\": \"medium\",\n  \"database\": \"primary\",\n  \"rows\": {\n    \"agents\": 90,\n    \"products\": 12,\n    \"customers\": 3316,\n    \"policies\": 4200,\n    \"beneficiaries\": 6470,\n    \"premium_schedules\": 29277,\n    \"premium_payments\": 21575,\n    \"claims\": 17038,\n    \"claim_assessments\": 16336,\n    \"claim_settlements\": 14069,\n    \"claim_investigation_outcomes\": 15219\n  },\n  \"total_rows\": 127602,\n  \"classified_columns\": 117,\n  \"seconds\": 1.3\n}\n"
+    },
+    {
+      "step": "04_Data_Engineering_Fundamentals/step04_full_load.py",
+      "returncode": 0,
+      "seconds": 13.2,
+      "stdout_tail": "{\n  \"run_id\": \"full_20261202T073323_727212\",\n  \"status\": \"SUCCESS\",\n  \"tasks\": [\n    \"initialize\",\n    \"source_availability\",\n    \"incremental_extract\",\n    \"schema_validation\",\n    \"raw_staging\",\n    \"transform\",\n    \"profile\",\n    \"great_expectations\",\n    \"batch_metrics\",\n    \"anomaly_inference\",\n    \"quality_gate\",\n    \"claim_risk_classification\",\n    \"enrich\",\n    \"warehouse_publish\",\n    \"refresh_data_marts\",\n    \"reconciliation\",\n    \"commit_watermark\",\n    \"update_metrics\",\n    \"finalize\"\n  ],\n  \"reconciliation\": [\n    {\n      \"table_name\": \"customers\",\n      \"extracted_count\": 3316,\n      \"quarantined_count\": 10,\n      \"deduplicated_count\": 0,\n      \"published_count\": 3306,\n      \"difference\": 0,\n      \"status\": \"PASS\"\n    },\n    {\n      \"table_name\": \"policies\",\n      \"extracted_count\": 4200,\n      \"quarantined_count\": 48,\n      \"deduplicated_count\": 0,\n      \"published_count\": 4152,\n      \"difference\": 0,\n      \"status\": \"PASS\"\n    },\n    {\n      \"table_name\": \"premium_payments\",\n      \"extracted_count\": 21575,\n      \"quarantined_count\": 332,\n      \"deduplicated_count\": 107,\n      \"published_count\": 21136,\n      \"difference\": 0,\n      \"status\": \"PASS\"\n    },\n    {\n      \"table_name\": \"claims\",\n      \"extracted_count\": 17038,\n      \"quarantined_count\": 532,\n      \"deduplicated_count\": 213,\n      \"published_count\": 16293,\n      \"difference\": 0,\n      \"status\": \"PASS\"\n    }\n  ]\n}\n"
+    },
+    {
+      "step": "06_Data_Quality_Anomaly_Detection/step11_train_anomaly_model.py --activate",
+      "returncode": 0,
+      "seconds": 1.5,
+      "stdout_tail": "\n      \"gradual_drift_days_flagged\": \"2/77\",\n      \"post_history_tail_days_flagged\": \"0/0\"\n    },\n    \"moving_average_zscore\": {\n      \"test_period\": {\n        \"tp\": 0,\n        \"fp\": 0,\n        \"fn\": 3,\n        \"tn\": 42,\n        \"precision\": 0.0,\n        \"recall\": 0.0,\n        \"f1\": 0.0\n      },\n      \"full_period\": {\n        \"tp\": 4,\n        \"fp\": 0,\n        \"fn\": 10,\n        \"tn\": 441,\n        \"precision\": 1.0,\n        \"recall\": 0.286,\n        \"f1\": 0.444\n      },\n      \"gradual_drift_days_flagged\": \"2/77\",\n      \"post_history_tail_days_flagged\": \"0/0\"\n    },\n    \"rolling_iqr\": {\n      \"test_period\": {\n        \"tp\": 0,\n        \"fp\": 0,\n        \"fn\": 3,\n        \"tn\": 42,\n        \"precision\": 0.0,\n        \"recall\": 0.0,\n        \"f1\": 0.0\n      },\n      \"full_period\": {\n        \"tp\": 3,\n        \"fp\": 0,\n        \"fn\": 11,\n        \"tn\": 441,\n        \"precision\": 1.0,\n        \"recall\": 0.214,\n        \"f1\": 0.353\n      },\n      \"gradual_drift_days_flagged\": \"2/77\",\n      \"post_history_tail_days_flagged\": \"0/0\"\n    },\n    \"robust_seasonal\": {\n      \"test_period\": {\n        \"tp\": 2,\n        \"fp\": 3,\n        \"fn\": 1,\n        \"tn\": 39,\n        \"precision\": 0.4,\n        \"recall\": 0.667,\n        \"f1\": 0.5\n      },\n      \"full_period\": {\n        \"tp\": 12,\n        \"fp\": 22,\n        \"fn\": 2,\n        \"tn\": 419,\n        \"precision\": 0.353,\n        \"recall\": 0.857,\n        \"f1\": 0.5\n      },\n      \"gradual_drift_days_flagged\": \"8/77\",\n      \"post_history_tail_days_flagged\": \"0/0\"\n    }\n  }\n}\n"
+    },
+    {
+      "step": "08_AI_Integration/step13_train_claim_risk_model.py --activate",
+      "returncode": 0,
+      "seconds": 1.8,
+      "stdout_tail": "    [\n              931,\n              705\n            ],\n            [\n              108,\n              194\n            ]\n          ]\n        },\n        \"high_threshold\": {\n          \"threshold\": 0.3,\n          \"precision\": 0.275,\n          \"recall\": 0.0364,\n          \"f1\": 0.0643,\n          \"confusion_matrix[[tn,fp],[fn,tp]]\": [\n            [\n              1607,\n              29\n            ],\n            [\n              291,\n              11\n            ]\n          ]\n        }\n      },\n      \"train\": {\n        \"roc_auc\": 0.7726,\n        \"pr_auc\": 0.3819,\n        \"brier\": 0.1008,\n        \"base_rate\": 0.1287,\n        \"n\": 11028,\n        \"medium_threshold\": {\n          \"threshold\": 0.15,\n          \"precision\": 0.2699,\n          \"recall\": 0.6413,\n          \"f1\": 0.38,\n          \"confusion_matrix[[tn,fp],[fn,tp]]\": [\n            [\n              7148,\n              2461\n            ],\n            [\n              509,\n              910\n            ]\n          ]\n        },\n        \"high_threshold\": {\n          \"threshold\": 0.3,\n          \"precision\": 0.7219,\n          \"recall\": 0.086,\n          \"f1\": 0.1537,\n          \"confusion_matrix[[tn,fp],[fn,tp]]\": [\n            [\n              9562,\n              47\n            ],\n            [\n              1297,\n              122\n            ]\n          ]\n        }\n      }\n    }\n  },\n  \"trainer_only_eval\": {\n    \"spearman_vs_hidden_true_probability\": 0.6168\n  },\n  \"train_rows\": 11028,\n  \"test_rows\": 1938,\n  \"label_cutoff\": \"2026-04-30\"\n}\n"
+    },
+    {
+      "step": "04_Data_Engineering_Fundamentals/step05_incremental_load.py --simulate 1",
+      "returncode": 0,
+      "seconds": 3.7,
+      "stdout_tail": "SS\",\n      \"checked_at\": \"2026-12-02 07:33:42.572739+00:00\"\n    },\n    {\n      \"recon_id\": \"6\",\n      \"run_id\": \"inc_20261202T073340_c668c3\",\n      \"table_name\": \"policies\",\n      \"source_count\": \"0\",\n      \"extracted_count\": \"0\",\n      \"staged_count\": \"0\",\n      \"quarantined_count\": \"0\",\n      \"deduplicated_count\": \"0\",\n      \"published_count\": \"0\",\n      \"source_amount\": \"0.0\",\n      \"published_amount\": \"0.0\",\n      \"difference\": \"0\",\n      \"status\": \"PASS\",\n      \"checked_at\": \"2026-12-02 07:33:42.572739+00:00\"\n    },\n    {\n      \"recon_id\": \"7\",\n      \"run_id\": \"inc_20261202T073340_c668c3\",\n      \"table_name\": \"premium_payments\",\n      \"source_count\": \"30\",\n      \"extracted_count\": \"30\",\n      \"staged_count\": \"30\",\n      \"quarantined_count\": \"0\",\n      \"deduplicated_count\": \"0\",\n      \"published_count\": \"30\",\n      \"source_amount\": \"42965583.33\",\n      \"published_amount\": \"42965583.33\",\n      \"difference\": \"0\",\n      \"status\": \"PASS\",\n      \"checked_at\": \"2026-12-02 07:33:42.572739+00:00\"\n    },\n    {\n      \"recon_id\": \"8\",\n      \"run_id\": \"inc_20261202T073340_c668c3\",\n      \"table_name\": \"claims\",\n      \"source_count\": \"73\",\n      \"extracted_count\": \"73\",\n      \"staged_count\": \"73\",\n      \"quarantined_count\": \"1\",\n      \"deduplicated_count\": \"0\",\n      \"published_count\": \"72\",\n      \"source_amount\": \"5526274000.0\",\n      \"published_amount\": \"5526274000.0\",\n      \"difference\": \"0\",\n      \"status\": \"PASS\",\n      \"checked_at\": \"2026-12-02 07:33:42.572739+00:00\"\n    }\n  ]\n}\n"
+    }
+  ],
+  "runs": [
+    {
+      "run_type": "FULL",
+      "scenario": "full_load",
+      "status": "SUCCESS",
+      "gate_decision": "PASS_WITH_WARNINGS"
+    },
+    {
+      "run_type": "INCREMENTAL",
+      "scenario": "incremental_load",
+      "status": "SUCCESS",
+      "gate_decision": "PASS_WITH_WARNINGS"
+    }
+  ],
+  "reconciliation": [
+    {
+      "table_name": "customers",
+      "extracted_count": 3316,
+      "quarantined_count": 10,
+      "published_count": 3306,
+      "status": "PASS"
+    },
+    {
+      "table_name": "policies",
+      "extracted_count": 4200,
+      "quarantined_count": 48,
+      "published_count": 4152,
+      "status": "PASS"
+    },
+    {
+      "table_name": "premium_payments",
+      "extracted_count": 21575,
+      "quarantined_count": 332,
+      "published_count": 21136,
+      "status": "PASS"
+    },
+    {
+      "table_name": "claims",
+      "extracted_count": 17038,
+      "quarantined_count": 532,
+      "published_count": 16293,
+      "status": "PASS"
+    },
+    {
+      "table_name": "customers",
+      "extracted_count": 0,
+      "quarantined_count": 0,
+      "published_count": 0,
+      "status": "PASS"
+    },
+    {
+      "table_name": "policies",
+      "extracted_count": 0,
+      "quarantined_count": 0,
+      "published_count": 0,
+      "status": "PASS"
+    },
+    {
+      "table_name": "premium_payments",
+      "extracted_count": 30,
+      "quarantined_count": 0,
+      "published_count": 30,
+      "status": "PASS"
+    },
+    {
+      "table_name": "claims",
+      "extracted_count": 73,
+      "quarantined_count": 1,
+      "published_count": 72,
+      "status": "PASS"
+    }
+  ],
+  "checks": [
+    {
+      "expectation": "all V2 steps exit 0",
+      "passed": true,
+      "actual": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "expectation": "V2 full + incremental runs SUCCESS",
+      "passed": true,
+      "actual": [
+        "SUCCESS",
+        "SUCCESS"
+      ]
+    }
+  ],
+  "seconds": 23.9
+}

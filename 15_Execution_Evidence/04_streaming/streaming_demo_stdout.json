@@ -1,0 +1,112 @@
+{
+  "label": "LOCAL_LOG mode \u2014 local substitute for Kafka, not Kafka",
+  "started_at": "2026-12-02T07:27:18.889119+00:00",
+  "topic": "insurance.claims.events",
+  "partitions": 3,
+  "outbox_relay": {
+    "relay_calls": [
+      500,
+      182,
+      0
+    ],
+    "relayed_total": 682,
+    "note": "source.outbox_events is read-only here; progress kept in staging.stream_outbox_relay_progress"
+  },
+  "produced": {
+    "outbox_events": 682,
+    "synthetic_v1": 60,
+    "synthetic_v2": 5,
+    "invalid_events": 1,
+    "poison_records": 1,
+    "duplicate_retries": 3,
+    "log_end_offsets": {
+      "0": 242,
+      "1": 251,
+      "2": 259
+    }
+  },
+  "crash": {
+    "error": "crash after 40 records (offsets NOT committed)",
+    "rows_after_crash": 40,
+    "committed_offsets_after_crash": {
+      "0": 0,
+      "1": 0,
+      "2": 0
+    }
+  },
+  "restart_after_crash": {
+    "read": 752,
+    "inserted": 707,
+    "duplicates_skipped": 43,
+    "dead_lettered": 2,
+    "committed": {
+      "0": 242,
+      "1": 251,
+      "2": 259
+    },
+    "rows": 747
+  },
+  "replay_from_earliest": {
+    "read": 752,
+    "inserted": 0,
+    "duplicates_skipped": 750,
+    "dead_lettered": 2,
+    "committed": {
+      "0": 242,
+      "1": 251,
+      "2": 259
+    },
+    "rows": 747
+  },
+  "schema_versions_in_sink": {
+    "1": 742,
+    "2": 5
+  },
+  "outbox_relay_lag_s": {
+    "p50": 57.2,
+    "max": 2788.9
+  },
+  "outbox_relay_lag_note": "Outbox events were created when simulated batches ran; the relay ran later, so this lag reflects relay scheduling, not broker speed.",
+  "outbox_distinct_in_sink": 682,
+  "dlq_records": 4,
+  "dlq_reasons": [
+    "aggregate_id: 'not-an-int' is not of type 'integer'",
+    "unparseable record",
+    "aggregate_id: 'not-an-int' is not of type 'integer'",
+    "unparseable record"
+  ],
+  "expected_valid_unique_events": 747,
+  "streaming_latency": {
+    "events": 100,
+    "produce_rate_per_s": 25.0,
+    "consumer_poll_interval_ms": 50,
+    "latency_ms_p50": 31.0,
+    "latency_ms_p95": 55.6,
+    "latency_ms_max": 68.8,
+    "latency_ms_mean": 30.2
+  },
+  "batch_freshness": {
+    "successful_incremental_runs": 7,
+    "batch_run_duration_s_p50": 2.45,
+    "batch_run_duration_s_max": 23.2,
+    "last_watermark_commit": "2026-12-02 14:26:23.599726+07:00",
+    "schedules": {
+      "msig_02_incremental_watermark": "hourly",
+      "msig_04_main_ai_pipeline": "daily"
+    },
+    "worst_case_freshness_hourly_s": 3602.4,
+    "worst_case_freshness_daily_s": 86402.4,
+    "note": "Batch freshness \u2248 schedule interval + run duration; streaming \u2248 poll interval + processing."
+  },
+  "checks": {
+    "no_loss": true,
+    "no_duplicates_after_restart": true,
+    "crash_redelivery_deduplicated": true,
+    "replay_idempotent": true,
+    "producer_retry_duplicates_dropped": true,
+    "v2_events_consumed": true,
+    "invalid_and_poison_dead_lettered_each_pass": true,
+    "outbox_relay_resumes_without_rerelay": true
+  },
+  "finished_at": "2026-12-02T07:27:23.641704+00:00"
+}

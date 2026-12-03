@@ -1,0 +1,89 @@
+# Central, non-secret configuration. Secrets live only in .env (see .env.example).
+project:
+  name: MSIG_AI_DATA_ENGINEERING_END_TO_END_V2
+  disclaimer: >-
+    All data, scenarios and architecture are SYNTHETIC and for training only.
+    They do not represent MSIG Life production data, systems or policies.
+
+database:
+  schemas: [source, staging, warehouse, monitoring, governance]
+  benchmark_db_name: msig_ai_de_bench      # separate DB for 1m+ SQL benchmarks
+  airflow_meta_db_name: airflow_meta        # Airflow metadata DB, never the business DB
+  statement_timeout_ms: 120000
+
+dataset:
+  version: v1            # v1 guided | v2 capstone | v3 exploration
+  size: medium           # small (~10k) | medium (~100k) | large (~1m+)
+  history_start: "2025-01-01"
+  history_end: "2026-06-30"
+  versions:
+    v1: {seed: 42,   purpose: "Guided learning dataset"}
+    v2: {seed: 2025, purpose: "Independent capstone challenge (same schema, different patterns)"}
+    v3: {seed: 7,    purpose: "Optional exploration with controlled schema drift"}
+  sizes:
+    small:  {customers: 330,   agents: 20,   policies: 420,   claims_per_policy: 4.0}
+    medium: {customers: 3300,  agents: 90,   policies: 4200,  claims_per_policy: 4.0}
+    large:  {customers: 33000, agents: 450,  policies: 42000, claims_per_policy: 4.0}
+
+pipeline:
+  watermark_strategy: composite        # composite (updated_at, pk) | overlap
+  overlap_minutes: 10                  # used when strategy == overlap (with dedup)
+  safety_lag_seconds: 5                # upper bound = now() - lag (avoid in-flight txns)
+  incremental_tables: [customers, agents, products, policies, beneficiaries,
+                       premium_schedules, premium_payments, claims,
+                       claim_assessments, claim_settlements, claim_investigation_outcomes]
+  retry:
+    max_attempts: 3
+    base_delay_seconds: 1.0
+    max_delay_seconds: 8.0
+  task_timeout_seconds: 600
+  freshness_sla_hours: 26
+  duration_sla_seconds: 300
+
+data_quality:
+  # Policy for gate decisions. CRITICAL always blocks publication.
+  block_on: [CRITICAL]
+  allow_warnings: true                 # explicit policy: WARNING passes but is recorded
+  max_error_rate_before_critical: 0.05 # ERROR-level rule failing >5% of rows escalates to CRITICAL
+  quarantine_on: [ERROR, CRITICAL]
+
+anomaly:
+  features: [claim_count, total_claimed_amount, mean_claimed_amount, median_claimed_amount,
+             missing_rate, duplicate_rate, invalid_rate, late_arrival_rate]
+  rolling_window_days: 28
+  zscore_threshold: 3.0
+  iqr_multiplier: 1.5
+  isolation_forest:
+    n_estimators: 300
+    max_samples: auto
+    contamination: auto
+    random_state: 42
+    threshold_quantile: 0.95           # calibrated on training scores
+  train_test_split_date: "2026-03-01"  # chronological split
+
+risk_model:
+  label_cutoff_date: "2026-04-30"      # only labels known by this date are used for training
+  thresholds: {low: 0.15, high: 0.30}  # score < low => LOW, >= high => HIGH, else MEDIUM
+  random_state: 42
+
+llm:
+  timeout_seconds: 90
+  max_retries: 2
+  max_input_chars: 12000
+  temperature: 0
+
+governance:
+  ai_approved_metadata_dir: 05_AI_Assisted_SQL/ai_workspace/approved_metadata
+  rare_value_suppression_threshold: 10   # categorical values with count < k are suppressed
+  sample_default_rows: 200
+
+observability:
+  exporter_port: 9108
+  prometheus_port: 9090
+  grafana_port: 3000
+
+retention:
+  staging_run_days: 30          # raw_*/stg_*/quarantine rows of runs older than this are purged
+  runtime_run_folder_days: 30   # 13_Infrastructure/runtime/runs/<run_id>
+  monitoring_metrics_days: 180  # monitoring.metrics detail rows
+  keep_backups: 5

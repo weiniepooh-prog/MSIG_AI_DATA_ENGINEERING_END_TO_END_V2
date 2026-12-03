@@ -1,0 +1,10 @@
+# Airflow 2.10.5 image + a SEPARATE project venv (/opt/msig/.venv) used by the BashOperator tasks.
+FROM apache/airflow:2.10.5-python3.11
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /opt/msig && chown airflow:root /opt/msig
+USER airflow
+COPY --chown=airflow:root requirements.txt pyproject.toml /opt/msig/
+COPY --chown=airflow:root msig_de /opt/msig/msig_de
+RUN python -m venv /opt/msig/.venv && /opt/msig/.venv/bin/pip install --no-cache-dir -r /opt/msig/requirements.txt \
+    && /opt/msig/.venv/bin/pip install --no-cache-dir -e /opt/msig

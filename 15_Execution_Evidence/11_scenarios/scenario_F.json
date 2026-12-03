@@ -1,0 +1,136 @@
+{
+  "summary": {
+    "total": 36,
+    "passed": 36,
+    "failed": []
+  },
+  "denied_operations": [
+    {
+      "check": "privilege:msig_analyst:read customer email (PII column)",
+      "role": "msig_analyst",
+      "expected": "DENIED",
+      "actual": "DENIED",
+      "status": "PASS",
+      "detail": "permission denied for table dim_customer"
+    },
+    {
+      "check": "privilege:msig_analyst:read operational source",
+      "role": "msig_analyst",
+      "expected": "DENIED",
+      "actual": "DENIED",
+      "status": "PASS",
+      "detail": "permission denied for schema source"
+    },
+    {
+      "check": "privilege:msig_analyst:read staging quarantine payloads",
+      "role": "msig_analyst",
+      "expected": "DENIED",
+      "actual": "DENIED",
+      "status": "PASS",
+      "detail": "permission denied for schema staging"
+    },
+    {
+      "check": "privilege:msig_analyst:write to warehouse",
+      "role": "msig_analyst",
+      "expected": "DENIED",
+      "actual": "DENIED",
+      "status": "PASS",
+      "detail": "permission denied for table fact_claim"
+    },
+    {
+      "check": "privilege:msig_source_reader:write to source",
+      "role": "msig_source_reader",
+      "expected": "DENIED",
+      "actual": "DENIED",
+      "status": "PASS",
+      "detail": "permission denied for table agents"
+    },
+    {
+      "check": "privilege:msig_source_reader:read warehouse",
+      "role": "msig_source_reader",
+      "expected": "DENIED",
+      "actual": "DENIED",
+      "status": "PASS",
+      "detail": "permission denied for schema warehouse"
+    },
+    {
+      "check": "privilege:msig_staging_processor:write warehouse (must go through publisher)",
+      "role": "msig_staging_processor",
+      "expected": "DENIED",
+      "actual": "DENIED",
+      "status": "PASS",
+      "detail": "permission denied for table fact_claim"
+    },
+    {
+      "check": "privilege:msig_publisher:read operational source",
+      "role": "msig_publisher",
+      "expected": "DENIED",
+      "actual": "DENIED",
+      "status": "PASS",
+      "detail": "permission denied for schema source"
+    },
+    {
+      "check": "privilege:msig_monitoring_viewer:read quarantine payloads (PII)",
+      "role": "msig_monitoring_viewer",
+      "expected": "DENIED",
+      "actual": "DENIED",
+      "status": "PASS",
+      "detail": "permission denied for schema staging"
+    },
+    {
+      "check": "privilege:msig_monitoring_viewer:read LLM prompts",
+      "role": "msig_monitoring_viewer",
+      "expected": "DENIED",
+      "actual": "DENIED",
+      "status": "PASS",
+      "detail": "permission denied for table llm_interactions"
+    },
+    {
+      "check": "privilege:msig_governance_reviewer:rewrite review summary text",
+      "role": "msig_governance_reviewer",
+      "expected": "DENIED",
+      "actual": "DENIED",
+      "status": "PASS",
+      "detail": "permission denied for table human_review"
+    },
+    {
+      "check": "privilege:msig_governance_reviewer:read warehouse facts",
+      "role": "msig_governance_reviewer",
+      "expected": "DENIED",
+      "actual": "DENIED",
+      "status": "PASS",
+      "detail": "permission denied for schema warehouse"
+    },
+    {
+      "check": "privilege:msig_metadata_preparer:read table rows",
+      "role": "msig_metadata_preparer",
+      "expected": "DENIED",
+      "actual": "DENIED",
+      "status": "PASS",
+      "detail": "permission denied for table customers"
+    }
+  ],
+  "audit_rows_total": 72,
+  "checks": [
+    {
+      "expectation": "all governance checks pass",
+      "passed": true,
+      "actual": {
+        "total": 36,
+        "passed": 36,
+        "failed": []
+      }
+    },
+    {
+      "expectation": "unauthorized operations denied",
+      "passed": true,
+      "actual": 13
+    },
+    {
+      "expectation": "audit trail written",
+      "passed": true,
+      "actual": 72
+    }
+  ],
+  "seconds": 1.5
+}

@@ -1,0 +1,115 @@
+{
+  "simulated": {
+    "business_date": "2026-07-03",
+    "inject": null,
+    "new_claims": 47,
+    "claim_updates": 40,
+    "new_payments": 30,
+    "outbox_events": 117
+  },
+  "run": {
+    "run_id": "inc_20261202T072619_b8360d",
+    "status": "SUCCESS",
+    "tasks": [
+      "initialize",
+      "source_availability",
+      "incremental_extract",
+      "schema_validation",
+      "raw_staging",
+      "transform",
+      "profile",
+      "great_expectations",
+      "batch_metrics",
+      "anomaly_inference",
+      "quality_gate",
+      "claim_risk_classification",
+      "enrich",
+      "warehouse_publish",
+      "refresh_data_marts",
+      "reconciliation",
+      "commit_watermark",
+      "update_metrics",
+      "finalize"
+    ]
+  },
+  "reconciliation": [
+    {
+      "table_name": "customers",
+      "extracted_count": 0,
+      "quarantined_count": 0,
+      "deduplicated_count": 0,
+      "published_count": 0,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "table_name": "policies",
+      "extracted_count": 0,
+      "quarantined_count": 0,
+      "deduplicated_count": 0,
+      "published_count": 0,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "table_name": "premium_payments",
+      "extracted_count": 30,
+      "quarantined_count": 0,
+      "deduplicated_count": 0,
+      "published_count": 30,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "table_name": "claims",
+      "extracted_count": 87,
+      "quarantined_count": 1,
+      "deduplicated_count": 0,
+      "published_count": 86,
+      "difference": 0,
+      "status": "PASS"
+    }
+  ],
+  "before": {
+    "fact_claim": 16733,
+    "fact_claim_distinct_numbers": 16733
+  },
+  "after": {
+    "fact_claim": 16780,
+    "fact_claim_distinct_numbers": 16780
+  },
+  "checks": [
+    {
+      "expectation": "run SUCCESS",
+      "passed": true,
+      "actual": "SUCCESS"
+    },
+    {
+      "expectation": "watermark advanced",
+      "passed": true,
+      "actual": [
+        "2026-07-02 19:31:13+07:00",
+        "2026-07-03 19:47:06+07:00"
+      ]
+    },
+    {
+      "expectation": "reconciliation PASS",
+      "passed": true,
+      "actual": [
+        "PASS",
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "expectation": "no double counting (claim_number unique)",
+      "passed": true,
+      "actual": {
+        "fact_claim": 16780,
+        "fact_claim_distinct_numbers": 16780
+      }
+    }
+  ],
+  "seconds": 2.7
+}

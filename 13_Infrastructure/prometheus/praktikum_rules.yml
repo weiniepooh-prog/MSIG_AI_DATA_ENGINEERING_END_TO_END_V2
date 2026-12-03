@@ -1,0 +1,4 @@
+# Praktikum M4 (Langkah 5): tempel isi 17_Praktikum/M4_Pipeline_Reliability/latihan/m4_alert_rule.yml di sini,
+# lalu reload Prometheus:  curl -X POST http://127.0.0.1:9090/-/reload
+# File ini harus selalu YAML yang valid; kosong = tidak ada rule tambahan.
+groups: []

@@ -1,0 +1,38 @@
+{
+  "name": "msig-claims-cdc",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "plugin.name": "pgoutput",
+    "database.hostname": "postgres-cdc",
+    "database.port": "5432",
+    "database.user": "${file:/kafka/secrets/cdc.properties:user}",
+    "database.password": "${file:/kafka/secrets/cdc.properties:password}",
+    "database.dbname": "msig_ai_de",
+    "topic.prefix": "msigcdc",
+    "schema.include.list": "source",
+    "table.include.list": "source.claims,source.policies,source.premium_payments",
+    "publication.name": "msig_cdc_pub",
+    "publication.autocreate.mode": "filtered",
+    "slot.name": "msig_cdc_slot",
+    "snapshot.mode": "initial",
+    "tombstones.on.delete": "true",
+    "decimal.handling.mode": "string",
+    "time.precision.mode": "adaptive_time_microseconds",
+    "heartbeat.interval.ms": "10000",
+    "column.exclude.list": "source.claims.diagnosis_code",
+    "key.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "value.converter": "org.apache.kafka.connect.json.JsonConverter",
+    "key.converter.schemas.enable": "false",
+    "value.converter.schemas.enable": "false",
+    "config.providers": "file",
+    "config.providers.file.class": "org.apache.kafka.common.config.provider.FileConfigProvider"
+  },
+  "_notes": [
+    "TRAINING ARTIFACT — BLOCKED_BY_INFRASTRUCTURE on the build machine (no Kafka Connect).",
+    "Requires wal_level=logical (server restart) — only in an AUTHORIZED, dedicated environment (docker profile `cdc` sets it on its own postgres-cdc container). Do not change a shared/production server.",
+    "Full `before` images for UPDATE/DELETE need: ALTER TABLE source.claims REPLICA IDENTITY FULL; (default identity only sends the primary key in `before`).",
+    "No secrets inline: credentials come from a mounted properties file via FileConfigProvider.",
+    "column.exclude.list drops RESTRICTED health data (diagnosis_code) at the source — minimization before it reaches Kafka.",
+    "Drop the replication slot when the demo ends (SELECT pg_drop_replication_slot('msig_cdc_slot')) — an abandoned slot retains WAL and can fill the disk."
+  ]
+}

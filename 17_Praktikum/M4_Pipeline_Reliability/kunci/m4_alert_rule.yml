@@ -1,0 +1,11 @@
+# KUNCI M4.3 — 26 jam = 26 * 3600 = 93600 detik. `for: 10m` mencegah alert "berkedip" (flapping).
+groups:
+  - name: msig_praktikum
+    rules:
+      - alert: StaleWarehouseData
+        expr: msig_watermark_age_seconds > 26 * 3600
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Watermark {{ $labels.table }} tidak maju > 26 jam — cek DAG harian & source availability"

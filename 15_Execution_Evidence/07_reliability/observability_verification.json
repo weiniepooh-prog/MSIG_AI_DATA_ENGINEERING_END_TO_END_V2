@@ -1,0 +1,846 @@
+{
+  "exporter": {
+    "families": [
+      "msig_alerts_firing",
+      "msig_anomalies_pending_review",
+      "msig_anomaly_latest_flag",
+      "msig_anomaly_latest_score",
+      "msig_batch_metric",
+      "msig_dq_failed_rows_last_run",
+      "msig_exporter_db_up",
+      "msig_exporter_scrape_duration_seconds",
+      "msig_exporter_scrape_errors_total",
+      "msig_human_reviews",
+      "msig_incidents",
+      "msig_inference_last_duration_seconds",
+      "msig_llm_last_duration_seconds",
+      "msig_llm_requests_total",
+      "msig_pipeline_duration_sla_violation",
+      "msig_pipeline_last_run_duration_seconds",
+      "msig_pipeline_last_run_success",
+      "msig_pipeline_last_success_timestamp_seconds",
+      "msig_pipeline_running_runs",
+      "msig_pipeline_runs_total",
+      "msig_quality_gate_last_decision",
+      "msig_quarantine_records",
+      "msig_reconciliation_last_status",
+      "msig_risk_category_claims_last_run",
+      "msig_run_metric",
+      "msig_table_completeness_ratio",
+      "msig_task_failures_total",
+      "msig_task_last_duration_seconds",
+      "msig_task_retries_total",
+      "msig_watermark_age_seconds",
+      "msig_watermark_source_lag_seconds"
+    ],
+    "family_count": 31,
+    "high_cardinality_labels": []
+  },
+  "prometheus_targets": [
+    {
+      "job": "msig_pipeline_exporter",
+      "health": "up",
+      "last_scrape": "2026-12-03T06:32:34.955936+07:00",
+      "scrape_duration_s": 0.040746625
+    },
+    {
+      "job": "prometheus",
+      "health": "up",
+      "last_scrape": "2026-12-03T06:32:46.390388+07:00",
+      "scrape_duration_s": 0.005967417
+    }
+  ],
+  "promql": {
+    "last_run_success": [
+      {
+        "labels": {
+          "__name__": "msig_pipeline_last_run_success",
+          "instance": "localhost:9108",
+          "job": "msig_pipeline_exporter",
+          "pipeline": "claims_ai_pipeline"
+        },
+        "value": "1"
+      }
+    ],
+    "success_ratio": [
+      {
+        "labels": {
+          "__name__": "msig:pipeline_runs:success_ratio"
+        },
+        "value": "0.6981132075471698"
+      }
+    ],
+    "runs_by_status": [
+      {
+        "labels": {
+          "status": "SUCCESS"
+        },
+        "value": "37"
+      },
+      {
+        "labels": {
+          "status": "RUNNING"
+        },
+        "value": "1"
+      },
+      {
+        "labels": {
+          "status": "BLOCKED"
+        },
+        "value": "7"
+      },
+      {
+        "labels": {
+          "status": "FAILED"
+        },
+        "value": "8"
+      }
+    ],
+    "task_failures_by_task": [
+      {
+        "labels": {
+          "task": "finalize"
+        },
+        "value": "0"
+      },
+      {
+        "labels": {
+          "task": "reconciliation"
+        },
+        "value": "2"
+      },
+      {
+        "labels": {
+          "task": "quality_gate"
+        },
+        "value": "0"
+      },
+      {
+        "labels": {
+          "task": "initialize"
+        },
+        "value": "0"
+      },
+      {
+        "labels": {
+          "task": "transform"
+        },
+        "value": "1"
+      },
+      {
+        "labels": {
+          "task": "raw_staging"
+        },
+        "value": "0"
+      },
+      {
+        "labels": {
+          "task": "batch_metrics"
+        },
+        "value": "0"
+      },
+      {
+        "labels": {
+          "task": "update_metrics"
+        },
+        "value": "0"
+      },
+      {
+        "labels": {
+          "task": "commit_watermark"
+        },
+        "value": "0"
+      },
+      {
+        "labels": {
+          "task": "enrich"
+        },
+        "value": "0"
+      },
+      {
+        "labels": {
+          "task": "great_expectations"
+        },
+        "value": "0"
+      },
+      {
+        "labels": {
+          "task": "schema_validation"
+        },
+        "value": "0"
+      },
+      {
+        "labels": {
+          "task": "anomaly_inference"
+        },
+        "value": "0"
+      },
+      {
+        "labels": {
+          "task": "source_availability"
+        },
+        "value": "0"
+      },
+      {
+        "labels": {
+          "task": "claim_risk_classification"
+        },
+        "value": "0"
+      },
+      {
+        "labels": {
+          "task": "profile"
+        },
+        "value": "0"
+      },
+      {
+        "labels": {
+          "task": "refresh_data_marts"
+        },
+        "value": "0"
+      },
+      {
+        "labels": {
+          "task": "warehouse_publish"
+        },
+        "value": "7"
+      },
+      {
+        "labels": {
+          "task": "incremental_extract"
+        },
+        "value": "0"
+      },
+      {
+        "labels": {
+          "task": "quarantine_batch"
+        },
+        "value": "0"
+      },
+      {
+        "labels": {
+          "task": "create_incident"
+        },
+        "value": "0"
+      },
+      {
+        "labels": {
+          "task": "llm_diagnosis"
+        },
+        "value": "0"
+      },
+      {
+        "labels": {
+          "task": "notify"
+        },
+        "value": "0"
+      },
+      {
+        "labels": {
+          "task": "human_review"
+        },
+        "value": "0"
+      }
+    ],
+    "retries_total": [
+      {
+        "labels": {},
+        "value": "2"
+      }
+    ],
+    "latest_batch_claims": [
+      {
+        "labels": {
+          "__name__": "msig_batch_metric",
+          "instance": "localhost:9108",
+          "job": "msig_pipeline_exporter",
+          "metric": "claim_count"
+        },
+        "value": "37"
+      }
+    ],
+    "anomaly_flags": [
+      {
+        "labels": {
+          "__name__": "msig_anomaly_latest_flag",
+          "detector": "isolation_forest",
+          "instance": "localhost:9108",
+          "job": "msig_pipeline_exporter"
+        },
+        "value": "0"
+      },
+      {
+        "labels": {
+          "__name__": "msig_anomaly_latest_flag",
+          "detector": "robust_seasonal",
+          "instance": "localhost:9108",
+          "job": "msig_pipeline_exporter"
+        },
+        "value": "0"
+      }
+    ],
+    "watermark_lag_s": [
+      {
+        "labels": {
+          "__name__": "msig_watermark_source_lag_seconds",
+          "instance": "localhost:9108",
+          "job": "msig_pipeline_exporter",
+          "table": "claims"
+        },
+        "value": "0"
+      },
+      {
+        "labels": {
+          "__name__": "msig_watermark_source_lag_seconds",
+          "instance": "localhost:9108",
+          "job": "msig_pipeline_exporter",
+          "table": "customers"
+        },
+        "value": "0"
+      },
+      {
+        "labels": {
+          "__name__": "msig_watermark_source_lag_seconds",
+          "instance": "localhost:9108",
+          "job": "msig_pipeline_exporter",
+          "table": "policies"
+        },
+        "value": "0"
+      },
+      {
+        "labels": {
+          "__name__": "msig_watermark_source_lag_seconds",
+          "instance": "localhost:9108",
+          "job": "msig_pipeline_exporter",
+          "table": "premium_payments"
+        },
+        "value": "0"
+      }
+    ],
+    "quality_score": [
+      {
+        "labels": {
+          "__name__": "msig_run_metric",
+          "instance": "localhost:9108",
+          "job": "msig_pipeline_exporter",
+          "metric": "quality_score"
+        },
+        "value": "0.9091"
+      }
+    ],
+    "risk_distribution": [
+      {
+        "labels": {
+          "__name__": "msig_risk_category_claims_last_run",
+          "category": "HIGH",
+          "instance": "localhost:9108",
+          "job": "msig_pipeline_exporter"
+        },
+        "value": "6"
+      },
+      {
+        "labels": {
+          "__name__": "msig_risk_category_claims_last_run",
+          "category": "LOW",
+          "instance": "localhost:9108",
+          "job": "msig_pipeline_exporter"
+        },
+        "value": "45"
+      },
+      {
+        "labels": {
+          "__name__": "msig_risk_category_claims_last_run",
+          "category": "MEDIUM",
+          "instance": "localhost:9108",
+          "job": "msig_pipeline_exporter"
+        },
+        "value": "25"
+      }
+    ],
+    "llm_requests": [
+      {
+        "labels": {
+          "mode": "OFFLINE_MOCK_FALLBACK",
+          "status": "VALID"
+        },
+        "value": "2"
+      },
+      {
+        "labels": {
+          "mode": "REAL_API",
+          "status": "VALID"
+        },
+        "value": "5"
+      },
+      {
+        "labels": {
+          "mode": "OFFLINE_MOCK",
+          "status": "VALID"
+        },
+        "value": "8"
+      }
+    ],
+    "open_incidents": [
+      {
+        "labels": {},
+        "value": "15"
+      }
+    ]
+  },
+  "rules": [
+    {
+      "group": "msig_pipeline_alerts",
+      "name": "PipelineRunFailed",
+      "type": "alerting",
+      "health": "ok",
+      "state": "inactive"
+    },
+    {
+      "group": "msig_pipeline_alerts",
+      "name": "PipelineDurationSLAViolated",
+      "type": "alerting",
+      "health": "ok",
+      "state": "inactive"
+    },
+    {
+      "group": "msig_pipeline_alerts",
+      "name": "QualityGateFailed",
+      "type": "alerting",
+      "health": "ok",
+      "state": "inactive"
+    },
+    {
+      "group": "msig_pipeline_alerts",
+      "name": "MissingClaimBatch",
+      "type": "alerting",
+      "health": "ok",
+      "state": "inactive"
+    },
+    {
+      "group": "msig_pipeline_alerts",
+      "name": "AbnormalBatchVolume",
+      "type": "alerting",
+      "health": "ok",
+      "state": "inactive"
+    },
+    {
+      "group": "msig_pipeline_alerts",
+      "name": "HighDuplicateRate",
+      "type": "alerting",
+      "health": "ok",
+      "state": "inactive"
+    },
+    {
+      "group": "msig_pipeline_alerts",
+      "name": "ReconciliationFailed",
+      "type": "alerting",
+      "health": "ok",
+      "state": "inactive"
+    },
+    {
+      "group": "msig_pipeline_alerts",
+      "name": "FreshnessLag",
+      "type": "alerting",
+      "health": "ok",
+      "state": "inactive"
+    },
+    {
+      "group": "msig_pipeline_alerts",
+      "name": "OpenCriticalIncident",
+      "type": "alerting",
+      "health": "ok",
+      "state": "firing"
+    },
+    {
+      "group": "msig_pipeline_alerts",
+      "name": "ExporterDatabaseDown",
+      "type": "alerting",
+      "health": "ok",
+      "state": "inactive"
+    },
+    {
+      "group": "msig_recording",
+      "name": "msig:pipeline_runs:success_ratio",
+      "type": "recording",
+      "health": "ok",
+      "state": null
+    },
+    {
+      "group": "msig_recording",
+      "name": "msig:task_failures:increase1h",
+      "type": "recording",
+      "health": "ok",
+      "state": null
+    },
+    {
+      "group": "msig_recording",
+      "name": "msig:hours_since_last_success",
+      "type": "recording",
+      "health": "ok",
+      "state": null
+    },
+    {
+      "group": "msig_recording",
+      "name": "msig:batch_duplicate_rate",
+      "type": "recording",
+      "health": "ok",
+      "state": null
+    }
+  ],
+  "alerts": [
+    {
+      "alert": "OpenCriticalIncident",
+      "state": "firing",
+      "severity": "warning",
+      "labels": {},
+      "active_since": "2026-12-02T22:39:10Z"
+    }
+  ],
+  "grafana_health": {
+    "database": "ok",
+    "version": "13.3.2",
+    "commit": "Homebrew"
+  },
+  "grafana_datasources": [
+    {
+      "name": "MonitoringDB",
+      "type": "grafana-postgresql-datasource",
+      "health": "OK"
+    },
+    {
+      "name": "Prometheus",
+      "type": "prometheus",
+      "health": "OK"
+    }
+  ],
+  "dashboards": [
+    {
+      "uid": "msig-pipeline-overview",
+      "title": "1. Pipeline Overview",
+      "panels": [
+        {
+          "title": "Last run success",
+          "type": "stat",
+          "datasource": "prometheus",
+          "series": 1
+        },
+        {
+          "title": "Success ratio (all runs)",
+          "type": "stat",
+          "datasource": "prometheus",
+          "series": 1
+        },
+        {
+          "title": "Last run duration",
+          "type": "stat",
+          "datasource": "prometheus",
+          "series": 1
+        },
+        {
+          "title": "Hours since last success",
+          "type": "stat",
+          "datasource": "prometheus",
+          "series": 1
+        },
+        {
+          "title": "Runs in progress",
+          "type": "stat",
+          "datasource": "prometheus",
+          "series": 1
+        },
+        {
+          "title": "Duration SLA violated",
+          "type": "stat",
+          "datasource": "prometheus",
+          "series": 1
+        },
+        {
+          "title": "Runs by final status",
+          "type": "timeseries",
+          "datasource": "prometheus",
+          "series": 4
+        },
+        {
+          "title": "Task duration \u2014 latest successful attempt",
+          "type": "bargauge",
+          "datasource": "prometheus",
+          "series": 24
+        },
+        {
+          "title": "Recent pipeline runs (PostgreSQL run history)",
+          "type": "table",
+          "datasource": "monitoringdb",
+          "series": null
+        }
+      ],
+      "prometheus_panels_with_data": 8,
+      "prometheus_panels": 8
+    },
+    {
+      "uid": "msig-data-quality",
+      "title": "2. Data Quality",
+      "panels": [
+        {
+          "title": "Quality score (rules passed)",
+          "type": "stat",
+          "datasource": "prometheus",
+          "series": 1
+        },
+        {
+          "title": "Quarantined (latest run)",
+          "type": "stat",
+          "datasource": "prometheus",
+          "series": 1
+        },
+        {
+          "title": "Duplicates removed (latest run)",
+          "type": "stat",
+          "datasource": "prometheus",
+          "series": 1
+        },
+        {
+          "title": "Gate FAIL",
+          "type": "stat",
+          "datasource": "prometheus",
+          "series": 1
+        },
+        {
+          "title": "Batch duplicate rate",
+          "type": "stat",
+          "datasource": "prometheus",
+          "series": 1
+        },
+        {
+          "title": "Batch invalid rate",
+          "type": "stat",
+          "datasource": "prometheus",
+          "series": 1
+        },
+        {
+          "title": "Completeness by table",
+          "type": "bargauge",
+          "datasource": "prometheus",
+          "series": 4
+        },
+        {
+          "title": "Failed rows in latest run by table / severity",
+          "type": "bargauge",
+          "datasource": "prometheus",
+          "series": 12
+        },
+        {
+          "title": "Missing / duplicate / invalid rate per batch",
+          "type": "timeseries",
+          "datasource": "monitoringdb",
+          "series": null
+        },
+        {
+          "title": "Quarantine by table & review status",
+          "type": "table",
+          "datasource": "monitoringdb",
+          "series": null
+        }
+      ],
+      "prometheus_panels_with_data": 8,
+      "prometheus_panels": 8
+    },
+    {
+      "uid": "msig-anomalies",
+      "title": "3. Anomaly Detection",
+      "panels": [
+        {
+          "title": "Latest batch claim count",
+          "type": "stat",
+          "datasource": "prometheus",
+          "series": 1
+        },
+        {
+          "title": "Robust seasonal flag",
+          "type": "stat",
+          "datasource": "prometheus",
+          "series": 1
+        },
+        {
+          "title": "Isolation Forest flag",
+          "type": "stat",
+          "datasource": "prometheus",
+          "series": 1
+        },
+        {
+          "title": "IForest score (latest)",
+          "type": "stat",
+          "datasource": "prometheus",
+          "series": 1
+        },
+        {
+          "title": "Anomalies pending review",
+          "type": "stat",
+          "datasource": "prometheus",
+          "series": 1
+        },
+        {
+          "title": "Daily claim arrivals vs same-weekday baseline (history)",
+          "type": "timeseries",
+          "datasource": "monitoringdb",
+          "series": null
+        },
+        {
+          "title": "Isolation Forest anomaly score per batch (threshold dashed in model registry)",
+          "type": "timeseries",
+          "datasource": "monitoringdb",
+          "series": null
+        },
+        {
+          "title": "Flagged batches (investigation queue)",
+          "type": "table",
+          "datasource": "monitoringdb",
+          "series": null
+        }
+      ],
+      "prometheus_panels_with_data": 5,
+      "prometheus_panels": 5
+    },
+    {
+      "uid": "msig-freshness-reliability",
+      "title": "4. Freshness & Reliability",
+      "panels": [
+        {
+          "title": "Reconciliation (all tables PASS)",
+          "type": "stat",
+          "datasource": "prometheus",
+          "series": 1
+        },
+        {
+          "title": "Task retries (total)",
+          "type": "stat",
+          "datasource": "prometheus",
+          "series": 1
+        },
+        {
+          "title": "Task failures (total)",
+          "type": "stat",
+          "datasource": "prometheus",
+          "series": 1
+        },
+        {
+          "title": "Freshness SLA violations",
+          "type": "stat",
+          "datasource": "prometheus",
+          "series": 1
+        },
+        {
+          "title": "Exporter DB up",
+          "type": "stat",
+          "datasource": "prometheus",
+          "series": 1
+        },
+        {
+          "title": "Watermark lag vs source (s)",
+          "type": "bargauge",
+          "datasource": "prometheus",
+          "series": 4
+        },
+        {
+          "title": "Time since watermark commit",
+          "type": "bargauge",
+          "datasource": "prometheus",
+          "series": 11
+        },
+        {
+          "title": "Retries by task",
+          "type": "bargauge",
+          "datasource": "prometheus",
+          "series": 1
+        },
+        {
+          "title": "Failures by task",
+          "type": "bargauge",
+          "datasource": "prometheus",
+          "series": 3
+        },
+        {
+          "title": "Reconciliation history",
+          "type": "table",
+          "datasource": "monitoringdb",
+          "series": null
+        }
+      ],
+      "prometheus_panels_with_data": 9,
+      "prometheus_panels": 9
+    },
+    {
+      "uid": "msig-ai-incidents",
+      "title": "5. AI & Incident Monitoring",
+      "panels": [
+        {
+          "title": "LLM requests (real API)",
+          "type": "stat",
+          "datasource": "prometheus",
+          "series": 1
+        },
+        {
+          "title": "LLM requests (mock/fallback)",
+          "type": "stat",
+          "datasource": "prometheus",
+          "series": 1
+        },
+        {
+          "title": "Last LLM latency",
+          "type": "stat",
+          "datasource": "prometheus",
+          "series": 1
+        },
+        {
+          "title": "Open/in-review incidents",
+          "type": "stat",
+          "datasource": "prometheus",
+          "series": 1
+        },
+        {
+          "title": "Human reviews pending",
+          "type": "stat",
+          "datasource": "prometheus",
+          "series": 1
+        },
+        {
+          "title": "Risk inference duration",
+          "type": "stat",
+          "datasource": "prometheus",
+          "series": 1
+        },
+        {
+          "title": "Claim risk distribution (latest enrichment)",
+          "type": "bargauge",
+          "datasource": "prometheus",
+          "series": 3
+        },
+        {
+          "title": "LLM requests by mode / validation status",
+          "type": "bargauge",
+          "datasource": "prometheus",
+          "series": 3
+        },
+        {
+          "title": "Incidents by status / severity",
+          "type": "bargauge",
+          "datasource": "prometheus",
+          "series": 2
+        },
+        {
+          "title": "Human review queue",
+          "type": "bargauge",
+          "datasource": "prometheus",
+          "series": 3
+        },
+        {
+          "title": "Incidents (sanitized)",
+          "type": "table",
+          "datasource": "monitoringdb",
+          "series": null
+        }
+      ],
+      "prometheus_panels_with_data": 10,
+      "prometheus_panels": 10
+    }
+  ]
+}

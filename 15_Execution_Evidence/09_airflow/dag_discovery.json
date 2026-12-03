@@ -1,0 +1,69 @@
+{
+  "dags": [
+    {
+      "dag_id": "msig_01_basic_etl",
+      "is_paused": true,
+      "schedule": null,
+      "tags": [
+        "etl",
+        "msig",
+        "M1"
+      ]
+    },
+    {
+      "dag_id": "msig_02_incremental_watermark",
+      "is_paused": true,
+      "schedule": {
+        "__type": "TimeDelta",
+        "days": 0,
+        "microseconds": 0,
+        "seconds": 3600
+      },
+      "tags": [
+        "incremental",
+        "msig",
+        "M1"
+      ]
+    },
+    {
+      "dag_id": "msig_03_data_quality",
+      "is_paused": true,
+      "schedule": null,
+      "tags": [
+        "M3",
+        "msig",
+        "data-quality"
+      ]
+    },
+    {
+      "dag_id": "msig_04_main_ai_pipeline",
+      "is_paused": true,
+      "schedule": {
+        "__type": "TimeDelta",
+        "days": 1,
+        "microseconds": 0,
+        "seconds": 0
+      },
+      "tags": [
+        "msig",
+        "ai",
+        "M5",
+        "M7"
+      ]
+    },
+    {
+      "dag_id": "msig_05_model_training",
+      "is_paused": true,
+      "schedule": {
+        "__type": "CronExpression",
+        "value": "@weekly"
+      },
+      "tags": [
+        "mlops",
+        "M5",
+        "msig"
+      ]
+    }
+  ],
+  "import_errors": []
+}

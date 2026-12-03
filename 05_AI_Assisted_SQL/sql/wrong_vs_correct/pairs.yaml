@@ -1,0 +1,51 @@
+# Manifest of intentional mistakes. `reference_sql` is an INDEPENDENT computation of the expected answer.
+- id: "01"
+  title: Incorrect JOIN type (INNER instead of LEFT)
+  wrong: 01_incorrect_join_wrong.sql
+  correct: 01_incorrect_join_correct.sql
+  check_column: policies_in_denominator
+  reference_sql: SELECT count(*) FROM warehouse.dim_policy
+  explanation: INNER JOIN removes policies without claims; the denominator must contain all policies.
+- id: "02"
+  title: Many-to-many duplication (fact-to-fact fan-out)
+  wrong: 02_many_to_many_fanout_wrong.sql
+  correct: 02_many_to_many_fanout_correct.sql
+  check_column: total_claimed
+  check_aggregate: sum
+  reference_sql: SELECT sum(claimed_amount) FROM warehouse.fact_claim
+  explanation: Joining claims and payments per policy multiplies rows; pre-aggregate each fact to a common grain.
+- id: "03"
+  title: NULL handling in predicates
+  wrong: 03_null_handling_wrong.sql
+  correct: 03_null_handling_correct.sql
+  check_column: not_rejected_claims
+  reference_sql: SELECT count(*) - count(*) FILTER (WHERE decision = 'REJECTED') FROM warehouse.fact_claim
+  explanation: Comparisons with NULL yield NULL; use IS DISTINCT FROM or COALESCE.
+- id: "04"
+  title: Aggregation (average of averages)
+  wrong: 04_aggregation_wrong.sql
+  correct: 04_aggregation_correct.sql
+  check_column: mean_claimed_amount
+  reference_sql: SELECT round(avg(claimed_amount), 2) FROM warehouse.fact_claim
+  explanation: Averages of group averages ignore group sizes; compute sum/count at the base grain.
+- id: "05"
+  title: Date filter on TIMESTAMPTZ (BETWEEN + time zone)
+  wrong: 05_date_filter_wrong.sql
+  correct: 05_date_filter_correct.sql
+  check_column: claims_updated_in_june
+  reference_sql: SELECT count(*) FROM warehouse.fact_claim WHERE (source_updated_at AT TIME ZONE 'Asia/Jakarta')::date BETWEEN DATE '2026-06-01' AND DATE '2026-06-30'
+  explanation: BETWEEN with a date literal ends at 00:00 of the last day; use explicit zone and a half-open range.
+- id: "06"
+  title: DISTINCT misuse
+  wrong: 06_distinct_misuse_wrong.sql
+  correct: 06_distinct_misuse_correct.sql
+  check_column: total_claimed
+  reference_sql: SELECT sum(claimed_amount) FROM warehouse.fact_claim
+  explanation: DISTINCT on measures collapses legitimate equal values; deduplicate on keys, not amounts.
+- id: "07"
+  title: Sensitive column exposure
+  wrong: 07_sensitive_exposure_wrong.sql
+  correct: 07_sensitive_exposure_correct.sql
+  expect_wrong_denied: true
+  forbidden_output_columns: [full_name, email, phone_number, national_id, customer_code]
+  explanation: Never select direct identifiers; use pseudonymous ids and approved masked views (least privilege enforces it).

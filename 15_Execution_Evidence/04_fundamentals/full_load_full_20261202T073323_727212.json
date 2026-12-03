@@ -1,0 +1,63 @@
+{
+  "run_id": "full_20261202T073323_727212",
+  "status": "SUCCESS",
+  "tasks": [
+    "initialize",
+    "source_availability",
+    "incremental_extract",
+    "schema_validation",
+    "raw_staging",
+    "transform",
+    "profile",
+    "great_expectations",
+    "batch_metrics",
+    "anomaly_inference",
+    "quality_gate",
+    "claim_risk_classification",
+    "enrich",
+    "warehouse_publish",
+    "refresh_data_marts",
+    "reconciliation",
+    "commit_watermark",
+    "update_metrics",
+    "finalize"
+  ],
+  "reconciliation": [
+    {
+      "table_name": "customers",
+      "extracted_count": 3316,
+      "quarantined_count": 10,
+      "deduplicated_count": 0,
+      "published_count": 3306,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "table_name": "policies",
+      "extracted_count": 4200,
+      "quarantined_count": 48,
+      "deduplicated_count": 0,
+      "published_count": 4152,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "table_name": "premium_payments",
+      "extracted_count": 21575,
+      "quarantined_count": 332,
+      "deduplicated_count": 107,
+      "published_count": 21136,
+      "difference": 0,
+      "status": "PASS"
+    },
+    {
+      "table_name": "claims",
+      "extracted_count": 17038,
+      "quarantined_count": 532,
+      "deduplicated_count": 213,
+      "published_count": 16293,
+      "difference": 0,
+      "status": "PASS"
+    }
+  ]
+}

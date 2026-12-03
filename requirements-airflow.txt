@@ -1,0 +1,6 @@
+# Apache Airflow (separate virtualenv: .venv-airflow) — installed with the official constraints file:
+#   pip install "apache-airflow[postgres]==2.10.5" --constraint \
+#     https://raw.githubusercontent.com/apache/airflow/constraints-2.10.5/constraints-3.11.txt
+# Pipeline tasks run in the MAIN project venv via BashOperator (dependency isolation: Airflow's pinned
+# dependencies never conflict with pandas/sklearn/GX versions of the pipeline).
+apache-airflow[postgres]==2.10.5

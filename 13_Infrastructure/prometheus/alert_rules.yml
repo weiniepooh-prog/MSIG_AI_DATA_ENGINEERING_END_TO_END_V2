@@ -1,0 +1,46 @@
+# Local alert demonstration. No Alertmanager receivers are configured: alerts are visible in the
+# Prometheus UI (/alerts) and API (/api/v1/alerts). External notification channels are optional.
+groups:
+  - name: msig_pipeline_alerts
+    rules:
+      - alert: PipelineRunFailed
+        expr: msig_pipeline_last_run_success == 0
+        labels: {severity: critical}
+        annotations: {summary: "Latest {{ $labels.pipeline }} run FAILED or was BLOCKED", runbook: "16_Technical_Documentation/runbook_incidents.md"}
+      - alert: PipelineDurationSLAViolated
+        expr: msig_pipeline_duration_sla_violation == 1
+        labels: {severity: warning}
+        annotations: {summary: "Latest run exceeded the duration SLA"}
+      - alert: QualityGateFailed
+        expr: msig_quality_gate_last_decision{decision="FAIL"} == 1
+        labels: {severity: critical}
+        annotations: {summary: "Data-quality gate blocked publication"}
+      - alert: MissingClaimBatch
+        expr: msig_batch_metric{metric="claim_count"} == 0
+        labels: {severity: critical}
+        annotations: {summary: "Latest claim batch is empty (missing feed?)"}
+      - alert: AbnormalBatchVolume
+        expr: msig_anomaly_latest_flag{detector="robust_seasonal"} == 1 or msig_anomaly_latest_flag{detector="isolation_forest"} == 1
+        labels: {severity: warning}
+        annotations: {summary: "Latest batch flagged as anomalous by {{ $labels.detector }} — investigate, do not auto-reject"}
+      - alert: HighDuplicateRate
+        expr: msig:batch_duplicate_rate > 0.1
+        labels: {severity: warning}
+        annotations: {summary: "Duplicate rate above 10% in latest batch"}
+      - alert: ReconciliationFailed
+        expr: msig_reconciliation_last_status == 0
+        labels: {severity: critical}
+        annotations: {summary: "Reconciliation failed for {{ $labels.table }} — watermark not committed"}
+      - alert: FreshnessLag
+        expr: msig_watermark_source_lag_seconds > 93600
+        labels: {severity: warning}
+        annotations: {summary: "Watermark for {{ $labels.table }} lags source by > 26h"}
+      - alert: OpenCriticalIncident
+        expr: sum(msig_incidents{status=~"OPEN|IN_REVIEW", severity="CRITICAL"}) > 0
+        labels: {severity: warning}
+        annotations: {summary: "Critical incident awaiting human review"}
+      - alert: ExporterDatabaseDown
+        expr: msig_exporter_db_up == 0 or absent(msig_exporter_db_up)
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: "Exporter cannot read monitoring database"}

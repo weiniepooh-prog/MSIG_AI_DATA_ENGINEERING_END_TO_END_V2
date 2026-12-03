@@ -1,0 +1,56 @@
+{
+  "AbnormalBatchVolume": [
+    {
+      "labels": {
+        "detector": "isolation_forest",
+        "instance": "localhost:9108",
+        "job": "msig_pipeline_exporter"
+      },
+      "first_firing": "2026-12-02T07:26:48.123000+00:00",
+      "last_firing": "2026-12-02T07:38:03.123000+00:00",
+      "samples": 15
+    },
+    {
+      "labels": {
+        "detector": "robust_seasonal",
+        "instance": "localhost:9108",
+        "job": "msig_pipeline_exporter"
+      },
+      "first_firing": "2026-12-02T07:26:48.123000+00:00",
+      "last_firing": "2026-12-02T07:38:03.123000+00:00",
+      "samples": 32
+    }
+  ],
+  "OpenCriticalIncident": [
+    {
+      "labels": {},
+      "first_firing": "2026-12-02T07:26:48.123000+00:00",
+      "last_firing": "2026-12-02T07:44:18.123000+00:00",
+      "samples": 71
+    }
+  ],
+  "PipelineRunFailed": [
+    {
+      "labels": {
+        "instance": "localhost:9108",
+        "job": "msig_pipeline_exporter",
+        "pipeline": "claims_ai_pipeline"
+      },
+      "first_firing": "2026-12-02T07:38:18.123000+00:00",
+      "last_firing": "2026-12-02T07:43:03.123000+00:00",
+      "samples": 12
+    }
+  ],
+  "QualityGateFailed": [
+    {
+      "labels": {
+        "decision": "FAIL",
+        "instance": "localhost:9108",
+        "job": "msig_pipeline_exporter"
+      },
+      "first_firing": "2026-12-02T07:26:48.123000+00:00",
+      "last_firing": "2026-12-02T07:40:18.123000+00:00",
+      "samples": 24
+    }
+  ]
+}

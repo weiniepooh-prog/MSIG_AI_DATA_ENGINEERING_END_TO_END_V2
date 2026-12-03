@@ -1,0 +1,3 @@
+{"_label": "SAMPLE (hand-written) — tombstone (null value) emitted after a delete for log compaction",
+ "key": {"claim_id": 18001},
+ "value": null}

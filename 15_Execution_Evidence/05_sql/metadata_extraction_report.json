@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "role_used": "msig_metadata_preparer",
+  "row_access_check": {
+    "source.customers": "DENIED",
+    "warehouse.fact_claim": "DENIED"
+  },
+  "objects_extracted": 24,
+  "columns_extracted": 299,
+  "relationships": 28,
+  "sanitization": {
+    "comments_removed": 11,
+    "restricted_columns_removed_from_approved": [
+      "warehouse.dim_customer.customer_code",
+      "warehouse.dim_customer.full_name",
+      "warehouse.dim_customer.email",
+      "warehouse.dim_customer.phone_number"
+    ],
+    "secret_patterns_redacted": 0,
+    "host_and_database_name_included": false
+  },
+  "raw_records_exported": 0,
+  "auto_upload": false,
+  "extracted_at_utc": "2026-12-02T06:46:37+00:00",
+  "post_export_leak_check": "CLEAN"
+}

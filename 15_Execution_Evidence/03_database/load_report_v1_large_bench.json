@@ -1,0 +1,22 @@
+{
+  "status": "LOADED",
+  "version": "v1",
+  "size": "large",
+  "database": "msig_ai_de_bench",
+  "rows": {
+    "agents": 450,
+    "products": 12,
+    "customers": 33165,
+    "policies": 42000,
+    "beneficiaries": 65308,
+    "premium_schedules": 298802,
+    "premium_payments": 227835,
+    "claims": 172576,
+    "claim_assessments": 166818,
+    "claim_settlements": 145246,
+    "claim_investigation_outcomes": 156126
+  },
+  "total_rows": 1308338,
+  "classified_columns": 0,
+  "seconds": 10.3
+}

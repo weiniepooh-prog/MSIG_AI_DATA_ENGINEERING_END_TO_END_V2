@@ -1,0 +1,26 @@
+{
+  "status": "SCHEMA_DRIFT",
+  "drift": {
+    "customers": {
+      "table": "customers",
+      "missing_columns": [
+        "marital_status"
+      ],
+      "added_columns": [],
+      "severity": "CRITICAL",
+      "compatible": false
+    },
+    "claims": {
+      "table": "claims",
+      "missing_columns": [
+        "claimed_amount"
+      ],
+      "added_columns": [
+        "claim_channel",
+        "claim_amount"
+      ],
+      "severity": "CRITICAL",
+      "compatible": false
+    }
+  }
+}

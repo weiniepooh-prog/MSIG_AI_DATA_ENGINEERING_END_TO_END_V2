@@ -1,0 +1,100 @@
+{
+  "dialect": "PostgreSQL",
+  "executed": true,
+  "results": [
+    {
+      "name": "dates_month_range",
+      "status": "PASS",
+      "rows": 1,
+      "columns": [
+        "year_month",
+        "claims"
+      ]
+    },
+    {
+      "name": "dates_arithmetic",
+      "status": "PASS",
+      "rows": 1,
+      "columns": [
+        "latest_submission",
+        "minus_30_days",
+        "month_start",
+        "iso_weekday"
+      ]
+    },
+    {
+      "name": "null_handling",
+      "status": "PASS",
+      "rows": 1,
+      "columns": [
+        "not_rejected",
+        "settled_total",
+        "payout_ratio"
+      ]
+    },
+    {
+      "name": "pagination_keyset",
+      "status": "PASS",
+      "rows": 5,
+      "columns": [
+        "claim_id",
+        "claimed_amount"
+      ]
+    },
+    {
+      "name": "pagination_offset",
+      "status": "PASS",
+      "rows": 5,
+      "columns": [
+        "claim_id",
+        "claimed_amount"
+      ]
+    },
+    {
+      "name": "naming_quoting",
+      "status": "PASS",
+      "rows": 3,
+      "columns": [
+        "ProductCode",
+        "product_line_lower"
+      ]
+    },
+    {
+      "name": "type_conversion",
+      "status": "PASS",
+      "rows": 3,
+      "columns": [
+        "amount_bigint",
+        "amount_numeric",
+        "amount_text",
+        "key_text"
+      ]
+    },
+    {
+      "name": "aggregation_filter",
+      "status": "PASS",
+      "rows": 6,
+      "columns": [
+        "product_line",
+        "claims",
+        "settled",
+        "median_amount"
+      ]
+    },
+    {
+      "name": "window_functions",
+      "status": "PASS",
+      "rows": 12,
+      "columns": [
+        "year_month",
+        "product_line",
+        "claims",
+        "rank_in_month",
+        "running_claims",
+        "moving_avg_3m"
+      ]
+    }
+  ],
+  "oracle": "REFERENCE ONLY - NOT EXECUTED",
+  "bigquery": "REFERENCE ONLY - NOT EXECUTED"
+}

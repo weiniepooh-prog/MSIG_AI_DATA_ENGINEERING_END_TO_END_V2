@@ -1,0 +1,63 @@
+# Machine-readable governance checklist (SYNTHETIC training platform; not a compliance attestation)
+version: 1
+generated_for: MSIG_AI_DATA_ENGINEERING_END_TO_END_V2
+status_values: [IMPLEMENTED_AND_TESTED, IMPLEMENTED_AND_EXECUTED, IMPLEMENTED_NOT_EXECUTED, ILLUSTRATIVE_ONLY, NOT_IMPLEMENTED]
+controls:
+  - area: classification
+    control: Every source column classified (sensitivity + PERSONAL/SENSITIVE tags, AI metadata/value permission)
+    implementation: [msig_de/contracts.py, 03_Database_Setup/step03_load_source_data.py]
+    evidence: 10_AI_Governance_Security/outputs/governance_check_report.json  # check "classification registry covers every source column"
+    status: IMPLEMENTED_AND_TESTED
+  - area: protection
+    control: Masking views, keyed pseudonymization, minimization, PII excluded from profiling/sampling
+    implementation: [msig_de/security.py, 03_Database_Setup/sql/07_roles_and_grants.sql, 06_Data_Quality_Anomaly_Detection/step08_profile_data.py]
+    evidence: 10_AI_Governance_Security/outputs/governance_check_report.json
+    status: IMPLEMENTED_AND_TESTED
+  - area: approved_ai_access
+    control: Metadata-only role, sanitized approved JSON, isolated AI workspace with deny rules, sanitized LLM payloads
+    implementation: [05_AI_Assisted_SQL/step06_extract_metadata.py, 05_AI_Assisted_SQL/ai_workspace/.claude/settings.json, msig_de/llm.py]
+    evidence: [15_Execution_Evidence/05_sql/metadata_extraction_report.json, 15_Execution_Evidence/05_sql/pytest_sql.log]
+    status: IMPLEMENTED_AND_TESTED
+  - area: least_privilege
+    control: Seven NOLOGIN application roles; tasks use SET LOCAL ROLE; allow/deny verified
+    implementation: [03_Database_Setup/sql/07_roles_and_grants.sql, msig_de/db.py]
+    evidence: 10_AI_Governance_Security/outputs/governance_check_report.json  # 23 privilege tests
+    status: IMPLEMENTED_AND_TESTED
+  - area: secrets
+    control: Secrets only in gitignored .env / env vars; Airflow Connection via AIRFLOW_CONN_*; no secrets in repo or logs
+    implementation: [.gitignore, .env.example, 09_Airflow_Orchestration/airflow.sh, msig_de/logging_utils.py]
+    evidence: 10_AI_Governance_Security/outputs/governance_check_report.json
+    status: IMPLEMENTED_AND_TESTED
+    note: Enterprise secrets backend (Secret Manager / Vault) documented only (ILLUSTRATIVE_ONLY)
+  - area: model_versioning_validation
+    control: Registry with SHA-256 artifact verification, chronological evaluation, acceptance gates, controlled activation
+    implementation: [msig_de/model_registry.py, msig_de/training_tasks.py, 09_Airflow_Orchestration/dags/dag_05_model_training.py]
+    evidence: [15_Execution_Evidence/06_dq_anomaly/step11_train_anomaly.json, 15_Execution_Evidence/08_ai/step13_train_claim_risk.json, 15_Execution_Evidence/09_airflow/airflow_validation_matrix.json]
+    status: IMPLEMENTED_AND_TESTED
+  - area: human_oversight
+    control: Anomalies, LLM diagnoses, incidents, quarantined batches require human review; risk scores advisory only
+    implementation: [msig_de/incidents.py, msig_de/anomaly_model.py, 12_Application/views/09_incidents.py]
+    evidence: 15_Execution_Evidence/11_scenarios/scenario_B.json
+    status: IMPLEMENTED_AND_EXECUTED
+  - area: audit
+    control: audit_log (governance checks, model activation), llm_interactions, task_runs
+    implementation: [03_Database_Setup/sql/06_governance_tables.sql, 10_AI_Governance_Security/step19_execute_governance_checks.py]
+    evidence: 15_Execution_Evidence/11_scenarios/scenario_F.json
+    status: IMPLEMENTED_AND_EXECUTED
+  - area: incidents
+    control: Incident creation with sanitized evidence, LLM diagnosis (validated), local notification, runbook
+    implementation: [msig_de/incidents.py, 16_Technical_Documentation/runbook_incidents.md]
+    evidence: [15_Execution_Evidence/11_scenarios/scenario_B.json, 15_Execution_Evidence/11_scenarios/scenario_D.json]
+    status: IMPLEMENTED_AND_EXECUTED
+  - area: retention
+    control: Retention policy for staging run history, quarantine payloads, enrichment, runtime folders, metric detail
+    implementation: [00_Project_Configuration/config.yaml (retention), 10_AI_Governance_Security/step19b_retention_and_backup.py]
+    evidence: [15_Execution_Evidence/10_governance/]
+    status: IMPLEMENTED_AND_EXECUTED
+    note: Executed in DRY-RUN (no run older than 30 days yet); --apply purges. LLM interaction log + audit log are kept (audit trail) — define their retention before real use
+  - area: recovery
+    control: Watermark committed only after publish + reconciliation; safe rerun; idempotent upserts; DB backup
+    implementation: [msig_de/warehouse.py, msig_de/runtime.py, 10_AI_Governance_Security/step19b_retention_and_backup.py (pg_dump + verified restore)]
+    evidence: [15_Execution_Evidence/11_scenarios/scenario_D.json, 15_Execution_Evidence/04_fundamentals/]
+    status: IMPLEMENTED_AND_TESTED
+    note: Database backup/restore procedure not implemented (local training DB)

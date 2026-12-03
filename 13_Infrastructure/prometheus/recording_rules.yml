@@ -1,0 +1,11 @@
+groups:
+  - name: msig_recording
+    rules:
+      - record: msig:pipeline_runs:success_ratio
+        expr: sum(msig_pipeline_runs_total{status="SUCCESS"}) / clamp_min(sum(msig_pipeline_runs_total), 1)
+      - record: msig:task_failures:increase1h
+        expr: sum by (task) (increase(msig_task_failures_total[1h]))
+      - record: msig:hours_since_last_success
+        expr: (time() - msig_pipeline_last_success_timestamp_seconds) / 3600
+      - record: msig:batch_duplicate_rate
+        expr: msig_batch_metric{metric="duplicate_rate"}

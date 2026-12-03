@@ -1,0 +1,15 @@
+# Latihan M4.3 — Alert rule Prometheus: "data warehouse basi".
+# Pipeline berjalan harian. Jika watermark tabel mana pun tidak maju lebih dari 26 jam (24 jam + toleransi 2 jam),
+# tim harus diberi tahu SEBELUM user bisnis melihat laporan basi (incident prevention).
+# Metrik yang tersedia dari exporter: msig_watermark_age_seconds{table="..."} (detik sejak watermark di-commit)
+# TODO: isi expr, severity (warning|critical) dan summary. Hapus semua kata TODO setelah selesai.
+groups:
+  - name: msig_praktikum
+    rules:
+      - alert: StaleWarehouseData
+        expr: "TODO"
+        for: 10m
+        labels:
+          severity: "TODO"
+        annotations:
+          summary: "TODO"

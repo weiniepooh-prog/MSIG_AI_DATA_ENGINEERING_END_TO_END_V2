@@ -1,0 +1,46 @@
+{
+  "label": "SAMPLE messages (hand-written, realistic Debezium 2.7 shape) \u2014 not from a live connector",
+  "applied": [
+    {
+      "file": "01_snapshot_read.json",
+      "operation": "SNAPSHOT_READ",
+      "action": "UPSERTED"
+    },
+    {
+      "file": "02_insert.json",
+      "operation": "INSERT",
+      "action": "UPSERTED"
+    },
+    {
+      "file": "03_update.json",
+      "operation": "UPDATE",
+      "action": "UPSERTED"
+    },
+    {
+      "file": "04_update_redelivered.json",
+      "operation": "UPDATE",
+      "action": "STALE_OR_DUPLICATE_SKIPPED"
+    },
+    {
+      "file": "05_delete.json",
+      "operation": "DELETE",
+      "action": "DELETED"
+    },
+    {
+      "file": "06_tombstone.json",
+      "operation": "TOMBSTONE",
+      "action": "TOMBSTONE_IGNORED"
+    }
+  ],
+  "mirror_rows": {
+    "(('claim_id', 18002),)": {
+      "claim_id": 18002,
+      "claim_number": "CLM-20260702-018002",
+      "policy_id": 311,
+      "claim_type": "HOSPITALIZATION",
+      "submission_date": 20636,
+      "claimed_amount": "12500000.00",
+      "claim_status": "UNDER_ASSESSMENT"
+    }
+  }
+}

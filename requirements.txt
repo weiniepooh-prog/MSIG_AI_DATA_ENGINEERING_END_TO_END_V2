@@ -1,0 +1,26 @@
+# Core runtime (Python 3.11). Exact resolved versions are frozen in requirements.lock.txt
+pandas>=2.1,<2.3
+numpy==1.26.4
+pyarrow==17.0.0
+SQLAlchemy==2.0.36
+psycopg2-binary==2.9.10
+python-dotenv==1.0.1
+PyYAML==6.0.2
+pydantic==2.10.6
+scikit-learn==1.5.2
+# ydata-profiling full mode + scipy chi-square compatibility
+scipy>=1.13,<1.15
+joblib==1.4.2
+ydata-profiling>=4.12,<4.17
+great_expectations>=1.3,<1.7
+prometheus-client==0.21.1
+anthropic>=0.49
+streamlit>=1.41,<1.50
+matplotlib==3.9.4
+tabulate==0.9.0
+sqlparse==0.5.3
+pytest==8.3.4
+requests==2.32.3
+# optional (streaming KAFKA mode only, NOT installed; LOCAL_LOG demo needs nothing extra): confluent-kafka==2.6.1
+# ydata-profiling 4.16 imports pkg_resources (removed in setuptools>=81)
+setuptools<81

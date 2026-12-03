@@ -1,0 +1,177 @@
+{
+  "registry": {
+    "model_name": "claim_risk_classifier",
+    "model_version": "v20261202064042",
+    "artifact": "/Users/idhakristiana/Documents/Project/ai-enabled-de/MSIG_AI_DATA_ENGINEERING_END_TO_END_V2/08_AI_Integration/models/claim_risk_classifier/v20261202064042/model.joblib",
+    "sha256": "5cee912c61ba6b9bfda59355e42f76c75a8baeb531124b18809405dec985f8c2"
+  },
+  "selected": "logistic_regression",
+  "comparison": {
+    "logistic_regression": {
+      "test": {
+        "roc_auc": 0.6738,
+        "pr_auc": 0.2565,
+        "brier": 0.1215,
+        "base_rate": 0.1493,
+        "n": 2331,
+        "medium_threshold": {
+          "threshold": 0.15,
+          "precision": 0.2165,
+          "recall": 0.6178,
+          "f1": 0.3207,
+          "confusion_matrix[[tn,fp],[fn,tp]]": [
+            [
+              1205,
+              778
+            ],
+            [
+              133,
+              215
+            ]
+          ]
+        },
+        "high_threshold": {
+          "threshold": 0.3,
+          "precision": 0.3386,
+          "recall": 0.1839,
+          "f1": 0.2384,
+          "confusion_matrix[[tn,fp],[fn,tp]]": [
+            [
+              1858,
+              125
+            ],
+            [
+              284,
+              64
+            ]
+          ]
+        }
+      },
+      "train": {
+        "roc_auc": 0.7084,
+        "pr_auc": 0.2577,
+        "brier": 0.1018,
+        "base_rate": 0.1244,
+        "n": 10863,
+        "medium_threshold": {
+          "threshold": 0.15,
+          "precision": 0.2359,
+          "recall": 0.5618,
+          "f1": 0.3323,
+          "confusion_matrix[[tn,fp],[fn,tp]]": [
+            [
+              7054,
+              2458
+            ],
+            [
+              592,
+              759
+            ]
+          ]
+        },
+        "high_threshold": {
+          "threshold": 0.3,
+          "precision": 0.363,
+          "recall": 0.1118,
+          "f1": 0.1709,
+          "confusion_matrix[[tn,fp],[fn,tp]]": [
+            [
+              9247,
+              265
+            ],
+            [
+              1200,
+              151
+            ]
+          ]
+        }
+      }
+    },
+    "random_forest": {
+      "test": {
+        "roc_auc": 0.6561,
+        "pr_auc": 0.2637,
+        "brier": 0.1219,
+        "base_rate": 0.1493,
+        "n": 2331,
+        "medium_threshold": {
+          "threshold": 0.15,
+          "precision": 0.2206,
+          "recall": 0.5977,
+          "f1": 0.3222,
+          "confusion_matrix[[tn,fp],[fn,tp]]": [
+            [
+              1248,
+              735
+            ],
+            [
+              140,
+              208
+            ]
+          ]
+        },
+        "high_threshold": {
+          "threshold": 0.3,
+          "precision": 0.5,
+          "recall": 0.0259,
+          "f1": 0.0492,
+          "confusion_matrix[[tn,fp],[fn,tp]]": [
+            [
+              1974,
+              9
+            ],
+            [
+              339,
+              9
+            ]
+          ]
+        }
+      },
+      "train": {
+        "roc_auc": 0.7768,
+        "pr_auc": 0.352,
+        "brier": 0.0991,
+        "base_rate": 0.1244,
+        "n": 10863,
+        "medium_threshold": {
+          "threshold": 0.15,
+          "precision": 0.2806,
+          "recall": 0.6262,
+          "f1": 0.3875,
+          "confusion_matrix[[tn,fp],[fn,tp]]": [
+            [
+              7343,
+              2169
+            ],
+            [
+              505,
+              846
+            ]
+          ]
+        },
+        "high_threshold": {
+          "threshold": 0.3,
+          "precision": 0.6867,
+          "recall": 0.0422,
+          "f1": 0.0795,
+          "confusion_matrix[[tn,fp],[fn,tp]]": [
+            [
+              9486,
+              26
+            ],
+            [
+              1294,
+              57
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "trainer_only_eval": {
+    "spearman_vs_hidden_true_probability": 0.6067
+  },
+  "train_rows": 10863,
+  "test_rows": 2331,
+  "label_cutoff": "2026-04-30"
+}

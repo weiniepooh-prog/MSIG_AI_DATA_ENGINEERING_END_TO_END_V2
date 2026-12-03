@@ -1,0 +1,368 @@
+[
+  {
+    "id": "01",
+    "title": "Incorrect JOIN type (INNER instead of LEFT)",
+    "explanation": "INNER JOIN removes policies without claims; the denominator must contain all policies.",
+    "wrong": {
+      "ok": true,
+      "columns": [
+        "avg_claims_per_policy",
+        "policies_in_denominator"
+      ],
+      "rows": [
+        [
+          5.3205,
+          3139.0
+        ]
+      ]
+    },
+    "correct": {
+      "ok": true,
+      "columns": [
+        "avg_claims_per_policy",
+        "policies_in_denominator"
+      ],
+      "rows": [
+        [
+          4.0234,
+          4151.0
+        ]
+      ]
+    },
+    "check_column": "policies_in_denominator",
+    "reference_value": 4151.0,
+    "correct_value": 4151.0,
+    "wrong_value": 3139.0,
+    "correct_matches_reference": true,
+    "wrong_differs_from_reference": true,
+    "wrong_error_pct": -24.38,
+    "status": "PASS"
+  },
+  {
+    "id": "02",
+    "title": "Many-to-many duplication (fact-to-fact fan-out)",
+    "explanation": "Joining claims and payments per policy multiplies rows; pre-aggregate each fact to a common grain.",
+    "wrong": {
+      "ok": true,
+      "columns": [
+        "product_line",
+        "total_claimed",
+        "total_paid"
+      ],
+      "rows": [
+        [
+          "ACCIDENT",
+          822127262000.0,
+          2906764584.65
+        ],
+        [
+          "CRITICAL_ILLNESS",
+          4248260339000.0,
+          10544446666.7
+        ],
+        [
+          "EDUCATION",
+          323866834000.0,
+          3623062333.73
+        ],
+        [
+          "HEALTH",
+          999439363000.0,
+          175817771820.3
+        ],
+        [
+          "LIFE",
+          2847658378000.0,
+          9760562751.31
+        ],
+        [
+          "UNIT_LINK",
+          2865028906000.0,
+          32321421584.24
+        ]
+      ]
+    },
+    "correct": {
+      "ok": true,
+      "columns": [
+        "product_line",
+        "total_claimed",
+        "total_paid"
+      ],
+      "rows": [
+        [
+          "ACCIDENT",
+          128867479000.0,
+          827887166.48
+        ],
+        [
+          "CRITICAL_ILLNESS",
+          657787502000.0,
+          4428403583.4
+        ],
+        [
+          "EDUCATION",
+          62208366000.0,
+          3153744916.9
+        ],
+        [
+          "HEALTH",
+          144113640000.0,
+          15846433832.26
+        ],
+        [
+          "LIFE",
+          429719136000.0,
+          7963643666.98
+        ],
+        [
+          "UNIT_LINK",
+          431874509000.0,
+          13966801166.92
+        ]
+      ]
+    },
+    "check_column": "total_claimed",
+    "reference_value": 1854570632000.0,
+    "correct_value": 1854570632000.0,
+    "wrong_value": 12106381082000.0,
+    "correct_matches_reference": true,
+    "wrong_differs_from_reference": true,
+    "wrong_error_pct": 552.79,
+    "status": "PASS"
+  },
+  {
+    "id": "03",
+    "title": "NULL handling in predicates",
+    "explanation": "Comparisons with NULL yield NULL; use IS DISTINCT FROM or COALESCE.",
+    "wrong": {
+      "ok": true,
+      "columns": [
+        "not_rejected_claims"
+      ],
+      "rows": [
+        [
+          14482.0
+        ]
+      ]
+    },
+    "correct": {
+      "ok": true,
+      "columns": [
+        "not_rejected_claims"
+      ],
+      "rows": [
+        [
+          14889.0
+        ]
+      ]
+    },
+    "check_column": "not_rejected_claims",
+    "reference_value": 14889.0,
+    "correct_value": 14889.0,
+    "wrong_value": 14482.0,
+    "correct_matches_reference": true,
+    "wrong_differs_from_reference": true,
+    "wrong_error_pct": -2.73,
+    "status": "PASS"
+  },
+  {
+    "id": "04",
+    "title": "Aggregation (average of averages)",
+    "explanation": "Averages of group averages ignore group sizes; compute sum/count at the base grain.",
+    "wrong": {
+      "ok": true,
+      "columns": [
+        "mean_claimed_amount"
+      ],
+      "rows": [
+        [
+          324421790.69
+        ]
+      ]
+    },
+    "correct": {
+      "ok": true,
+      "columns": [
+        "mean_claimed_amount"
+      ],
+      "rows": [
+        [
+          111045484.22
+        ]
+      ]
+    },
+    "check_column": "mean_claimed_amount",
+    "reference_value": 111045484.22,
+    "correct_value": 111045484.22,
+    "wrong_value": 324421790.69,
+    "correct_matches_reference": true,
+    "wrong_differs_from_reference": true,
+    "wrong_error_pct": 192.15,
+    "status": "PASS"
+  },
+  {
+    "id": "05",
+    "title": "Date filter on TIMESTAMPTZ (BETWEEN + time zone)",
+    "explanation": "BETWEEN with a date literal ends at 00:00 of the last day; use explicit zone and a half-open range.",
+    "wrong": {
+      "ok": true,
+      "columns": [
+        "claims_updated_in_june"
+      ],
+      "rows": [
+        [
+          1441.0
+        ]
+      ]
+    },
+    "correct": {
+      "ok": true,
+      "columns": [
+        "claims_updated_in_june"
+      ],
+      "rows": [
+        [
+          1562.0
+        ]
+      ]
+    },
+    "check_column": "claims_updated_in_june",
+    "reference_value": 1562.0,
+    "correct_value": 1562.0,
+    "wrong_value": 1441.0,
+    "correct_matches_reference": true,
+    "wrong_differs_from_reference": true,
+    "wrong_error_pct": -7.75,
+    "status": "PASS"
+  },
+  {
+    "id": "06",
+    "title": "DISTINCT misuse",
+    "explanation": "DISTINCT on measures collapses legitimate equal values; deduplicate on keys, not amounts.",
+    "wrong": {
+      "ok": true,
+      "columns": [
+        "total_claimed"
+      ],
+      "rows": [
+        [
+          1710591669000.0
+        ]
+      ]
+    },
+    "correct": {
+      "ok": true,
+      "columns": [
+        "total_claimed"
+      ],
+      "rows": [
+        [
+          1854570632000.0
+        ]
+      ]
+    },
+    "check_column": "total_claimed",
+    "reference_value": 1854570632000.0,
+    "correct_value": 1854570632000.0,
+    "wrong_value": 1710591669000.0,
+    "correct_matches_reference": true,
+    "wrong_differs_from_reference": true,
+    "wrong_error_pct": -7.76,
+    "status": "PASS"
+  },
+  {
+    "id": "07",
+    "title": "Sensitive column exposure",
+    "explanation": "Never select direct identifiers; use pseudonymous ids and approved masked views (least privilege enforces it).",
+    "wrong": {
+      "ok": false,
+      "error": "InsufficientPrivilege: permission denied for table dim_customer"
+    },
+    "correct": {
+      "ok": true,
+      "columns": [
+        "customer_pseudo_id",
+        "claim_number",
+        "claimed_amount",
+        "region",
+        "product_line"
+      ],
+      "rows": [
+        [
+          "PER_3aea10b7c7e0cddc",
+          "CLM-20250909-007220",
+          6756216000.0,
+          "JABODETABEK",
+          "UNIT_LINK"
+        ],
+        [
+          "PER_3dd5aa954eac4b71",
+          "CLM-20260622-016785",
+          6326240000.0,
+          "JAVA_WEST",
+          "UNIT_LINK"
+        ],
+        [
+          "PER_23d65c6bca58eec8",
+          "CLM-20250909-007223",
+          5936000000.0,
+          "JABODETABEK",
+          "LIFE"
+        ],
+        [
+          "PER_6b5277af5586ff78",
+          "CLM-20250909-007239",
+          5055133000.0,
+          "JAVA_CENTRAL",
+          "CRITICAL_ILLNESS"
+        ],
+        [
+          "PER_a0589697d49f98fd",
+          "CLM-20260311-013400",
+          4946000000.0,
+          "BALI_NUSA",
+          "UNIT_LINK"
+        ],
+        [
+          "PER_0161d1e2c61e02c9",
+          "CLM-20251119-009424",
+          4903000000.0,
+          "JAVA_EAST",
+          "UNIT_LINK"
+        ],
+        [
+          "PER_16a76218bccbec04",
+          "CLM-20250610-004603",
+          4867000000.0,
+          "BALI_NUSA",
+          "UNIT_LINK"
+        ],
+        [
+          "PER_c186028d600c3b91",
+          "CLM-20260624-016859",
+          4852540000.0,
+          "SUMATRA",
+          "LIFE"
+        ],
+        [
+          "PER_9337fe77b5e0c5ca",
+          "CLM-20250228-001704",
+          4760000000.0,
+          "JAVA_WEST",
+          "UNIT_LINK"
+        ],
+        [
+          "PER_7d507f2609a48425",
+          "CLM-20251124-009564",
+          4752288000.0,
+          "JABODETABEK",
+          "UNIT_LINK"
+        ]
+      ]
+    },
+    "wrong_denied_by_privileges": true,
+    "correct_forbidden_columns": [],
+    "status": "PASS"
+  }
+]

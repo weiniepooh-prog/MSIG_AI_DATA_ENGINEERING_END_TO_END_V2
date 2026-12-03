@@ -1,0 +1,307 @@
+# MSIG AI Data Engineering — Docker Compose profiles (SYNTHETIC training stack).
+# STATUS on the build machine: BLOCKED_BY_INFRASTRUCTURE (Docker not installed) — statically validated only.
+# The stack that was actually executed there is the NATIVE mode:
+#   13_Infrastructure/native/observability.sh  and  09_Airflow_Orchestration/airflow.sh
+#
+# Run from the project root:
+#   docker compose --env-file .env -f 13_Infrastructure/docker/docker-compose.yml --profile core up -d
+# Profiles: core | airflow | observability | app | streaming | cdc   (combine: --profile core --profile observability)
+# Secrets: ONLY via ${VAR} from .env (see 13_Infrastructure/docker/.env.docker.example). Nothing inline.
+
+name: msig-ai-de
+
+x-python-env: &python-env
+  DB_TARGET: LOCAL
+  LOCAL_DB_HOST: postgres
+  LOCAL_DB_PORT: "5432"
+  LOCAL_DB_NAME: msig_ai_de
+  LOCAL_DB_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+  LOCAL_DB_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+  PSEUDONYM_SALT: ${PSEUDONYM_SALT:?set PSEUDONYM_SALT}
+  LLM_MODE: ${LLM_MODE:-OFFLINE_MOCK}
+  LLM_PROVIDER: ${LLM_PROVIDER:-openrouter}
+  LLM_MODEL: ${LLM_MODEL:-qwen/qwen3.8-flash}
+  OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+
+services:
+  # ------------------------------------------------------------------ core: business database
+  postgres:
+    image: postgres:16.6
+    profiles: [core, airflow, observability, app]
+    environment:
+      POSTGRES_DB: msig_ai_de
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      GRAFANA_PG_USER: ${GRAFANA_PG_USER:-msig_grafana_reader}
+      GRAFANA_PG_PASSWORD: ${GRAFANA_PG_PASSWORD:?set GRAFANA_PG_PASSWORD}
+    volumes:
+      - pg_business:/var/lib/postgresql/data
+      # DDL executed once on first start (alphabetical): schemas, tables, roles/grants
+      - ../../03_Database_Setup/sql:/docker-entrypoint-initdb.d:ro
+      - ./initdb/99_create_logins.sh:/docker-entrypoint-initdb.d/99_create_logins.sh:ro
+    ports: ["127.0.0.1:5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d msig_ai_de"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # one-shot: generate synthetic data + load source + full load (python app image)
+  bootstrap:
+    build: {context: ../.., dockerfile: 13_Infrastructure/docker/Dockerfile}
+    image: msig-ai-de-app:2.0.0
+    profiles: [core]
+    environment: *python-env
+    depends_on: {postgres: {condition: service_healthy}}
+    volumes: ["../..:/opt/msig", "msig_venv:/opt/msig/.venv"]
+    command: >
+      bash -c "python 02_Synthetic_Data/step01_generate_synthetic_data.py --version v1 --size medium &&
+               python 03_Database_Setup/step02_create_database_schema.py &&
+               python 03_Database_Setup/step03_load_source_data.py --version v1 --size medium &&
+               python 04_Data_Engineering_Fundamentals/step04_full_load.py"
+    restart: "no"
+
+  # ------------------------------------------------------------------ airflow (separate metadata DB)
+  airflow-db:
+    image: postgres:16.6
+    profiles: [airflow]
+    environment:
+      POSTGRES_DB: airflow
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: ${AIRFLOW_DB_PASSWORD:?set AIRFLOW_DB_PASSWORD}
+    volumes: [pg_airflow_meta:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U airflow -d airflow"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  airflow-init:
+    build: {context: ../.., dockerfile: 13_Infrastructure/docker/Dockerfile.airflow}
+    image: msig-ai-de-airflow:2.10.5
+    profiles: [airflow]
+    environment: &airflow-env
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${AIRFLOW_DB_PASSWORD}@airflow-db:5432/airflow
+      AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY:?set AIRFLOW_FERNET_KEY}
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "True"
+      AIRFLOW__API__AUTH_BACKENDS: airflow.api.auth.backend.basic_auth,airflow.api.auth.backend.session
+      AIRFLOW_CONN_MSIG_MONITORING_DB: postgresql://${GRAFANA_PG_USER:-msig_grafana_reader}:${GRAFANA_PG_PASSWORD}@postgres:5432/msig_ai_de
+      MSIG_PROJECT_ROOT: /opt/msig
+      <<: *python-env
+    depends_on:
+      airflow-db: {condition: service_healthy}
+      postgres: {condition: service_healthy}
+    volumes: &airflow-vols
+      - ../../09_Airflow_Orchestration/dags:/opt/airflow/dags:ro
+      - ../..:/opt/msig
+      - msig_venv:/opt/msig/.venv          # Linux venv from the image (host .venv is not usable in Linux)
+      - airflow_logs:/opt/airflow/logs
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - airflow db migrate && airflow users create --username admin --role Admin --firstname Training
+        --lastname Admin --email admin@example.com --password "$${AIRFLOW_ADMIN_PASSWORD}" || true
+    restart: "no"
+
+  airflow-webserver:
+    image: msig-ai-de-airflow:2.10.5
+    profiles: [airflow]
+    environment:
+      <<: *airflow-env
+      AIRFLOW_ADMIN_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:?set AIRFLOW_ADMIN_PASSWORD}
+    depends_on: {airflow-init: {condition: service_completed_successfully}}
+    volumes: *airflow-vols
+    command: webserver
+    ports: ["127.0.0.1:8080:8080"]
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  airflow-scheduler:
+    image: msig-ai-de-airflow:2.10.5
+    profiles: [airflow]
+    environment: *airflow-env
+    depends_on: {airflow-init: {condition: service_completed_successfully}}
+    volumes: *airflow-vols
+    command: scheduler
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8974/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # ------------------------------------------------------------------ observability
+  exporter:
+    image: msig-ai-de-app:2.0.0
+    build: {context: ../.., dockerfile: 13_Infrastructure/docker/Dockerfile}
+    profiles: [observability]
+    environment: *python-env
+    depends_on: {postgres: {condition: service_healthy}}
+    volumes: ["../..:/opt/msig", "msig_venv:/opt/msig/.venv"]
+    command: ["python", "13_Infrastructure/docker/exporter_entrypoint.py"]
+    ports: ["127.0.0.1:9108:9108"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:9108/metrics',timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    profiles: [observability]
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.path=/prometheus",
+              "--web.enable-lifecycle"]
+    volumes:
+      - ./prometheus/prometheus.docker.yml:/etc/prometheus/prometheus.yml:ro
+      - ../prometheus/recording_rules.yml:/etc/prometheus/recording_rules.yml:ro
+      - ../prometheus/alert_rules.yml:/etc/prometheus/alert_rules.yml:ro
+      - prometheus_data:/prometheus
+    depends_on: {exporter: {condition: service_healthy}}
+    ports: ["127.0.0.1:9090:9090"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:9090/-/healthy"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  grafana:
+    image: grafana/grafana-oss:11.4.0
+    profiles: [observability]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      # values consumed by the SAME provisioning files as native mode (env-var expansion)
+      PROMETHEUS_URL: http://prometheus:9090
+      GRAFANA_PG_HOST: postgres:5432
+      GRAFANA_PG_USER: ${GRAFANA_PG_USER:-msig_grafana_reader}
+      GRAFANA_PG_PASSWORD: ${GRAFANA_PG_PASSWORD:?set GRAFANA_PG_PASSWORD}
+      GRAFANA_DASHBOARDS_DIR: /var/lib/grafana/dashboards
+    volumes:
+      - ../grafana/provisioning:/etc/grafana/provisioning:ro
+      - ../grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    depends_on: {prometheus: {condition: service_healthy}}
+    ports: ["127.0.0.1:3000:3000"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # ------------------------------------------------------------------ app (Streamlit)
+  streamlit:
+    image: msig-ai-de-app:2.0.0
+    build: {context: ../.., dockerfile: 13_Infrastructure/docker/Dockerfile}
+    profiles: [app]
+    environment: *python-env
+    depends_on: {postgres: {condition: service_healthy}}
+    volumes: ["../..:/opt/msig", "msig_venv:/opt/msig/.venv"]
+    command: ["streamlit", "run", "12_Application/app.py", "--server.address=0.0.0.0", "--server.port=8501",
+              "--server.headless=true"]
+    ports: ["127.0.0.1:8501:8501"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8501/_stcore/health',timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ------------------------------------------------------------------ streaming (optional)
+  kafka:
+    image: apache/kafka:3.9.0
+    profiles: [streaming, cdc]
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,HOST://:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,HOST://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,HOST:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_NUM_PARTITIONS: 3
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    volumes: [kafka_data:/var/lib/kafka/data]
+    ports: ["127.0.0.1:29092:29092"]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:v0.7.2
+    profiles: [streaming]
+    environment:
+      KAFKA_CLUSTERS_0_NAME: msig-local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+    depends_on: {kafka: {condition: service_healthy}}
+    ports: ["127.0.0.1:8085:8080"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # ------------------------------------------------------------------ CDC (optional; dedicated DB with wal_level=logical)
+  postgres-cdc:
+    image: postgres:16.6
+    profiles: [cdc]
+    command: ["postgres", "-c", "wal_level=logical", "-c", "max_replication_slots=4", "-c", "max_wal_senders=4"]
+    environment:
+      POSTGRES_DB: msig_ai_de
+      POSTGRES_USER: ${CDC_DB_USER:?set CDC_DB_USER}
+      POSTGRES_PASSWORD: ${CDC_DB_PASSWORD:?set CDC_DB_PASSWORD}
+    volumes:
+      - pg_cdc:/var/lib/postgresql/data
+      - ../../03_Database_Setup/sql:/docker-entrypoint-initdb.d:ro
+    ports: ["127.0.0.1:5433:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d msig_ai_de"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  debezium-connect:
+    image: quay.io/debezium/connect:2.7.3.Final
+    profiles: [cdc]
+    environment:
+      BOOTSTRAP_SERVERS: kafka:9092
+      GROUP_ID: msig-connect
+      CONFIG_STORAGE_TOPIC: _connect_configs
+      OFFSET_STORAGE_TOPIC: _connect_offsets
+      STATUS_STORAGE_TOPIC: _connect_status
+      CONFIG_STORAGE_REPLICATION_FACTOR: 1
+      OFFSET_STORAGE_REPLICATION_FACTOR: 1
+      STATUS_STORAGE_REPLICATION_FACTOR: 1
+    volumes:
+      # cdc.properties (user=..., password=...) is created locally from .env and is gitignored
+      - ./secrets:/kafka/secrets:ro
+    depends_on:
+      kafka: {condition: service_healthy}
+      postgres-cdc: {condition: service_healthy}
+    ports: ["127.0.0.1:8083:8083"]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8083/connectors || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pg_business:
+  pg_airflow_meta:
+  pg_cdc:
+  airflow_logs:
+  prometheus_data:
+  grafana_data:
+  kafka_data:
+  msig_venv:

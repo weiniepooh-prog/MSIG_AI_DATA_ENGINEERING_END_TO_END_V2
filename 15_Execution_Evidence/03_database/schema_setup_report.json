@@ -1,0 +1,29 @@
+{
+  "target": "LOCAL PostgreSQL db=msig_ai_de_v2",
+  "objects_per_schema": {
+    "governance": 5,
+    "monitoring": 12,
+    "source": 13,
+    "staging": 25,
+    "warehouse": 13
+  },
+  "roles": [
+    "msig_analyst",
+    "msig_governance_reviewer",
+    "msig_grafana_reader",
+    "msig_metadata_preparer",
+    "msig_monitoring_viewer",
+    "msig_publisher",
+    "msig_source_reader",
+    "msig_staging_processor"
+  ],
+  "files_applied": [
+    "01_create_schemas.sql",
+    "02_source_tables.sql",
+    "03_staging_tables.sql",
+    "04_warehouse_tables.sql",
+    "05_monitoring_tables.sql",
+    "06_governance_tables.sql",
+    "07_roles_and_grants.sql"
+  ]
+}

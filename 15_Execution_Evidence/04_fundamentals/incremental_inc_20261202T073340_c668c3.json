@@ -1,0 +1,271 @@
+{
+  "simulated": [
+    {
+      "business_date": "2026-07-01",
+      "inject": null,
+      "new_claims": 33,
+      "claim_updates": 40,
+      "new_payments": 30,
+      "outbox_events": 103
+    }
+  ],
+  "before": {
+    "fact_claim_rows": 16293.0,
+    "fact_claim_amount": 980632538000.0,
+    "fact_payment_rows": 21136.0
+  },
+  "watermarks_before": [
+    {
+      "table_name": "agents",
+      "last_updated_at": "2024-11-20 12:55:58+00:00",
+      "last_pk": "19",
+      "committed_run_id": "full_20261202T073323_727212",
+      "committed_at": "2026-12-02 07:33:35.444537+00:00"
+    },
+    {
+      "table_name": "beneficiaries",
+      "last_updated_at": "2026-06-14 10:18:38+00:00",
+      "last_pk": "3166",
+      "committed_run_id": "full_20261202T073323_727212",
+      "committed_at": "2026-12-02 07:33:35.444537+00:00"
+    },
+    {
+      "table_name": "claim_assessments",
+      "last_updated_at": "2026-06-30 11:51:53+00:00",
+      "last_pk": "16070",
+      "committed_run_id": "full_20261202T073323_727212",
+      "committed_at": "2026-12-02 07:33:35.444537+00:00"
+    },
+    {
+      "table_name": "claim_investigation_outcomes",
+      "last_updated_at": "2026-06-30 12:03:35+00:00",
+      "last_pk": "15127",
+      "committed_run_id": "full_20261202T073323_727212",
+      "committed_at": "2026-12-02 07:33:35.444537+00:00"
+    },
+    {
+      "table_name": "claim_settlements",
+      "last_updated_at": "2026-06-30 12:59:00+00:00",
+      "last_pk": "13891",
+      "committed_run_id": "full_20261202T073323_727212",
+      "committed_at": "2026-12-02 07:33:35.444537+00:00"
+    },
+    {
+      "table_name": "claims",
+      "last_updated_at": "2026-06-30 16:59:00+00:00",
+      "last_pk": "16793",
+      "committed_run_id": "full_20261202T073323_727212",
+      "committed_at": "2026-12-02 07:33:35.444537+00:00"
+    },
+    {
+      "table_name": "customers",
+      "last_updated_at": "2026-06-07 08:54:49+00:00",
+      "last_pk": "3066",
+      "committed_run_id": "full_20261202T073323_727212",
+      "committed_at": "2026-12-02 07:33:35.444537+00:00"
+    },
+    {
+      "table_name": "policies",
+      "last_updated_at": "2026-06-28 17:00:00+00:00",
+      "last_pk": "4150",
+      "committed_run_id": "full_20261202T073323_727212",
+      "committed_at": "2026-12-02 07:33:35.444537+00:00"
+    },
+    {
+      "table_name": "premium_payments",
+      "last_updated_at": "2026-06-30 12:10:32+00:00",
+      "last_pk": "21450",
+      "committed_run_id": "full_20261202T073323_727212",
+      "committed_at": "2026-12-02 07:33:35.444537+00:00"
+    },
+    {
+      "table_name": "premium_schedules",
+      "last_updated_at": "2026-06-30 16:59:00+00:00",
+      "last_pk": "29277",
+      "committed_run_id": "full_20261202T073323_727212",
+      "committed_at": "2026-12-02 07:33:35.444537+00:00"
+    },
+    {
+      "table_name": "products",
+      "last_updated_at": "2020-01-01 02:00:00+00:00",
+      "last_pk": "12",
+      "committed_run_id": "full_20261202T073323_727212",
+      "committed_at": "2026-12-02 07:33:35.444537+00:00"
+    }
+  ],
+  "run": {
+    "run_id": "inc_20261202T073340_c668c3",
+    "status": "SUCCESS",
+    "tasks": [
+      "initialize",
+      "source_availability",
+      "incremental_extract",
+      "schema_validation",
+      "raw_staging",
+      "transform",
+      "profile",
+      "great_expectations",
+      "batch_metrics",
+      "anomaly_inference",
+      "quality_gate",
+      "claim_risk_classification",
+      "enrich",
+      "warehouse_publish",
+      "refresh_data_marts",
+      "reconciliation",
+      "commit_watermark",
+      "update_metrics",
+      "finalize"
+    ]
+  },
+  "after": {
+    "fact_claim_rows": 16326.0,
+    "fact_claim_amount": 984164496000.0,
+    "fact_payment_rows": 21166.0
+  },
+  "watermarks_after": [
+    {
+      "table_name": "agents",
+      "last_updated_at": "2024-11-20 12:55:58+00:00",
+      "last_pk": "19",
+      "committed_run_id": "inc_20261202T073340_c668c3",
+      "committed_at": "2026-12-02 07:33:42.585762+00:00"
+    },
+    {
+      "table_name": "beneficiaries",
+      "last_updated_at": "2026-06-14 10:18:38+00:00",
+      "last_pk": "3166",
+      "committed_run_id": "inc_20261202T073340_c668c3",
+      "committed_at": "2026-12-02 07:33:42.585762+00:00"
+    },
+    {
+      "table_name": "claim_assessments",
+      "last_updated_at": "2026-07-01 12:38:04+00:00",
+      "last_pk": "16349",
+      "committed_run_id": "inc_20261202T073340_c668c3",
+      "committed_at": "2026-12-02 07:33:42.585762+00:00"
+    },
+    {
+      "table_name": "claim_investigation_outcomes",
+      "last_updated_at": "2026-06-30 12:03:35+00:00",
+      "last_pk": "15127",
+      "committed_run_id": "inc_20261202T073340_c668c3",
+      "committed_at": "2026-12-02 07:33:42.585762+00:00"
+    },
+    {
+      "table_name": "claim_settlements",
+      "last_updated_at": "2026-07-01 12:19:40+00:00",
+      "last_pk": "14077",
+      "committed_run_id": "inc_20261202T073340_c668c3",
+      "committed_at": "2026-12-02 07:33:42.585762+00:00"
+    },
+    {
+      "table_name": "claims",
+      "last_updated_at": "2026-07-01 12:29:21+00:00",
+      "last_pk": "17063",
+      "committed_run_id": "inc_20261202T073340_c668c3",
+      "committed_at": "2026-12-02 07:33:42.585762+00:00"
+    },
+    {
+      "table_name": "customers",
+      "last_updated_at": "2026-06-07 08:54:49+00:00",
+      "last_pk": "3066",
+      "committed_run_id": "inc_20261202T073340_c668c3",
+      "committed_at": "2026-12-02 07:33:42.585762+00:00"
+    },
+    {
+      "table_name": "policies",
+      "last_updated_at": "2026-06-28 17:00:00+00:00",
+      "last_pk": "4150",
+      "committed_run_id": "inc_20261202T073340_c668c3",
+      "committed_at": "2026-12-02 07:33:42.585762+00:00"
+    },
+    {
+      "table_name": "premium_payments",
+      "last_updated_at": "2026-07-01 12:41:40+00:00",
+      "last_pk": "21588",
+      "committed_run_id": "inc_20261202T073340_c668c3",
+      "committed_at": "2026-12-02 07:33:42.585762+00:00"
+    },
+    {
+      "table_name": "premium_schedules",
+      "last_updated_at": "2026-07-01 12:57:25+00:00",
+      "last_pk": "17800",
+      "committed_run_id": "inc_20261202T073340_c668c3",
+      "committed_at": "2026-12-02 07:33:42.585762+00:00"
+    },
+    {
+      "table_name": "products",
+      "last_updated_at": "2020-01-01 02:00:00+00:00",
+      "last_pk": "12",
+      "committed_run_id": "inc_20261202T073340_c668c3",
+      "committed_at": "2026-12-02 07:33:42.585762+00:00"
+    }
+  ],
+  "reconciliation": [
+    {
+      "recon_id": "5",
+      "run_id": "inc_20261202T073340_c668c3",
+      "table_name": "customers",
+      "source_count": "0",
+      "extracted_count": "0",
+      "staged_count": "0",
+      "quarantined_count": "0",
+      "deduplicated_count": "0",
+      "published_count": "0",
+      "source_amount": "0.0",
+      "published_amount": "0.0",
+      "difference": "0",
+      "status": "PASS",
+      "checked_at": "2026-12-02 07:33:42.572739+00:00"
+    },
+    {
+      "recon_id": "6",
+      "run_id": "inc_20261202T073340_c668c3",
+      "table_name": "policies",
+      "source_count": "0",
+      "extracted_count": "0",
+      "staged_count": "0",
+      "quarantined_count": "0",
+      "deduplicated_count": "0",
+      "published_count": "0",
+      "source_amount": "0.0",
+      "published_amount": "0.0",
+      "difference": "0",
+      "status": "PASS",
+      "checked_at": "2026-12-02 07:33:42.572739+00:00"
+    },
+    {
+      "recon_id": "7",
+      "run_id": "inc_20261202T073340_c668c3",
+      "table_name": "premium_payments",
+      "source_count": "30",
+      "extracted_count": "30",
+      "staged_count": "30",
+      "quarantined_count": "0",
+      "deduplicated_count": "0",
+      "published_count": "30",
+      "source_amount": "42965583.33",
+      "published_amount": "42965583.33",
+      "difference": "0",
+      "status": "PASS",
+      "checked_at": "2026-12-02 07:33:42.572739+00:00"
+    },
+    {
+      "recon_id": "8",
+      "run_id": "inc_20261202T073340_c668c3",
+      "table_name": "claims",
+      "source_count": "73",
+      "extracted_count": "73",
+      "staged_count": "73",
+      "quarantined_count": "1",
+      "deduplicated_count": "0",
+      "published_count": "72",
+      "source_amount": "5526274000.0",
+      "published_amount": "5526274000.0",
+      "difference": "0",
+      "status": "PASS",
+      "checked_at": "2026-12-02 07:33:42.572739+00:00"
+    }
+  ]
+}

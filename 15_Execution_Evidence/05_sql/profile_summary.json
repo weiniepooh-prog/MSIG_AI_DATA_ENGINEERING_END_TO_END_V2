@@ -1,0 +1,26 @@
+{
+  "customers": {
+    "columns_internal": 18,
+    "columns_ai_approved": 18
+  },
+  "policies": {
+    "columns_internal": 15,
+    "columns_ai_approved": 15
+  },
+  "claims": {
+    "columns_internal": 13,
+    "columns_ai_approved": 12
+  },
+  "premium_payments": {
+    "columns_internal": 10,
+    "columns_ai_approved": 10
+  },
+  "claim_assessments": {
+    "columns_internal": 9,
+    "columns_ai_approved": 9
+  },
+  "claim_settlements": {
+    "columns_internal": 8,
+    "columns_ai_approved": 7
+  }
+}

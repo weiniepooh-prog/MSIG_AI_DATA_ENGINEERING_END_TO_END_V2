@@ -1,0 +1,6 @@
+{"_label": "SAMPLE (hand-written) — INSERT (op=c)",
+ "key": {"claim_id": 18002},
+ "value": {"before": null,
+  "after": {"claim_id": 18002, "claim_number": "CLM-20260702-018002", "policy_id": 311, "claim_type": "HOSPITALIZATION", "submission_date": 20636, "claimed_amount": "12500000.00", "claim_status": "SUBMITTED"},
+  "source": {"version": "2.7.3.Final", "connector": "postgresql", "name": "msigcdc", "ts_ms": 1783086400000, "snapshot": "false", "db": "msig_ai_de", "schema": "source", "table": "claims", "txId": 9050, "lsn": 24100000},
+  "op": "c", "ts_ms": 1783086400050}}

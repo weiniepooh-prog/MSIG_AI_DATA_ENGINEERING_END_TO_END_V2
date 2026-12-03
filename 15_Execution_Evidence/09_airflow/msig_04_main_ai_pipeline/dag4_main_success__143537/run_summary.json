@@ -1,0 +1,261 @@
+{
+  "dag_id": "msig_04_main_ai_pipeline",
+  "run_id": "dag4_main_success__143537",
+  "state": "success",
+  "conf": {
+    "mode": "INCREMENTAL"
+  },
+  "run_type": "manual",
+  "start": "2026-12-02T07:35:38.594058+00:00",
+  "end": "2026-12-02T07:36:43.215683+00:00",
+  "tasks": [
+    {
+      "task_id": "initialize",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 0.55,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:35:38.719396+00:00"
+    },
+    {
+      "task_id": "source_availability",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 0.56,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:35:39.800353+00:00"
+    },
+    {
+      "task_id": "incremental_extract",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 0.63,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:35:40.880352+00:00"
+    },
+    {
+      "task_id": "schema_validation",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 0.59,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:35:42.755931+00:00"
+    },
+    {
+      "task_id": "raw_staging",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 0.63,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:35:44.212698+00:00"
+    },
+    {
+      "task_id": "transform",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 1.16,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:35:45.308899+00:00"
+    },
+    {
+      "task_id": "batch_metrics",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 1.51,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:35:46.765657+00:00"
+    },
+    {
+      "task_id": "great_expectations",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 38.12,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:35:46.767275+00:00"
+    },
+    {
+      "task_id": "profile",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 1.31,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:35:46.768396+00:00"
+    },
+    {
+      "task_id": "anomaly_inference",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 34.95,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:35:48.782554+00:00"
+    },
+    {
+      "task_id": "quality_gate",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 0.82,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:36:25.214541+00:00"
+    },
+    {
+      "task_id": "gate_branch",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 0.14,
+      "operator": "BranchPythonOperator",
+      "start": "2026-12-02T07:36:26.357101+00:00"
+    },
+    {
+      "task_id": "quarantine_batch",
+      "state": "skipped",
+      "try_number": 0,
+      "duration_s": 0,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:36:26.480058+00:00"
+    },
+    {
+      "task_id": "create_incident",
+      "state": "skipped",
+      "try_number": 0,
+      "duration_s": 0,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:36:26.542513+00:00"
+    },
+    {
+      "task_id": "llm_diagnosis",
+      "state": "skipped",
+      "try_number": 0,
+      "duration_s": 0,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:36:26.996299+00:00"
+    },
+    {
+      "task_id": "human_review",
+      "state": "skipped",
+      "try_number": 0,
+      "duration_s": 0,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:36:27.049265+00:00"
+    },
+    {
+      "task_id": "claim_risk_classification",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 2.28,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:36:27.110207+00:00"
+    },
+    {
+      "task_id": "notify",
+      "state": "skipped",
+      "try_number": 0,
+      "duration_s": 0,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:36:28.088023+00:00"
+    },
+    {
+      "task_id": "mark_run_blocked",
+      "state": "skipped",
+      "try_number": 0,
+      "duration_s": 0,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:36:28.180853+00:00"
+    },
+    {
+      "task_id": "enrich",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 1.18,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:36:30.065295+00:00"
+    },
+    {
+      "task_id": "warehouse_publish",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 0.65,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:36:32.181247+00:00"
+    },
+    {
+      "task_id": "refresh_data_marts",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 0.7,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:36:33.261056+00:00"
+    },
+    {
+      "task_id": "reconciliation",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 0.63,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:36:34.351904+00:00"
+    },
+    {
+      "task_id": "commit_watermark",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 0.62,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:36:35.459627+00:00"
+    },
+    {
+      "task_id": "update_metrics",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 0.72,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:36:36.527730+00:00"
+    },
+    {
+      "task_id": "finalize",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 0.58,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:36:38.267256+00:00"
+    },
+    {
+      "task_id": "incident_on_failure",
+      "state": "skipped",
+      "try_number": 0,
+      "duration_s": 0,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:36:38.897543+00:00"
+    },
+    {
+      "task_id": "llm_diagnosis_on_failure",
+      "state": "skipped",
+      "try_number": 0,
+      "duration_s": 0,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:36:38.958239+00:00"
+    },
+    {
+      "task_id": "human_review_on_failure",
+      "state": "skipped",
+      "try_number": 0,
+      "duration_s": 0,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:36:39.984619+00:00"
+    },
+    {
+      "task_id": "notify_on_failure",
+      "state": "skipped",
+      "try_number": 0,
+      "duration_s": 0,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:36:41.013367+00:00"
+    },
+    {
+      "task_id": "mark_run_failed",
+      "state": "skipped",
+      "try_number": 0,
+      "duration_s": 0,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:36:42.147944+00:00"
+    }
+  ]
+}

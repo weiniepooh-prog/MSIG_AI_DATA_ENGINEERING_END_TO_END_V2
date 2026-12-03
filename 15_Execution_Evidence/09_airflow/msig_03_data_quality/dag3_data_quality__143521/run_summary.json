@@ -1,0 +1,91 @@
+{
+  "dag_id": "msig_03_data_quality",
+  "run_id": "dag3_data_quality__143521",
+  "state": "success",
+  "conf": {},
+  "run_type": "manual",
+  "start": "2026-12-02T07:35:22.490417+00:00",
+  "end": "2026-12-02T07:35:35.690082+00:00",
+  "tasks": [
+    {
+      "task_id": "initialize",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 0.55,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:35:22.610803+00:00"
+    },
+    {
+      "task_id": "incremental_extract",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 0.77,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:35:23.685872+00:00"
+    },
+    {
+      "task_id": "raw_staging",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 0.63,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:35:24.720127+00:00"
+    },
+    {
+      "task_id": "transform",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 0.62,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:35:25.779246+00:00"
+    },
+    {
+      "task_id": "great_expectations",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 2.84,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:35:26.569034+00:00"
+    },
+    {
+      "task_id": "profile",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 0.72,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:35:26.569042+00:00"
+    },
+    {
+      "task_id": "batch_metrics",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 0.93,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:35:26.569043+00:00"
+    },
+    {
+      "task_id": "quality_gate",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 0.76,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:35:29.701770+00:00"
+    },
+    {
+      "task_id": "dq_checklist_report",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 2.79,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:35:30.775098+00:00"
+    },
+    {
+      "task_id": "finalize",
+      "state": "success",
+      "try_number": 1,
+      "duration_s": 0.51,
+      "operator": "BashOperator",
+      "start": "2026-12-02T07:35:34.746488+00:00"
+    }
+  ]
+}

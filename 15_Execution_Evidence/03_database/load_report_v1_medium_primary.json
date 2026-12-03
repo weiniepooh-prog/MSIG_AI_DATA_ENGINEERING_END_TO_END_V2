@@ -1,0 +1,22 @@
+{
+  "status": "LOADED",
+  "version": "v1",
+  "size": "medium",
+  "database": "primary",
+  "rows": {
+    "agents": 90,
+    "products": 12,
+    "customers": 3316,
+    "policies": 4200,
+    "beneficiaries": 6536,
+    "premium_schedules": 29987,
+    "premium_payments": 22727,
+    "claims": 17191,
+    "claim_assessments": 16631,
+    "claim_settlements": 14488,
+    "claim_investigation_outcomes": 15582
+  },
+  "total_rows": 130760,
+  "classified_columns": 117,
+  "seconds": 1.2
+}

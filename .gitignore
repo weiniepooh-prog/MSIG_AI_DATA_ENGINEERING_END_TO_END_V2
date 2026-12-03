@@ -1,0 +1,36 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# Python
+.venv/
+.venv-airflow/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+# Runtime / generated
+13_Infrastructure/runtime/
+13_Infrastructure/local_bin/
+09_Airflow_Orchestration/airflow_home/logs/
+09_Airflow_Orchestration/airflow_home/*.pid
+02_Synthetic_Data/output/*/large/
+*.log.tmp
+.DS_Store
+# Praktikum packages
+dist/
+# Tidak ikut repo
+Claude outputs/
+.claude/
+02_Synthetic_Data/output/
+02_Synthetic_Data/trainer_only/
+08_AI_Integration/models/
+09_Airflow_Orchestration/airflow_home/
+05_AI_Assisted_SQL/outputs/
+05_AI_Assisted_SQL/ai_workspace/approved_metadata/
+06_Data_Quality_Anomaly_Detection/outputs/
+08_AI_Integration/outputs/
+10_AI_Governance_Security/outputs/
+*.log

@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "msig-de"
+version = "2.0.0"
+description = "Shared library for the MSIG AI-Enabled Data Engineering training project (synthetic data only)"
+requires-python = ">=3.10"
+
+[tool.setuptools.packages.find]
+include = ["msig_de*"]
+
+[tool.pytest.ini_options]
+testpaths = ["14_Testing/tests"]
+addopts = "-q"
+markers = ["integration: needs a running PostgreSQL", "slow: long running"]

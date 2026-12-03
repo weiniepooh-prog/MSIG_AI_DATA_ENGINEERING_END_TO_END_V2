@@ -1,0 +1,6 @@
+{"_label": "SAMPLE (hand-written) — DELETE (op=d); default replica identity gives PK-only before image",
+ "key": {"claim_id": 18001},
+ "value": {"before": {"claim_id": 18001, "claim_number": null, "policy_id": null, "claim_type": null, "submission_date": null, "claimed_amount": null, "claim_status": null},
+  "after": null,
+  "source": {"version": "2.7.3.Final", "connector": "postgresql", "name": "msigcdc", "ts_ms": 1783093600000, "snapshot": "false", "db": "msig_ai_de", "schema": "source", "table": "claims", "txId": 9100, "lsn": 24300000},
+  "op": "d", "ts_ms": 1783093600030}}

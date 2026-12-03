@@ -1,0 +1,7 @@
+# Defense in depth: never index raw data, secrets or runtime logs
+../outputs/
+../../.env*
+../../02_Synthetic_Data/
+../../13_Infrastructure/runtime/
+*.csv
+*.parquet

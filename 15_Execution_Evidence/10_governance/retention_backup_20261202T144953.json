@@ -1,0 +1,51 @@
+{
+  "retention": {
+    "mode": "DRY_RUN",
+    "cutoff": "2026-11-02T07:49:51.019993+00:00",
+    "runs_eligible": 0,
+    "rows_eligible": {
+      "raw_agents": 0,
+      "stg_agents": 0,
+      "raw_products": 0,
+      "stg_products": 0,
+      "raw_customers": 0,
+      "stg_customers": 0,
+      "raw_policies": 0,
+      "stg_policies": 0,
+      "raw_beneficiaries": 0,
+      "stg_beneficiaries": 0,
+      "raw_premium_schedules": 0,
+      "stg_premium_schedules": 0,
+      "raw_premium_payments": 0,
+      "stg_premium_payments": 0,
+      "raw_claims": 0,
+      "stg_claims": 0,
+      "raw_claim_assessments": 0,
+      "stg_claim_assessments": 0,
+      "raw_claim_settlements": 0,
+      "stg_claim_settlements": 0,
+      "raw_claim_investigation_outcomes": 0,
+      "stg_claim_investigation_outcomes": 0,
+      "staging.quarantine": 0,
+      "staging.enriched_claims": 0,
+      "monitoring.metrics": 0
+    },
+    "run_folders_eligible": 0,
+    "never_purged": [
+      "warehouse.*",
+      "monitoring.watermarks",
+      "governance.audit_log",
+      "governance.model_registry"
+    ]
+  },
+  "backup": {
+    "status": "OK",
+    "file": "13_Infrastructure/runtime/backups/msig_ai_de_20261202T144951.dump",
+    "size_mb": 19.82,
+    "seconds": 2.3,
+    "toc_entries": 411,
+    "tables_in_archive": 68,
+    "rotated_out": 0
+  },
+  "restore_verification": "pg_restore into msig_ai_de_restore_test reproduced identical row counts for source.claims, warehouse.fact_claim, governance.audit_log; test DB dropped afterwards"
+}
