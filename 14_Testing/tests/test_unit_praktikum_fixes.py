@@ -17,6 +17,8 @@ PRAKTIKUM = ROOT / "17_Praktikum"
 
 
 def test_log_record_with_large_numbers_stays_valid_json():
+    """Memastikan JsonFormatter tetap menghasilkan JSON valid untuk angka besar, sekaligus meredaksi angka
+    mirip NIK, email, dan API key, karena dulu log seperti ini memicu JSONDecodeError."""
     rec = logging.LogRecord("t", logging.INFO, "x", 1, "Task ok", (), None)
     rec.data = {"source_amount": 8897314000.0, "nik_like": 3175012345678901, "email": "a@b.com",
                 "nested": {"api_key": "sk-or-v1-" + "a" * 30}, "rows": [1, 2]}
@@ -28,6 +30,7 @@ def test_log_record_with_large_numbers_stays_valid_json():
 
 
 def _diag(evidence):
+    """Buat string JSON diagnosis LLM contoh dengan nilai supporting_evidence yang bisa diatur."""
     return json.dumps({"incident_summary": "Gate FAIL karena nominal negatif", "severity": "high",
                        "observed_evidence": ["gate FAIL"],
                        "possible_root_causes": [{"hypothesis": "Feed upstream rusak", "likelihood": "high",
@@ -37,6 +40,8 @@ def _diag(evidence):
 
 
 def test_llm_list_evidence_is_joined_but_objects_rejected():
+    """Memastikan supporting_evidence berupa list digabung menjadi satu string dan likelihood dinormalisasi,
+    sedangkan evidence berupa object ditolak oleh validasi."""
     m, errs = validate_output(_diag(["CLM_AMOUNT_POSITIVE 7 rows", "9.5%"]))
     assert m is not None and m.possible_root_causes[0].supporting_evidence == "CLM_AMOUNT_POSITIVE 7 rows; 9.5%"
     assert m.possible_root_causes[0].likelihood == "HIGH"
@@ -45,6 +50,8 @@ def test_llm_list_evidence_is_joined_but_objects_rejected():
 
 
 def test_extra_rules_hook(monkeypatch):
+    """Memastikan tanpa MSIG_EXTRA_RULES hanya aturan bawaan yang aktif, dan dengan variabel itu aturan tambahan
+    praktikum (CLM_LATE_REPORTING) dimuat sebagai Rule dan bekerja benar pada data contoh."""
     monkeypatch.delenv("MSIG_EXTRA_RULES", raising=False)
     assert load_extra_rules() == [] and active_rules() == RULES
     monkeypatch.setenv("MSIG_EXTRA_RULES", "17_Praktikum/M3_Data_Quality_Anomaly/kunci/m3_rule_baru.py")
@@ -59,9 +66,12 @@ def test_extra_rules_hook(monkeypatch):
                                    "M4_Pipeline_Reliability", "M5_AI_Pipeline_Workflow", "M6_Governance_Security",
                                    "M7_Workshop", "M8_Presentasi"])
 def test_praktikum_module_has_lab_and_matching_files(modul):
+    """Memastikan setiap modul praktikum punya LAB.md dan isi folder latihan sepadan dengan folder kunci,
+    agar peserta mengerjakan file yang sama dengan jawaban trainer."""
     d = PRAKTIKUM / modul
     assert (d / "LAB.md").exists()
     def files(base):
+        """Kumpulkan path relatif semua file di bawah base, kecuali __pycache__ dan prompt siap tempel M2."""
         return {p.relative_to(base) for p in base.rglob("*")
                 if p.is_file() and "__pycache__" not in p.parts and p.name != "m2_prompt_siap_tempel.md"}
     lat, kun = files(d / "latihan"), files(d / "kunci")
@@ -69,6 +79,8 @@ def test_praktikum_module_has_lab_and_matching_files(modul):
 
 
 def test_participant_package_excludes_secrets_and_keys(tmp_path):
+    """Memastikan paket ZIP peserta berhasil dibuat tanpa .env, folder kunci, trainer_only, maupun .venv,
+    namun tetap menyertakan LAB.md, agar jawaban dan rahasia tidak ikut terbagikan."""
     out = tmp_path / "peserta.zip"
     p = subprocess.run([sys.executable, str(PRAKTIKUM / "buat_paket_peserta.py"), "--out", str(out)],
                        capture_output=True, text=True, cwd=ROOT)

@@ -33,6 +33,12 @@ BACKUPS = PATHS.runtime / "backups"
 
 
 def purge(apply: bool) -> dict:
+    """Terapkan kebijakan retensi pada data kerja per-run (DRY-RUN kecuali `apply` True).
+
+    Menghitung (dan bila apply, menghapus) baris raw_/stg_/quarantine/enriched milik run lebih tua dari
+    staging_run_days, monitoring.metrics lama, serta folder runtime/runs lama. Warehouse, watermark, audit log
+    dan model registry TIDAK pernah dihapus. Selalu menulis satu baris governance.audit_log.
+    """
     cutoff = datetime.now(timezone.utc) - timedelta(days=RET["staging_run_days"])
     with get_engine().begin() as c:
         runs = [r[0] for r in c.execute(text("SELECT run_id FROM monitoring.pipeline_runs WHERE started_at < :c"),
@@ -70,6 +76,10 @@ def purge(apply: bool) -> dict:
 
 
 def backup() -> dict:
+    """Buat backup database dengan pg_dump (format custom) ke runtime/backups dan verifikasi dengan pg_restore --list.
+
+    Hanya `keep_backups` file terbaru yang disimpan (rotasi). Mengembalikan status, ukuran, durasi, dan jumlah entri TOC.
+    """
     BACKUPS.mkdir(parents=True, exist_ok=True)
     db = env("LOCAL_DB_NAME", "msig_ai_de")
     path = BACKUPS / f"{db}_{datetime.now():%Y%m%dT%H%M%S}.dump"
@@ -88,6 +98,10 @@ def backup() -> dict:
 
 
 def main() -> None:
+    """Entry point CLI: jalankan purge retensi (--apply untuk benar-benar menghapus) lalu backup (kecuali --no-backup).
+
+    Hasil ditulis ke evidence 10_governance/retention_backup_<timestamp>.json.
+    """
     ap = argparse.ArgumentParser()
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--no-backup", action="store_true")

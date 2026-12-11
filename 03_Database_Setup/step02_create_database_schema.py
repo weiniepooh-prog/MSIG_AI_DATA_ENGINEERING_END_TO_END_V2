@@ -44,6 +44,12 @@ def create_database_if_missing(db_name: str) -> None:
 
 
 def render_staging_ddl() -> str:
+    """Bangun teks DDL schema staging dari data contract (msig_de/contracts.py).
+
+    Per tabel source dibuat staging.raw_<t> (semua kolom TEXT, schema-on-read) dan staging.stg_<t>
+    (bertipe, PK = (_run_id, pk)), ditambah tabel quarantine, enriched_claims dan elt_claims_clean.
+    Semua memakai CREATE ... IF NOT EXISTS sehingga aman dijalankan ulang. Hanya mengembalikan string.
+    """
     out = ["-- GENERATED from msig_de/contracts.py. raw_* = text landing copy; stg_* = typed, cleansed, per run.", ""]
     for t in LOAD_ORDER:
         cols = TABLES[t]["columns"]
@@ -93,6 +99,13 @@ CREATE TABLE IF NOT EXISTS source.simulation_clock (
 
 
 def apply_schema(reset: bool) -> dict:
+    """Render file DDL hasil generate lalu jalankan semua file SQL setup secara berurutan dalam satu transaksi.
+
+    Menulis 02_source_tables.sql dan 03_staging_tables.sql ke folder sql/. Bila `reset` True, kelima schema
+    proyek di-DROP CASCADE dulu (semua data hilang). Error SQL membatalkan seluruh transaksi.
+    Returns:
+        dict ringkasan: target DB, jumlah tabel per schema, role msig_* yang ada, dan daftar file yang dijalankan.
+    """
     (SQL_DIR / "02_source_tables.sql").write_text(generate_source_ddl() + OUTBOX_DDL, encoding="utf-8")
     (SQL_DIR / "03_staging_tables.sql").write_text(render_staging_ddl(), encoding="utf-8")
     files = ["01_create_schemas.sql", "02_source_tables.sql", "03_staging_tables.sql", "04_warehouse_tables.sql",
@@ -114,6 +127,10 @@ def apply_schema(reset: bool) -> dict:
 
 
 def main() -> None:
+    """Entry point CLI: buat database (LOCAL), terapkan schema, opsional DB benchmark, lalu simpan report JSON.
+
+    Dengan --bench, DB benchmark hanya diberi schema + tabel source (tanpa staging/warehouse).
+    """
     ap = argparse.ArgumentParser()
     ap.add_argument("--reset", action="store_true", help="DROP and recreate the five project schemas")
     ap.add_argument("--bench", action="store_true", help="also create benchmark database")

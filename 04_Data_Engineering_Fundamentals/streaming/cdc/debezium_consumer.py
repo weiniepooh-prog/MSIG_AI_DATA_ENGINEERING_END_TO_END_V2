@@ -26,6 +26,10 @@ SAMPLES = Path(__file__).resolve().parent / "samples"
 
 @dataclass
 class ChangeEvent:
+    """Representasi ternormalisasi satu change event Debezium (op, before/after, key, metadata source).
+
+    `lsn` (posisi WAL) dipakai apply_change() untuk menolak event yang lebih lama/duplikat.
+    """
     op: str
     operation: str
     table: str
@@ -81,6 +85,11 @@ def apply_change(mirror: dict, ev: ChangeEvent | None) -> str:
 
 
 def run_samples() -> dict:
+    """Parse dan apply semua file SAMPLE di cdc/samples/ (urut nama file) ke mirror in-memory.
+
+    Returns:
+        dict berisi label sampel, aksi per file (UPSERTED/DELETED/...) dan isi akhir mirror.
+    """
     mirror, log = {}, []
     for f in sorted(SAMPLES.glob("*.json")):
         msg = json.loads(f.read_text())
@@ -92,6 +101,10 @@ def run_samples() -> dict:
 
 
 def run_kafka() -> None:  # pragma: no cover — needs Kafka + Debezium (docker profile cdc)
+    """Konsumsi topic Debezium msigcdc.source.claims dan apply ke mirror in-memory (loop tanpa akhir).
+
+    Offset di-commit per pesan SETELAH apply (at-least-once). Butuh broker + Debezium; tidak dijalankan di sini.
+    """
     from confluent_kafka import Consumer
     c = Consumer({"bootstrap.servers": os.getenv("KAFKA_BOOTSTRAP", "localhost:9092"), "group.id": "msig-cdc-mirror",
                   "enable.auto.commit": False, "auto.offset.reset": "earliest"})

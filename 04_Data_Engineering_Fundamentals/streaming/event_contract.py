@@ -47,6 +47,12 @@ _VALIDATOR = Draft202012Validator(ENVELOPE_SCHEMA)
 
 
 def validate_event(event) -> tuple[bool, list[str]]:
+    """Validasi satu event terhadap envelope JSON Schema, plus cek event_timestamp format ISO-8601.
+
+    Tidak pernah raise untuk input buruk: consumer memakai hasilnya untuk memutuskan insert atau DLQ.
+    Returns:
+        Tuple (is_valid, errors) — errors berisi pesan "<path>: <pesan>" per pelanggaran.
+    """
     if not isinstance(event, dict):
         return False, ["event is not a JSON object"]
     errors = [f"{'/'.join(map(str, e.path)) or '<root>'}: {e.message}" for e in _VALIDATOR.iter_errors(event)]
@@ -60,6 +66,11 @@ def validate_event(event) -> tuple[bool, list[str]]:
 
 def make_event(event_type: str, aggregate_type: str, aggregate_id: int, payload: dict, schema_version: int = 1,
                source_system: str = "synthetic_demo", event_id: str | None = None, ts: datetime | None = None) -> dict:
+    """Buat dict event envelope yang valid (event_id UUID baru dan timestamp UTC sekarang bila tidak diberikan).
+
+    schema_version 2 menambahkan correlation_id dan source.trace (field opsional, backward compatible).
+    `event_id` dan `ts` bisa diisi agar event deterministik (mis. relay outbox memakai event_id dari tabel).
+    """
     ev = {"event_id": event_id or str(uuid.uuid4()), "event_type": event_type,
           "event_timestamp": (ts or datetime.now(timezone.utc)).isoformat(),
           "aggregate_type": aggregate_type, "aggregate_id": int(aggregate_id), "schema_version": schema_version,

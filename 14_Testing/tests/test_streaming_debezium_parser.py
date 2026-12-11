@@ -13,11 +13,14 @@ from debezium_consumer import SAMPLES, apply_change, parse_change, run_samples  
 
 
 def _load(name):
+    """Baca contoh pesan Debezium dari folder SAMPLES dan kembalikan pasangan (key, value)."""
     m = json.loads((SAMPLES / name).read_text())
     return m.get("key"), m.get("value")
 
 
 def test_ops_and_metadata():
+    """Memastikan parser mengenali operasi insert, update, snapshot read, dan delete beserta metadata
+    (tabel, LSN, tx_id, timestamp), karena metadata ini menentukan urutan dan idempotensi penerapan perubahan."""
     ev = parse_change(*_load("02_insert.json"))
     assert ev.op == "c" and ev.operation == "INSERT" and ev.before is None and ev.after["claim_id"] == 18002
     assert ev.table == "source.claims" and ev.lsn == 24100000 and ev.tx_id == 9050 and ev.source_ts_ms
@@ -30,6 +33,8 @@ def test_ops_and_metadata():
 
 
 def test_tombstone_and_envelope_with_schema():
+    """Memastikan pesan tombstone (value None) diabaikan dan envelope yang membungkus payload dengan schema
+    tetap terbaca dengan benar."""
     assert parse_change({"claim_id": 1}, None) is None
     _, v = _load("02_insert.json")
     wrapped = {"schema": {"type": "struct"}, "payload": v}
@@ -37,6 +42,7 @@ def test_tombstone_and_envelope_with_schema():
 
 
 def test_invalid_messages_raise():
+    """Memastikan pesan tanpa field op atau dengan op tidak dikenal ditolak dengan ValueError, bukan diproses diam-diam."""
     with pytest.raises(ValueError):
         parse_change(None, {"foo": 1})
     with pytest.raises(ValueError):
@@ -44,6 +50,8 @@ def test_invalid_messages_raise():
 
 
 def test_apply_sequence_idempotent_and_ordered():
+    """Memastikan urutan contoh pesan diterapkan dengan benar (upsert, skip duplikat, delete, abaikan tombstone)
+    dan perubahan dengan LSN lebih lama yang datang terlambat tidak menimpa data yang lebih baru."""
     res = run_samples()
     actions = [a["action"] for a in res["applied"]]
     assert actions == ["UPSERTED", "UPSERTED", "UPSERTED", "STALE_OR_DUPLICATE_SKIPPED", "DELETED", "TOMBSTONE_IGNORED"]

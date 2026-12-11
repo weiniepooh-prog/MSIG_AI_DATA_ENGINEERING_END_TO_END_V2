@@ -45,6 +45,12 @@ MATRIX = [
 
 
 def main() -> None:
+    """Jalankan matriks validasi Airflow (MATRIX) terhadap Airflow lokal dan simpan airflow_validation_matrix.json.
+
+    Tiap skenario: pre-action (mis. simulate_batch), trigger, tunggu, kumpulkan evidence, cek state DAG dan task.
+    Sebelum skenario technical_failure, data source yang dirusak skenario quality-gate diperbaiki (UPDATE langsung).
+    --only menjalankan sebagian label dan menggabung dengan hasil lama. Exit code 7 bila ada skenario FAIL.
+    """
     import argparse
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", nargs="*", help="subset of matrix labels")

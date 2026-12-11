@@ -18,6 +18,10 @@ SERVICES = [("Prometheus exporter", "http://127.0.0.1:9108/metrics", "http://127
 
 @st.cache_data(ttl=10, show_spinner=False)
 def probe(url: str) -> str:
+    """Cek endpoint health satu layanan dan kembalikan status teks: UP, DEGRADED, atau DOWN.
+
+    Di-cache 10 detik dan timeout 2 detik agar halaman tetap cepat walau layanan mati.
+    """
     try:
         r = requests.get(url, timeout=2)
         return f"UP (HTTP {r.status_code})" if r.ok else f"DEGRADED (HTTP {r.status_code})"

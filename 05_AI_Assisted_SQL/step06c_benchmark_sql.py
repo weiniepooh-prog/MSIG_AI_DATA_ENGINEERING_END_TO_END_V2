@@ -115,12 +115,17 @@ CASES = [
 
 
 def _norm(v):
+    """Normalisasi satu nilai hasil query ke string (angka dibulatkan 2 desimal) agar hash stabil."""
     if isinstance(v, (Decimal, float)):
         return f"{float(v):.2f}"
     return str(v)
 
 
 def result_hash(rows) -> str:
+    """Hitung hash SHA-256 (16 karakter) dari seluruh baris hasil query.
+
+    Dipakai untuk membuktikan query baseline dan optimized menghasilkan data yang sama (ekuivalen secara logis).
+    """
     h = hashlib.sha256()
     for r in rows:
         h.update("|".join(_norm(v) for v in r).encode())
@@ -129,6 +134,10 @@ def result_hash(rows) -> str:
 
 
 def timed(cur, sql: str, runs: int) -> tuple[list[float], list]:
+    """Jalankan query sekali sebagai warm-up lalu `runs` kali sambil mengukur durasi (ms).
+
+    Mengembalikan (daftar durasi, baris hasil warm-up); baris warm-up dipakai untuk cek ekuivalensi.
+    """
     cur.execute(sql)
     rows = cur.fetchall()  # warm-up (also the equivalence result)
     times = []
@@ -141,10 +150,16 @@ def timed(cur, sql: str, runs: int) -> tuple[list[float], list]:
 
 
 def explain(cur, sql: str) -> dict:
+    """Jalankan EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) dan ringkas rencana eksekusinya.
+
+    Catatan: ANALYZE benar-benar mengeksekusi query. Mengembalikan plan mentah plus ringkasan
+    (waktu eksekusi/planning, node teratas, jenis node, apakah memakai index, blok buffer).
+    """
     cur.execute(f"EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) {sql}")
     plan = cur.fetchone()[0][0]
 
     def nodes(n):
+        """Generator rekursif yang menelusuri semua node di pohon plan (node itu sendiri lalu anak-anaknya)."""
         yield n
         for c in n.get("Plans", []):
             yield from nodes(c)
@@ -158,6 +173,11 @@ def explain(cur, sql: str) -> dict:
 
 
 def run_case(conn, case: dict, runs: int, plans_dir) -> dict:
+    """Jalankan satu kasus benchmark: setup -> ukur baseline, setup -> ukur optimized, lalu teardown.
+
+    Setup/teardown mengubah DB benchmark (CREATE/DROP INDEX/TABLE) dan di-commit. Plan JSON tiap varian
+    disimpan ke `plans_dir`. Status PASS hanya bila hasil kedua varian ekuivalen (hash dan jumlah baris sama).
+    """
     cur = conn.cursor()
     cur.execute(POLICY_SAMPLE)
     pol = cur.fetchone()[0]
@@ -195,6 +215,7 @@ def run_case(conn, case: dict, runs: int, plans_dir) -> dict:
 
 
 def to_markdown(results: list[dict], env: dict) -> str:
+    """Render hasil benchmark menjadi tabel Markdown beserta catatan tiap kasus dan info lingkungan."""
     lines = ["# SQL optimization benchmark (measured)", "",
              f"Database: benchmark DB (synthetic v1/large). Rows: {env['row_counts']}. Runs per query: {env['runs']} "
              f"(median of warm runs). Host: {env['machine']}. PostgreSQL {env['server_version']}.", "",
@@ -213,6 +234,11 @@ def to_markdown(results: list[dict], env: dict) -> str:
 
 
 def main() -> None:
+    """Entry point CLI: jalankan semua kasus (atau satu via --only) di DB benchmark dan tulis evidence.
+
+    Gagal (SystemExit) bila DB benchmark belum dimuat dataset v1/large (< 100.000 klaim).
+    Output: benchmark_results.json, benchmark_results.md, dan folder plans/ di evidence 05_sql.
+    """
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", type=int, default=5)
     ap.add_argument("--only")

@@ -23,6 +23,10 @@ from msig_de.pipeline import run_pipeline
 
 
 def main() -> None:
+    """Jalankan pipeline mode FULL, lampirkan hasil reconciliation, dan simpan evidence JSON.
+
+    Exit code 0 bila run SUCCESS, 3 bila gagal (watermark tidak di-commit).
+    """
     res = run_pipeline(mode="FULL", scenario="full_load")
     rec = read_sql("SELECT table_name, extracted_count, quarantined_count, deduplicated_count, published_count, "
                    "difference, status FROM monitoring.reconciliation WHERE run_id = :r", {"r": res["run_id"]})

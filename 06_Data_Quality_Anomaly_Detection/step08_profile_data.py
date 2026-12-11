@@ -30,6 +30,11 @@ OUT = PATHS.dq / "outputs" / "profiling"
 
 
 def load_latest(table: str, sample: int) -> pd.DataFrame:
+    """Ambil sampel acak versi terbaru tiap record dari staging.stg_<table> untuk profiling.
+
+    Memakai role msig_staging_processor; kolom RESTRICTED tidak di-SELECT. DISTINCT ON PK + _transformed_at DESC
+    memilih versi terakhir. Kolom NUMERIC (Decimal) dikonversi ke float agar bisa diprofil.
+    """
     cls = classification(table)
     cols = [c for c, k in cls.items() if not k.startswith("RESTRICTED")]
     pk = cols[0]
@@ -46,6 +51,11 @@ def load_latest(table: str, sample: int) -> pd.DataFrame:
 
 
 def main() -> None:
+    """Entry point CLI: buat laporan ydata-profiling (HTML) per tabel staging dan ringkasannya.
+
+    Mode minimal lebih cepat; full lebih lengkap (korelasi/interaksi). Output ke outputs/profiling:
+    <table>_<mode>.html dan profile_summary_<mode>.json (missing %, duplikat, alert, kolom yang dikecualikan).
+    """
     from ydata_profiling import ProfileReport
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=["minimal", "full"], default="minimal")

@@ -27,11 +27,20 @@ DEFAULT_ARGS = {
 
 
 def pipeline_task(task_id: str, extra: str = "", **kwargs) -> BashOperator:
+    """Buat BashOperator yang menjalankan `python -m msig_de.pipeline task <task_id>` di venv proyek.
+
+    run_id Airflow diteruskan via template Jinja; `extra` = argumen CLI tambahan; kwargs diteruskan ke BashOperator
+    (mis. trigger_rule, retries).
+    """
     cmd = f'cd "{PROJECT}" && "{PY}" -m msig_de.pipeline task {task_id} --run-id {RUN} {extra}'
     return BashOperator(task_id=task_id, bash_command=cmd, **kwargs)
 
 
 def training_task(cli_task: str, task_id: str | None = None, extra: str = "", **kwargs) -> BashOperator:
+    """Buat BashOperator yang menjalankan `python -m msig_de.training_tasks <cli_task>` di venv proyek.
+
+    task_id default sama dengan nama cli_task; dipakai oleh DAG 5 (model training).
+    """
     cmd = f'cd "{PROJECT}" && "{PY}" -m msig_de.training_tasks {cli_task} --run-id {RUN} {extra}'
     return BashOperator(task_id=task_id or cli_task, bash_command=cmd, **kwargs)
 
@@ -48,6 +57,10 @@ def gate_decision(run_id: str) -> str | None:
 
 
 def init_task(mode: str, scenario: str) -> BashOperator:
+    """Buat task "initialize" pipeline dengan mode, scenario, dan orchestrator=airflow.
+
+    Bila dag_run.conf berisi "inject", opsi --inject ditambahkan (untuk simulasi kegagalan saat latihan).
+    """
     extra = (f"--mode {mode} --scenario {scenario} --orchestrator airflow "
              "{% if dag_run.conf.get('inject') %}--inject {{ dag_run.conf.get('inject') }}{% endif %}")
     return pipeline_task("initialize", extra)

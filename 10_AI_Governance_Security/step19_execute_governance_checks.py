@@ -64,6 +64,11 @@ PRIVILEGE_TESTS = [
 
 
 def run_privilege_tests(conn) -> list[dict]:
+    """Uji least privilege: jalankan tiap SQL di PRIVILEGE_TESTS dengan SET LOCAL ROLE dan bandingkan dengan ekspektasi.
+
+    Setiap tes berjalan di savepoint yang selalu di-rollback, jadi tes tulis tidak pernah tersimpan.
+    Hasil ALLOWED/DENIED/ERROR dicatat; status PASS bila sama dengan expected.
+    """
     rows = []
     for role, desc, sql, expected in PRIVILEGE_TESTS:
         sp = conn.begin_nested()
@@ -83,6 +88,11 @@ def run_privilege_tests(conn) -> list[dict]:
 
 
 def run_data_protection_checks(conn) -> list[dict]:
+    """Uji perlindungan data: masking view, pseudonymization, token PER_ di warehouse, sanitasi payload AI.
+
+    Cek masking dijalankan sebagai msig_analyst (savepoint di-rollback). Payload AI berisi PII/secret palsu
+    harus ter-redaksi dan percobaan prompt injection harus ter-flag.
+    """
     out = []
     sp = conn.begin_nested()
     conn.execute(text("SET LOCAL ROLE msig_analyst"))
@@ -111,6 +121,10 @@ def run_data_protection_checks(conn) -> list[dict]:
 
 
 def run_registry_checks(conn) -> list[dict]:
+    """Uji governance model dan klasifikasi: integritas artefak (sha256), satu versi ACTIVE per model,
+
+    cakupan column_classification untuk semua kolom source, dan semua output LLM tersimpan berstatus VALID.
+    """
     out = []
     regs = conn.execute(text("SELECT model_name, model_version, artifact_path, artifact_sha256 FROM governance.model_registry "
                              "WHERE status = 'ACTIVE'")).fetchall()
@@ -137,6 +151,10 @@ SKIP_DIRS = {".venv", ".venv-airflow", "__pycache__", ".pytest_cache", "runtime"
 
 
 def run_file_hygiene_checks() -> list[dict]:
+    """Uji kebersihan file: tidak ada API key asli di repo, .env di-gitignore, dan log JSONL bebas PII/secret.
+
+    Folder runtime/output/venv dan file biner/data (SKIP_DIRS, .csv, .parquet, dll.) tidak dipindai.
+    """
     out = []
     hits = []
     for p in PATHS.root.rglob("*"):
@@ -167,6 +185,10 @@ def run_file_hygiene_checks() -> list[dict]:
 
 
 def audit(conn, rows):
+    """Tulis satu baris governance.audit_log (action GOVERNANCE_CHECK) untuk setiap hasil cek.
+
+    Outcome = ALLOWED/DENIED untuk tes privilege, selain itu status PASS/FAIL; detail disimpan sebagai JSONB.
+    """
     actor = getpass.getuser()
     for r in rows:
         conn.execute(text("""INSERT INTO governance.audit_log (actor, db_role, action, object_name, outcome, details)
@@ -177,6 +199,11 @@ def audit(conn, rows):
 
 
 def main() -> None:
+    """Jalankan semua governance check, catat ke audit_log, dan tulis laporan JSON + Markdown.
+
+    Cek DB berjalan dalam satu transaksi yang di-rollback; hanya insert audit_log yang di-commit.
+    Exit code 5 bila ada cek yang FAIL.
+    """
     with get_engine().connect() as conn:
         trans = conn.begin()
         priv = run_privilege_tests(conn)

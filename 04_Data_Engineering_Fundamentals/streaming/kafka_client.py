@@ -21,6 +21,11 @@ BOOTSTRAP = os.getenv("KAFKA_BOOTSTRAP", "localhost:9092")
 
 
 def _ck():
+    """Import modul confluent_kafka secara lazy agar sisa demo tetap jalan tanpa dependency ini.
+
+    Raises:
+        RuntimeError dengan instruksi instalasi bila confluent-kafka belum terpasang.
+    """
     try:
         import confluent_kafka  # noqa: F401
         return confluent_kafka
@@ -30,18 +35,28 @@ def _ck():
 
 
 class KafkaEventProducer:
+    """Producer Kafka idempotent (enable.idempotence, acks=all) dengan key = aggregate_id.
+
+    Key yang sama selalu masuk partition yang sama sehingga urutan per entitas terjaga.
+    """
     def __init__(self, topic: str):
+        """Buat Producer confluent-kafka ke BOOTSTRAP untuk `topic` (idempotent, acks=all, kompresi zstd)."""
         ck = _ck()
         self.topic = topic
         self.p = ck.Producer({"bootstrap.servers": BOOTSTRAP, "enable.idempotence": True, "acks": "all",
                               "linger.ms": 5, "compression.type": "zstd"})
 
     def send(self, event: dict) -> None:
+        """Kirim satu event secara asynchronous; key = aggregate_id, schema_version dan event_type sebagai header.
+
+        poll(0) memproses callback delivery yang tertunda tanpa memblokir.
+        """
         self.p.produce(self.topic, key=str(event["aggregate_id"]), value=json.dumps(event).encode(),
                        headers={"schema_version": str(event["schema_version"]), "event_type": event["event_type"]})
         self.p.poll(0)
 
     def flush(self) -> None:
+        """Tunggu (maks. 30 detik) sampai semua pesan di buffer terkirim ke broker."""
         self.p.flush(30)
 
 
@@ -49,12 +64,17 @@ class KafkaEventConsumer:
     """Poll → validate → write batch to PostgreSQL (ON CONFLICT DO NOTHING) → commit offsets synchronously."""
 
     def __init__(self, topic: str, group: str, replay_from: str | None = None):
+        """Buat Consumer dengan enable.auto.commit=false dan subscribe ke `topic` untuk consumer group `group`.
+
+        Bila replay_from="earliest", saat partition di-assign offset di-rewind ke awal (replay seluruh topic).
+        """
         ck = _ck()
         self.ck, self.topic = ck, topic
         self.c = ck.Consumer({"bootstrap.servers": BOOTSTRAP, "group.id": group, "enable.auto.commit": False,
                               "auto.offset.reset": "earliest", "isolation.level": "read_committed"})
         if replay_from == "earliest":
             def _rewind(consumer, partitions):
+                """Callback on_assign: set offset setiap partition ke OFFSET_BEGINNING lalu assign ulang."""
                 for tp in partitions:
                     tp.offset = ck.OFFSET_BEGINNING
                 consumer.assign(partitions)

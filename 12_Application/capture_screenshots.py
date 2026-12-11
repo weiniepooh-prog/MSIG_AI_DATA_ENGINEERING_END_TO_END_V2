@@ -23,10 +23,15 @@ PAGES = {"overview_architecture": "", "pipeline_reconciliation": "pipeline", "an
 
 
 async def capture(ws_url: str, url: str, path: Path, wait: float) -> None:
+    """Buka `url` di tab Chrome via CDP websocket, tunggu `wait` detik, lalu simpan screenshot PNG ke `path`.
+
+    Menunggu waktu nyata (asyncio.sleep) karena Streamlit merender konten lewat websocket setelah halaman dimuat.
+    """
     ws = await websocket_connect(ws_url, max_message_size=64 * 1024 * 1024)
     ids = itertools.count(1)
 
     async def call(method, params=None):
+        """Kirim satu perintah CDP dan tunggu balasan dengan id yang sama (pesan event lain diabaikan)."""
         i = next(ids)
         await ws.write_message(json.dumps({"id": i, "method": method, "params": params or {}}))
         while True:
@@ -44,6 +49,7 @@ async def capture(ws_url: str, url: str, path: Path, wait: float) -> None:
 
 
 def main() -> None:
+    """Jalankan Chrome headless dengan remote debugging, lalu ambil screenshot setiap halaman di PAGES ke folder --out."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="http://127.0.0.1:8599")
     ap.add_argument("--out", default="15_Execution_Evidence/12_application/screenshots")

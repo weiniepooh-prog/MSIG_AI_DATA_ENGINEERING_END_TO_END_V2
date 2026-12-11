@@ -12,16 +12,19 @@ import re
 
 
 def mask_email(email):
+    """Samarkan alamat email untuk tampilan (lihat contoh di docstring modul); None tetap None."""
     # TODO: tampilkan huruf pertama user + "***@" + domain
     return email
 
 
 def mask_phone(phone):
+    """Samarkan nomor telepon untuk tampilan (lihat contoh di docstring modul); None tetap None."""
     # TODO: 4 digit awal + "*" sebanyak (panjang - 6) + 2 digit akhir
     return phone
 
 
 def redaksi_teks(teks):
+    """Ganti data sensitif di teks bebas dengan placeholder sebelum masuk log / prompt LLM; None tetap None."""
     # TODO: ganti NIK 16 digit -> [NIK], email -> [EMAIL], nomor HP Indonesia (08 + 8-11 digit) -> [TELEPON],
     #       API key berawalan "sk-" -> [SECRET].  Petunjuk: gunakan re.sub dengan \b batas kata.
     return teks

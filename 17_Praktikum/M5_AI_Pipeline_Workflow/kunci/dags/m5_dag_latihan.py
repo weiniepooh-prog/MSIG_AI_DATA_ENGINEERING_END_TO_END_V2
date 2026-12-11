@@ -14,6 +14,10 @@ TASKS = ["source_availability", "incremental_extract", "schema_validation", "raw
 
 
 def _branch(run_id=None, **_):
+    """Pilih cabang setelah quality gate: lanjut ke risk scoring hanya bila PASS / PASS_WITH_WARNINGS.
+
+    Keputusan lain, termasuk None (tidak diketahui), diarahkan ke quarantine_batch — default yang aman.
+    """
     d = gate_decision(run_id)
     # A: hanya PASS / PASS_WITH_WARNINGS yang boleh dipublish; None (tidak diketahui) = aman → quarantine
     return "claim_risk_classification" if d in ("PASS", "PASS_WITH_WARNINGS") else "quarantine_batch"

@@ -43,6 +43,10 @@ class SimulatedCrash(RuntimeError):
 
 
 def ensure_tables(engine) -> None:
+    """Jalankan DDL sql/01_stream_tables.sql (tabel staging.stream_*) dalam satu transaksi.
+
+    Memakai cursor DBAPI langsung agar file berisi beberapa statement bisa dieksekusi sekaligus.
+    """
     sql = DDL.read_text()
     with engine.begin() as c:
         with c.connection.dbapi_connection.cursor() as cur:
@@ -50,12 +54,18 @@ def ensure_tables(engine) -> None:
 
 
 class LocalConsumer:
+    """Consumer untuk LocalLog: validasi → insert idempotent ke PostgreSQL → commit offset per consumer group.
+
+    Offset disimpan di staging.stream_consumer_offsets (bukan di broker), sehingga replay cukup dengan seek().
+    """
     def __init__(self, engine, log: LocalLog, group: str, dlq_path: Path | None = None):
+        """Simpan engine, log dan nama group; DLQ default <log root>/<topic>.dlq.jsonl."""
         self.engine, self.log, self.group = engine, log, group
         self.dlq = dlq_path or (Path(log.dir).parent / f"{log.topic}.dlq.jsonl")
 
     # ---------------------------------------------------------------- offsets
     def committed(self, p: int) -> int:
+        """Ambil offset berikutnya yang sudah di-commit group ini untuk partition `p` (0 bila belum ada)."""
         with self.engine.connect() as c:
             v = c.execute(text("SELECT next_offset FROM staging.stream_consumer_offsets WHERE consumer_group = :g "
                                "AND topic = :t AND partition_no = :p"),
@@ -63,6 +73,7 @@ class LocalConsumer:
         return int(v or 0)
 
     def commit(self, p: int, next_offset: int) -> None:
+        """Simpan (upsert) offset berikutnya untuk partition `p` milik group ini ke staging.stream_consumer_offsets."""
         with self.engine.begin() as c:
             c.execute(text("""INSERT INTO staging.stream_consumer_offsets (consumer_group, topic, partition_no, next_offset)
                               VALUES (:g, :t, :p, :o) ON CONFLICT (consumer_group, topic, partition_no)
@@ -77,12 +88,21 @@ class LocalConsumer:
 
     # ---------------------------------------------------------------- processing
     def _dead_letter(self, rec: dict, p: int, reason: str) -> None:
+        """Tambahkan satu record bermasalah ke file DLQ (JSONL) beserta partition, offset dan alasannya."""
         with self.dlq.open("a", encoding="utf-8") as fh:
             fh.write(json.dumps({"dead_lettered_at": datetime.now(timezone.utc).isoformat(), "partition": p,
                                  "offset": rec["offset"], "reason": reason, "record": rec.get("value")},
                                 default=str) + "\n")
 
     def poll(self, max_records: int = 1000, crash_after: int | None = None) -> dict:
+        """Konsumsi record baru di semua partition mulai dari offset yang sudah di-commit.
+
+        Record corrupt/invalid → DLQ; record valid → INSERT ... ON CONFLICT (event_id) DO NOTHING (AUTOCOMMIT per
+        insert). Offset partition di-commit SETELAH semua record-nya ditulis (at-least-once). `crash_after` memicu
+        SimulatedCrash sebelum commit untuk demo redelivery.
+        Returns:
+            dict statistik: read, inserted, duplicates_skipped, dead_lettered, committed (offset per partition).
+        """
         stats = {"read": 0, "inserted": 0, "duplicates_skipped": 0, "dead_lettered": 0, "committed": {}}
         processed = 0
         with self.engine.connect().execution_options(isolation_level="AUTOCOMMIT") as c:
@@ -123,6 +143,10 @@ def run_kafka(engine, topic: str, group: str, replay_from: str | None = None, ma
     dlq = DEFAULT_ROOT / f"{topic}.dlq.jsonl"
 
     def handle_batch(msgs):
+        """Proses satu batch pesan Kafka: parse + validasi, invalid ke DLQ, valid di-insert idempotent.
+
+        Dipanggil oleh KafkaEventConsumer.run() SEBELUM offset di-commit.
+        """
         with engine.connect().execution_options(isolation_level="AUTOCOMMIT") as c:
             for p, o, raw in msgs:
                 try:
@@ -144,6 +168,7 @@ def run_kafka(engine, topic: str, group: str, replay_from: str | None = None, ma
 
 
 def main() -> None:
+    """Entry point CLI: pastikan tabel stream ada, lalu konsumsi dari LocalLog (opsional replay) atau Kafka."""
     from msig_de.db import get_engine
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", choices=["local", "kafka"], default="local")

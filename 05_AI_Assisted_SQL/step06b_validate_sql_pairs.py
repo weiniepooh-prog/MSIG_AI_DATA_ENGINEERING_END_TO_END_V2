@@ -32,6 +32,7 @@ EVID = PATHS.evidence / "05_sql"
 
 
 def _num(v):
+    """Konversi Decimal/int/float ke float agar hasil query bisa diserialisasi JSON dan dibandingkan."""
     return float(v) if isinstance(v, (Decimal, int, float)) else v
 
 
@@ -51,12 +52,19 @@ def run_query(cur, sql: str) -> dict:
 
 
 def check_value(res: dict, column: str, agg: str | None):
+    """Ambil nilai pembanding dari hasil query: jumlah kolom bila agg == "sum", selain itu nilai baris pertama."""
     i = res["columns"].index(column)
     vals = [r[i] for r in res["rows"]]
     return sum(v or 0 for v in vals) if agg == "sum" else vals[0]
 
 
 def validate_all() -> list[dict]:
+    """Eksekusi semua pasangan SQL salah vs benar dari pairs.yaml dan nilai hasilnya.
+
+    Berjalan dalam satu snapshot REPEATABLE READ READ ONLY dengan role msig_analyst, lalu di-rollback.
+    Pasangan "privilege" PASS bila query salah ditolak (permission denied) dan query benar tidak mengeluarkan
+    kolom terlarang; pasangan lain PASS bila query benar = reference_sql dan query salah berbeda.
+    """
     pairs = yaml.safe_load((PAIR_DIR / "pairs.yaml").read_text())
     out = []
     raw = get_engine().raw_connection()
@@ -95,6 +103,7 @@ def validate_all() -> list[dict]:
 
 
 def to_markdown(results: list[dict]) -> str:
+    """Render hasil validasi pasangan SQL menjadi tabel Markdown beserta penjelasan tiap kesalahan."""
     lines = ["# Wrong vs correct SQL — execution evidence", "",
              "Executed as `msig_analyst`, single REPEATABLE READ READ ONLY snapshot.", "",
              "| # | Mistake | Reference | Correct | Wrong | Wrong error | Status |", "|---|---|---|---|---|---|---|"]
@@ -110,6 +119,10 @@ def to_markdown(results: list[dict]) -> str:
 
 
 def main() -> None:
+    """Jalankan validasi pasangan SQL, tulis sql_pairs_validation.json/.md ke evidence 05_sql.
+
+    Exit code 1 bila ada pasangan yang FAIL.
+    """
     results = validate_all()
     EVID.mkdir(parents=True, exist_ok=True)
     (EVID / "sql_pairs_validation.json").write_text(json.dumps(results, indent=2, default=str))

@@ -27,11 +27,19 @@ MAIN = ["source_availability", "incremental_extract", "schema_validation", "raw_
 
 
 def _branch(run_id=None, **_):
+    """Callable BranchPythonOperator: pilih jalur berdasarkan keputusan quality gate run ini.
+
+    PASS / PASS_WITH_WARNINGS -> claim_risk_classification (jalur utama); selain itu -> quarantine_batch (jalur blocked).
+    """
     d = gate_decision(run_id)
     return "claim_risk_classification" if d in ("PASS", "PASS_WITH_WARNINGS") else "quarantine_batch"
 
 
 def _finish(status):
+    """Buat task mark_run_<status> yang mencatat status akhir run lalu sengaja exit 1.
+
+    Tujuannya agar DAG run tetap berstatus FAILED walau kegagalan sudah ditangani (tidak tersamarkan jadi success).
+    """
     return BashOperator(
         task_id=f"mark_run_{status.lower()}",
         bash_command=(f'cd "{PROJECT}" && "{PY}" -c "from msig_de.runtime import finish_run, safe_run_id;'

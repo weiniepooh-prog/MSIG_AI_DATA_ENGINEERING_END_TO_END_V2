@@ -23,6 +23,8 @@ print(json.dumps(out))
 
 @pytest.fixture(scope="module")
 def bag():
+    """Fixture: memuat DagBag lewat virtualenv Airflow terpisah dan mengembalikan ringkasan JSON
+    (error import, daftar task, trigger rule, dan task downstream per DAG). Skip bila venv Airflow tidak ada."""
     if not AF_PY.exists():
         pytest.skip("Airflow virtualenv not installed")
     env = {"DAGS": str(ROOT / "09_Airflow_Orchestration" / "dags"), "PATH": "/usr/bin:/bin",
@@ -36,12 +38,16 @@ def bag():
 
 
 def test_no_import_errors_and_five_dags(bag):
+    """Memastikan semua DAG ter-import tanpa error dan kelima DAG utama (msig_01..msig_05) terdaftar,
+    karena DAG yang gagal import diam-diam tidak akan pernah dijadwalkan Airflow."""
     assert bag["errors"] == {}
     assert {"msig_01_basic_etl", "msig_02_incremental_watermark", "msig_03_data_quality", "msig_04_main_ai_pipeline",
             "msig_05_model_training"} <= set(bag["dags"])
 
 
 def test_main_dag_structure(bag):
+    """Memastikan DAG utama punya semua task wajib, commit_watermark hanya setelah reconciliation,
+    handler insiden memakai trigger one_failed, dan profiling/GE/metrics berjalan paralel setelah transform."""
     d = bag["dags"]["msig_04_main_ai_pipeline"]
     required = ["initialize", "source_availability", "incremental_extract", "schema_validation", "raw_staging", "transform",
                 "profile", "great_expectations", "batch_metrics", "anomaly_inference", "quality_gate",

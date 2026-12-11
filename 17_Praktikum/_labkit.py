@@ -38,11 +38,16 @@ class Laporan:
     """Kumpulkan hasil pemeriksaan: LULUS / GAGAL / LEWATI (tidak berlaku untuk jalur ini)."""
 
     def __init__(self, judul: str):
+        """Mulai laporan baru dengan judul `judul` dan cetak header-nya."""
         self.judul = judul
         self.items: list[tuple[str, str, str, str]] = []
         print(f"\n=== {judul} ===")
 
     def cek(self, nama: str, kondisi: bool, detail: str = "", petunjuk: str = "") -> bool:
+        """Catat satu pemeriksaan LULUS/GAGAL sesuai `kondisi`, cetak hasilnya, dan kembalikan `kondisi`.
+
+        `petunjuk` hanya dicetak bila pemeriksaan gagal, sebagai arahan perbaikan untuk peserta.
+        """
         status = "LULUS" if kondisi else "GAGAL"
         self.items.append((status, nama, detail, petunjuk))
         ikon = "✅" if kondisi else "❌"
@@ -52,14 +57,17 @@ class Laporan:
         return kondisi
 
     def lewati(self, nama: str, alasan: str) -> None:
+        """Catat pemeriksaan sebagai LEWATI (tidak berlaku untuk jalur/lingkungan ini) beserta alasannya."""
         self.items.append(("LEWATI", nama, alasan, ""))
         print(f"⏭️  {nama} — dilewati: {alasan}")
 
     def error(self, nama: str, exc: BaseException, petunjuk: str = "") -> None:
+        """Catat exception sebagai pemeriksaan GAGAL, dengan pesan dipotong ke baris pertama (maks 300 karakter)."""
         msg = str(exc).strip().splitlines()[0][:300] if str(exc).strip() else type(exc).__name__
         self.cek(nama, False, f"{type(exc).__name__}: {msg}", petunjuk)
 
     def ringkas(self) -> int:
+        """Cetak ringkasan jumlah lulus/gagal/dilewati dan kembalikan exit code: 1 bila ada yang gagal, selain itu 0."""
         lulus = sum(1 for s, *_ in self.items if s == "LULUS")
         gagal = sum(1 for s, *_ in self.items if s == "GAGAL")
         lewat = sum(1 for s, *_ in self.items if s == "LEWATI")
@@ -87,6 +95,7 @@ def masih_todo(path: Path) -> list[str]:
 
 
 def baca_sql(path: Path) -> str:
+    """Baca isi file .sql latihan peserta sebagai teks; FileNotFoundError bila file belum ada."""
     if not path.exists():
         raise FileNotFoundError(f"File tidak ditemukan: {path.relative_to(ROOT)}")
     return path.read_text(encoding="utf-8")

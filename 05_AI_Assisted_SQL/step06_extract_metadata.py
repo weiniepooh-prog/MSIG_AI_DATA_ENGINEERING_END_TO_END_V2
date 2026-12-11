@@ -61,6 +61,11 @@ GRAIN = {
 
 
 def classify(schema: str, table: str, column: str) -> str:
+    """Kembalikan label klasifikasi governance untuk satu kolom.
+
+    Kolom schema source diambil dari contracts; kolom identitas langsung di warehouse (WAREHOUSE_RESTRICTED)
+    dianggap RESTRICTED|PERSONAL; sisanya INTERNAL.
+    """
     if schema == "source" and table in CONTRACT:
         for name, _t, _n, cls, _d in CONTRACT[table]["columns"]:
             if name == column:
@@ -86,6 +91,11 @@ def denied_row_access(conn) -> dict:
 
 
 def extract() -> dict:
+    """Ekstrak metadata struktur (tanpa baris data) untuk tabel/view di ALLOWLIST memakai SQLAlchemy Inspector.
+
+    Berjalan di bawah SET LOCAL ROLE msig_metadata_preparer (hanya katalog) dan mencatat bukti bahwa akses baris DITOLAK.
+    Transaksi di-rollback di akhir: tidak ada perubahan di DB. Mengembalikan dict metadata lengkap (versi internal).
+    """
     eng = get_engine()
     with eng.connect() as conn:
         trans = conn.begin()
@@ -140,6 +150,10 @@ def _logical_fks(table: str) -> list[dict]:
 
 
 def relationships(meta: dict) -> list[dict]:
+    """Kumpulkan daftar relasi antar tabel: FK yang di-enforce DB dan relasi logis yang tidak di-enforce.
+
+    Setiap item berbentuk {"from", "to", "enforced"}.
+    """
     rels = []
     for schema, tables in meta["schemas"].items():
         for t, e in tables.items():
@@ -188,6 +202,10 @@ def sanitize(meta: dict) -> tuple[dict, dict]:
 
 
 def to_markdown(meta: dict, title: str) -> str:
+    """Render metadata menjadi dokumen Markdown (per schema, per tabel: grain, PK, FK, tabel kolom).
+
+    Dipakai untuk versi internal maupun versi approved untuk AI.
+    """
     lines = [f"# {title}", "", "> SYNTHETIC training schema — structure only, no data values.", ""]
     for schema, tables in meta["schemas"].items():
         lines.append(f"## Schema `{schema}`")
@@ -219,6 +237,11 @@ def leak_check(path_dir: Path) -> dict:
 
 
 def main() -> None:
+    """Jalankan alur M2: ekstrak metadata, sanitasi, tulis export internal + approved, lalu leak check.
+
+    Menulis file ke outputs/internal, ai_workspace/approved_metadata, dan evidence 05_sql.
+    Status report menjadi FAIL bila role ternyata bisa membaca baris atau leak check menemukan pola rahasia.
+    """
     meta = extract()
     rels = relationships(meta)
     approved, removed = sanitize(meta)

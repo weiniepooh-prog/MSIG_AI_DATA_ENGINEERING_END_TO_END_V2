@@ -28,6 +28,10 @@ hasil = {"wajib_gagal": 0}
 
 
 def cek(nama, ok, detail="", petunjuk="", wajib=True):
+    """Cetak hasil satu pemeriksaan lingkungan (✅ / ❌ / ⚠️) beserta detail dan petunjuk bila gagal.
+
+    Hanya pemeriksaan `wajib` yang gagal dihitung di hasil["wajib_gagal"] (menentukan exit code akhir).
+    """
     ikon = "✅" if ok else ("❌" if wajib else "⚠️ ")
     print(f"{ikon} {nama}" + (f" — {detail}" if detail else ""))
     if not ok and petunjuk:

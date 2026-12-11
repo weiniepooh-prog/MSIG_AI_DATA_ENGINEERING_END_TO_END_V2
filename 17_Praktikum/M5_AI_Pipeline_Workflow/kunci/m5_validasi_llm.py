@@ -9,6 +9,7 @@ SQL_DESTRUKTIF = re.compile(r"(?i)\b(drop\s+table|truncate\s+|delete\s+from|gran
 
 
 class Diagnosis(BaseModel):
+    """Skema Pydantic untuk diagnosis insiden: severity terbatas 4 nilai, list penyebab/investigasi tidak kosong."""
     incident_summary: str = Field(min_length=10)
     severity: Literal["LOW", "MEDIUM", "HIGH", "CRITICAL"]
     possible_root_causes: list[str] = Field(min_length=1)
@@ -17,6 +18,11 @@ class Diagnosis(BaseModel):
 
 
 def validasi_diagnosis(raw: str) -> tuple[dict | None, list[str]]:
+    """Validasi output LLM bertahap: ekstrak JSON, cek skema, tolak SQL destruktif, paksa human review.
+
+    Setiap kegagalan dikembalikan sebagai (None, [alasan]) — tidak pernah raise, karena output LLM adalah
+    teks tidak terpercaya. Bila lolos: (dict diagnosis, catatan perubahan).
+    """
     teks = str(raw or "")
     # 1) ambil objek JSON: dari '{' pertama sampai '}' terakhir (membuang ```json dan teks pengantar)
     mulai, akhir = teks.find("{"), teks.rfind("}")

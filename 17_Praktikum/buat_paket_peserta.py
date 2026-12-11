@@ -39,6 +39,11 @@ SECRET_RE = re.compile(r"sk-or-v1-[A-Za-z0-9]{20,}|sk-ant-[A-Za-z0-9_\-]{20,}|sb
 
 
 def termasuk(rel: str, dengan_kunci: bool) -> bool:
+    """Tentukan apakah file dengan path relatif `rel` ikut dimasukkan ke ZIP paket.
+
+    Mengecualikan EXCLUDE_DIRS, cache, file secret/biner (EXCLUDE_FILE_RE), evidence selain README, serta folder
+    kunci/, CATATAN_TRAINER.md dan skrip ini sendiri bila `dengan_kunci` False (paket peserta).
+    """
     if any(rel == d or rel.startswith(d + "/") for d in EXCLUDE_DIRS):
         return False
     if any(part in ("__pycache__", ".pytest_cache") for part in rel.split("/")):
@@ -54,6 +59,11 @@ def termasuk(rel: str, dengan_kunci: bool) -> bool:
 
 
 def main() -> None:
+    """Bangun ZIP paket peserta/trainer di dist/ setelah memindai semua file teks dari pola secret.
+
+    Bila ada pola secret yang cocok, paket DITOLAK (SystemExit) sebelum ZIP ditulis — lebih baik gagal daripada
+    membocorkan API key ke peserta.
+    """
     ap = argparse.ArgumentParser()
     ap.add_argument("--dengan-kunci", action="store_true", help="sertakan folder kunci/ (paket trainer)")
     ap.add_argument("--out", default=None)

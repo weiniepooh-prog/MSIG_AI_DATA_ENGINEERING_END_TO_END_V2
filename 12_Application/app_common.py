@@ -24,6 +24,7 @@ BANNER = ("⚠️ **SYNTHETIC DATA — not MSIG production.** Semua data, skenar
 
 
 def page_header(title: str, caption: str = "") -> None:
+    """Tampilkan banner SYNTHETIC DATA, judul halaman, dan caption opsional di bagian atas setiap view."""
     st.warning(BANNER)
     st.title(title)
     if caption:
@@ -52,6 +53,12 @@ def _arrow_safe(df: pd.DataFrame) -> pd.DataFrame:
 
 def safe_df(sql: str, params: dict | None = None, role: str | None = "msig_monitoring_viewer",
             empty_msg: str = "Belum ada data.") -> pd.DataFrame | None:
+    """Jalankan query() dengan degradasi yang ramah UI: error atau hasil kosong tidak membuat halaman crash.
+
+    Returns:
+        DataFrame hasil query (bisa kosong, disertai pesan `empty_msg`), atau None bila query gagal —
+        misalnya tabel belum dibuat. Hanya nama tipe exception yang ditampilkan, bukan detail SQL/kredensial.
+    """
     try:
         df = query(sql, params, role)
     except Exception as exc:  # noqa: BLE001 — graceful UI degradation
@@ -63,6 +70,7 @@ def safe_df(sql: str, params: dict | None = None, role: str | None = "msig_monit
 
 
 def read_json(rel_path: str):
+    """Baca file JSON relatif terhadap root proyek; kembalikan None bila file tidak ada atau tidak bisa di-parse."""
     p = ROOT / rel_path
     if not p.exists():
         return None

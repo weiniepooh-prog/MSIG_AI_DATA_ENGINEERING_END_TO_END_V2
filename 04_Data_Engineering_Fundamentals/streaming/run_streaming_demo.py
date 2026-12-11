@@ -51,22 +51,30 @@ def reset(engine, topics: list[str]) -> None:
 
 
 def rows(engine, topic: str) -> int:
+    """Hitung jumlah baris di staging.stream_claim_events untuk satu topic."""
     with engine.connect() as c:
         return int(c.execute(text("SELECT count(*) FROM staging.stream_claim_events WHERE topic = :t"),
                              {"t": topic}).scalar())
 
 
 def pct(vals, q):
+    """Hitung persentil sederhana (nearest-rank) `q` dari daftar nilai, dibulatkan 1 desimal; None bila kosong."""
     vals = sorted(vals)
     return round(vals[min(len(vals) - 1, int(q * len(vals)))], 1) if vals else None
 
 
 def latency_test(engine, n: int = 100, rate_per_s: float = 25.0) -> dict:
+    """Ukur latency end-to-end: produce `n` event dengan laju tetap sambil consumer berjalan di thread terpisah.
+
+    Timestamp event diisi saat produce, lalu latency_ms dihitung database saat insert. Menunggu maks. 30 detik
+    sampai semua event masuk. Returns: dict statistik latency (p50, p95, max, mean) dalam milidetik.
+    """
     log = LocalLog(LAT_TOPIC)
     cons = LocalConsumer(engine, log, GROUP + "-latency")
     stop = threading.Event()
 
     def consume_loop():
+        """Loop thread consumer: poll setiap ~50 ms sampai event `stop` di-set."""
         while not stop.is_set():
             cons.poll(500)
             time.sleep(0.05)
@@ -91,6 +99,10 @@ def latency_test(engine, n: int = 100, rate_per_s: float = 25.0) -> dict:
 
 
 def batch_freshness(engine) -> dict:
+    """Ringkas freshness pipeline batch dari monitoring.pipeline_runs dan monitoring.watermarks (read-only).
+
+    Freshness terburuk batch ≈ interval jadwal + durasi run; dipakai sebagai pembanding latency streaming.
+    """
     with engine.connect() as c:
         r = c.execute(text("""SELECT count(*), percentile_cont(0.5) WITHIN GROUP (ORDER BY duration_seconds),
                                      max(duration_seconds)
@@ -105,6 +117,10 @@ def batch_freshness(engine) -> dict:
 
 
 def main() -> None:
+    """Jalankan seluruh skenario demo streaming (outbox relay, DLQ, crash/restart, replay, latency) dan cek invariant.
+
+    Mereset data demo terlebih dahulu, menulis evidence JSON, dan exit code 1 bila ada check yang gagal.
+    """
     engine = get_engine()
     ensure_tables(engine)
     reset(engine, [TOPIC, LAT_TOPIC])

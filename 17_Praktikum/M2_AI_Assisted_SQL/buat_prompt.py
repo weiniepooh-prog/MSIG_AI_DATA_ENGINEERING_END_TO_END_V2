@@ -32,6 +32,10 @@ per product line.
 
 
 def potong_tabel(md: str, nama: str) -> str:
+    """Ambil bagian markdown untuk satu tabel (heading "### `<nama>`") dari metadata yang sudah disetujui.
+
+    Berhenti di heading tabel/bagian berikutnya. SystemExit bila tabel tidak ditemukan (metadata belum diekstrak).
+    """
     m = re.search(rf"^### `{re.escape(nama)}`.*?(?=^### `|^## |\Z)", md, flags=re.S | re.M)
     if not m:
         raise SystemExit(f"Tabel {nama} tidak ada di metadata — jalankan dulu step06_extract_metadata.py")
@@ -39,6 +43,10 @@ def potong_tabel(md: str, nama: str) -> str:
 
 
 def main() -> None:
+    """Susun prompt siap tempel: konteks umum + pertanyaan bisnis + metadata HANYA untuk tabel di TABEL.
+
+    Hasil ditulis ke latihan/m2_prompt_siap_tempel.md, lalu dipindai pola email/NIK/API key sebagai cek kebocoran.
+    """
     meta_p = ROOT / "05_AI_Assisted_SQL/ai_workspace/approved_metadata/database_schema.md"
     if not meta_p.exists():
         raise SystemExit("Metadata belum ada. Jalankan: python 05_AI_Assisted_SQL/step06_extract_metadata.py")

@@ -9,16 +9,20 @@ pytestmark = [pytest.mark.integration, needs_db]
 
 
 def _wm():
+    """Ambil nilai watermark terakhir untuk tabel claims dari monitoring.watermarks."""
     from msig_de.db import scalar
     return scalar("SELECT last_updated_at FROM monitoring.watermarks WHERE table_name='claims'")
 
 
 def _facts():
+    """Ambil jumlah baris dan total claimed_amount di warehouse.fact_claim sebagai sidik jari isi warehouse."""
     from msig_de.db import scalar
     return scalar("SELECT count(*) FROM warehouse.fact_claim"), scalar("SELECT COALESCE(sum(claimed_amount),0) FROM warehouse.fact_claim")
 
 
 def test_incremental_rerun_is_idempotent():
+    """Memastikan run INCREMENTAL ulang tanpa data baru tidak mengubah isi fact_claim (idempoten),
+    karena rerun adalah langkah pemulihan standar dan tidak boleh menggandakan data."""
     from msig_de.pipeline import run_pipeline
     run_pipeline("INCREMENTAL", scenario="pytest_prime")      # absorb any pending changes
     before = _facts()
@@ -27,6 +31,8 @@ def test_incremental_rerun_is_idempotent():
 
 
 def test_failed_publish_keeps_watermark_and_rerun_recovers():
+    """Memastikan bila warehouse_publish gagal, watermark dan fact_claim tidak berubah, lalu run berikutnya
+    berhasil memuat data yang tertunda, sehingga kegagalan tidak menyebabkan data hilang."""
     from msig_de.pipeline import run_pipeline
     from msig_de.simulator import simulate_batch
     simulate_batch(seed=777)
@@ -38,6 +44,8 @@ def test_failed_publish_keeps_watermark_and_rerun_recovers():
 
 
 def test_watermark_commit_refused_without_reconciliation():
+    """Memastikan commit_watermark menolak jalan untuk run yang belum lolos reconciliation,
+    agar watermark tidak maju melewati data yang belum terverifikasi."""
     from msig_de.runtime import new_run_id
     from msig_de.warehouse import commit_watermark
     with pytest.raises(RuntimeError, match="Refusing to commit watermark"):
@@ -51,6 +59,8 @@ def test_watermark_commit_refused_without_reconciliation():
     ("msig_monitoring_viewer", "SELECT record_payload FROM staging.quarantine LIMIT 1"),
 ])
 def test_permission_denied(role, sql):
+    """Memastikan role terbatas (analyst, publisher, monitoring viewer) ditolak saat membaca kolom/tabel
+    di luar haknya, sebagai bukti prinsip least privilege benar-benar ditegakkan database."""
     from msig_de.db import role_session
     with pytest.raises(DBAPIError, match="permission denied"):
         with role_session(role) as c:
@@ -58,6 +68,8 @@ def test_permission_denied(role, sql):
 
 
 def test_exporter_metrics_have_bounded_labels():
+    """Memastikan exporter memuat metrik inti dan label metriknya tidak berisi ID klaim/polis/nasabah,
+    karena label berkardinalitas tinggi membebani Prometheus dan bisa membocorkan identitas."""
     from msig_de.exporter import PipelineCollector
     fams = list(PipelineCollector().collect())
     names = {f.name for f in fams}

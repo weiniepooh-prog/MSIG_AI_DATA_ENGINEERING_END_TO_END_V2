@@ -30,10 +30,19 @@ SNAPSHOT_SQL = """SELECT (SELECT count(*) FROM warehouse.fact_claim) AS fact_cla
 
 
 def snapshot() -> dict:
+    """Ambil ringkasan isi warehouse (jumlah baris & total claimed_amount fact_claim, jumlah baris fact_premium_payment).
+
+    Dipakai untuk membandingkan kondisi sebelum/sesudah run, terutama untuk membuktikan idempotency.
+    """
     return {k: float(v) for k, v in read_sql(SNAPSHOT_SQL).iloc[0].items()}
 
 
 def main() -> None:
+    """Entry point CLI: opsional simulasi perubahan source, jalankan pipeline INCREMENTAL, lalu simpan evidence.
+
+    Dengan --rerun, pipeline dijalankan sekali lagi tanpa perubahan baru; `idempotent` True bila snapshot
+    warehouse tidak berubah. Watermark sebelum/sesudah dan reconciliation ikut dicatat di file JSON.
+    """
     ap = argparse.ArgumentParser()
     ap.add_argument("--simulate", type=int, default=0, help="simulate N business days of source activity first")
     ap.add_argument("--inject-source", help="dq_failure|volume_spike|missing_batch|duplicate_surge|late_batch")

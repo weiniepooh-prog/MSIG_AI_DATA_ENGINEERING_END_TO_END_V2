@@ -25,11 +25,17 @@ SQL_FILE = PATHS.sql / "dialects" / "postgresql_examples.sql"
 
 
 def blocks() -> list[tuple[str, str]]:
+    """Pecah file postgresql_examples.sql menjadi daftar (nama, sql) berdasarkan penanda `-- name: <nama>`."""
     parts = re.split(r"^-- name: (\S+)\s*$", SQL_FILE.read_text(), flags=re.M)
     return [(parts[i], parts[i + 1].strip()) for i in range(1, len(parts), 2)]
 
 
 def run_all() -> list[dict]:
+    """Eksekusi setiap blok SQL contoh dalam transaksi READ ONLY dengan role msig_analyst.
+
+    Tiap blok diisolasi SAVEPOINT sehingga satu kegagalan tidak menghentikan blok lain; semuanya di-rollback.
+    Mengembalikan status PASS/FAIL, jumlah baris, dan nama kolom per blok.
+    """
     out = []
     raw = get_engine().raw_connection()
     try:
@@ -52,6 +58,10 @@ def run_all() -> list[dict]:
 
 
 def main() -> None:
+    """Jalankan contoh dialek PostgreSQL dan tulis hasilnya ke evidence dialect_examples_postgresql.json.
+
+    Contoh Oracle/BigQuery hanya referensi (tidak dieksekusi). Exit code 1 bila ada blok yang FAIL.
+    """
     res = run_all()
     doc = {"dialect": "PostgreSQL", "executed": True, "results": res,
            "oracle": "REFERENCE ONLY - NOT EXECUTED", "bigquery": "REFERENCE ONLY - NOT EXECUTED"}

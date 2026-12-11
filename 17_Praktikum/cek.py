@@ -28,11 +28,13 @@ from _labkit import HERE, MODUL, ROOT, Laporan, baca_sql, masih_todo, muat_modul
 
 # ----------------------------------------------------------------------------------------------- helpers DB
 def _db():
+    """Kembalikan engine SQLAlchemy proyek (import lambat agar cek.py tetap bisa start walau msig_de bermasalah)."""
     from msig_de.db import get_engine
     return get_engine()
 
 
 def _num(v):
+    """Ubah Decimal/int/float menjadi float agar hasil query mudah dibandingkan; bool dan tipe lain dikembalikan apa adanya."""
     return float(v) if isinstance(v, (Decimal, int, float)) and not isinstance(v, bool) else v
 
 
@@ -74,37 +76,44 @@ def coba_sebagai(role: str, sql: str) -> tuple[bool, str]:
 
 
 def q1(sql: str, params: dict | None = None):
+    """Jalankan query dan kembalikan satu nilai skalar (pembungkus msig_de.db.scalar)."""
     from msig_de.db import scalar
     return scalar(sql, params)
 
 
 def qdf(sql: str, params: dict | None = None):
+    """Jalankan query dan kembalikan hasilnya sebagai DataFrame (pembungkus msig_de.db.read_sql)."""
     from msig_de.db import read_sql
     return read_sql(sql, params)
 
 
 def kolom(res: dict, nama: str) -> list:
+    """Ambil semua nilai satu kolom (berdasarkan nama) dari hasil jalankan_readonly()."""
     i = res["columns"].index(nama)
     return [r[i] for r in res["rows"]]
 
 
 def dekat(a, b, rel=1e-6) -> bool:
+    """Bandingkan dua angka dengan toleransi relatif `rel`; False bila salah satunya None."""
     if a is None or b is None:
         return False
     return abs(float(a) - float(b)) <= rel * max(1.0, abs(float(b)))
 
 
 def file_ada(path: Path) -> bool:
+    """True bila file ada dan tidak kosong."""
     return path.exists() and path.stat().st_size > 0
 
 
 def cek_template(lap: Laporan, path: Path, nama: str) -> None:
+    """Catat LULUS bila lembar kerja markdown peserta sudah tidak berisi penanda TODO."""
     sisa = masih_todo(path)
     lap.cek(nama, not sisa, "terisi" if not sisa else f"{len(sisa)} baris masih TODO",
             f"lengkapi {path.relative_to(ROOT)} lalu hapus kata TODO")
 
 
 def http_ok(url: str, timeout: float = 3.0) -> bool:
+    """True bila URL lokal merespons HTTP 2xx dalam `timeout` detik; semua error dianggap False."""
     try:
         with urllib.request.urlopen(url, timeout=timeout) as r:  # noqa: S310 (localhost saja)
             return 200 <= r.status < 300
@@ -113,6 +122,7 @@ def http_ok(url: str, timeout: float = 3.0) -> bool:
 
 
 def http_json(url: str, timeout: float = 5.0):
+    """Ambil URL dan parse respons sebagai JSON (error tidak ditangkap, ditangani pemanggil)."""
     with urllib.request.urlopen(url, timeout=timeout) as r:  # noqa: S310
         return json.loads(r.read().decode())
 
@@ -120,11 +130,13 @@ def http_json(url: str, timeout: float = 5.0):
 # ------------------------------------------------------------------------- referensi independen (bukan dari kunci/)
 # Paket peserta TIDAK berisi folder kunci/, jadi pemeriksa membawa perhitungan referensinya sendiri.
 def _ref_late_reporting(d):
+    """Hitung referensi independen untuk rule CLM_LATE_REPORTING (dipakai membandingkan hasil latihan M3.3)."""
     import pandas as pd
     return (pd.to_datetime(d["submission_date"]) - pd.to_datetime(d["incident_date"])).dt.days > 14
 
 
 def _ref_zscore(df, window: int = 7, threshold: float = 3.0):
+    """Hitung referensi independen detektor z-score M3.4, agar pemeriksa tidak bergantung pada folder kunci/."""
     import numpy as np
     out = df.sort_values("batch_date").reset_index(drop=True).copy()
     cnt = out["claim_count"].astype(float)
@@ -148,6 +160,11 @@ REF_M4 = {
 
 # ----------------------------------------------------------------------------------------------------- M1
 def cek_m1(d: Path) -> int:
+    """Periksa hasil Lab M1: data source, full/incremental load, rekonsiliasi, watermark, dan latihan M1.4.
+
+    Query latihan dijalankan pada data nyata dengan watermark tepat di tengah ties, lalu dibandingkan dengan
+    query referensi (baris hilang, baris di luar :upper, urutan/duplikat). Mengembalikan exit code ringkas().
+    """
     lap = Laporan("M1 Data Engineering Fundamentals")
     try:
         n = q1("SELECT count(*) FROM source.claims")
@@ -222,6 +239,11 @@ PETUNJUK_M2 = {"02": "jangan join dua tabel fakta baris-ke-baris; agregasi masin
 
 
 def cek_m2(d: Path) -> int:
+    """Periksa Lab M2: metadata aman untuk AI, SQL dari AI (M2.2), perbaikan SQL (M2.3), dan optimasi (M2.4).
+
+    Semua SQL peserta dijalankan read-only sebagai msig_analyst / msig_source_reader dan dibandingkan dengan
+    perhitungan referensi; M2.4 juga memeriksa EXPLAIN ANALYZE apakah planner memakai index.
+    """
     import yaml
     lap = Laporan("M2 AI-Assisted SQL Engineering")
     meta = ROOT / "05_AI_Assisted_SQL" / "ai_workspace" / "approved_metadata" / "database_schema.json"
@@ -302,6 +324,11 @@ def cek_m2(d: Path) -> int:
 
 # ----------------------------------------------------------------------------------------------------- M3
 def cek_m3(d: Path) -> int:
+    """Periksa Lab M3: profiling, checklist DQ, rule baru (M3.3), detektor z-score (M3.4), dan model anomali.
+
+    Detektor diuji dua kali: hasil harus sama dengan referensi, dan mengubah hari TERAKHIR tidak boleh mengubah
+    hasil hari-hari sebelumnya (uji look-ahead).
+    """
     lap = Laporan("M3 Data Quality & Anomaly Detection")
     prof = list((ROOT / "06_Data_Quality_Anomaly_Detection/outputs/profiling").glob("*.html"))
     lap.cek("Laporan YData Profiling dibuat", len(prof) > 0, f"{len(prof)} file HTML", "LAB M3 Langkah 1")
@@ -369,6 +396,10 @@ def cek_m3(d: Path) -> int:
 
 # ----------------------------------------------------------------------------------------------------- M4
 def _aman_eval_angka(s: str) -> float | None:
+    """Evaluasi ekspresi aritmetika sederhana (mis. 26 * 3600) dari expr alert dengan aman.
+
+    Hanya digit, spasi, titik, *, +, kurung, dan e yang diizinkan, dan eval tanpa builtins; selain itu None.
+    """
     s = s.strip()
     if not re.fullmatch(r"[\d\s.*+()e]+", s):
         return None
@@ -379,6 +410,10 @@ def _aman_eval_angka(s: str) -> float | None:
 
 
 def cek_m4(d: Path) -> int:
+    """Periksa Lab M4: query monitoring (M4.2), alert rule Prometheus (M4.3), konsep dashboard, dan tool Jalur Lengkap.
+
+    Exporter/Prometheus/Grafana yang tidak berjalan dicatat LEWATI, bukan GAGAL (opsional di Jalur Inti).
+    """
     import yaml
     lap = Laporan("M4 Pipeline Reliability")
     for f in ("m4_q1_success_rate.sql", "m4_q2_top_dq_rules.sql", "m4_q3_freshness.sql"):
@@ -490,6 +525,11 @@ KASUS_LLM = [
 
 
 def cek_m5(d: Path) -> int:
+    """Periksa Lab M5: guardrail LLM (M5.3) dengan KASUS_LLM, enrich risiko, insiden, diagnosis, human review, dan DAG M5.5.
+
+    DAG diperiksa di subprocess memakai Python .venv-airflow (DagBag): struktur downstream, trigger_rule, dan
+    perilaku _branch() untuk setiap keputusan gate. Dilewati bila Airflow tidak terpasang.
+    """
     lap = Laporan("M5 AI in Data Pipeline & Workflow")
     try:
         fn = muat_modul(d / "m5_validasi_llm.py", "llm_peserta").validasi_diagnosis
@@ -591,6 +631,10 @@ KASUS_PRIVASI = [
 
 
 def cek_m6(d: Path) -> int:
+    """Periksa Lab M6: governance checks, role msig_lab_auditor (M6.3), masking/redaksi (M6.4), dan checklist.
+
+    Hak akses diuji nyata dengan SET ROLE: operasi yang boleh harus berhasil, yang terlarang harus ditolak (selalu ROLLBACK).
+    """
     lap = Laporan("M6 AI Governance & Security")
     rep_p = ROOT / "10_AI_Governance_Security/outputs/governance_check_report.json"
     if rep_p.exists():
@@ -634,6 +678,7 @@ def cek_m6(d: Path) -> int:
 
 # ----------------------------------------------------------------------------------------------------- M7/M8
 def cek_m7(d: Path) -> int:
+    """Periksa Lab M7: minimal satu skenario dijalankan dengan semua ekspektasi terpenuhi, dan lembar kerja kelompok terisi."""
     lap = Laporan("M7 End-to-End Workshop")
     sdir = ROOT / "15_Execution_Evidence/11_scenarios"
     files = sorted(sdir.glob("scenario_*.json"))
@@ -649,6 +694,7 @@ def cek_m7(d: Path) -> int:
 
 
 def cek_m8(d: Path) -> int:
+    """Periksa Lab M8: kerangka presentasi sudah terisi (tidak ada TODO)."""
     lap = Laporan("M8 Presentation & Discussion")
     cek_template(lap, d / "m8_kerangka_presentasi.md", "Kerangka presentasi (m8_kerangka_presentasi.md)")
     return lap.ringkas()
@@ -658,6 +704,10 @@ CEK = {"M1": cek_m1, "M2": cek_m2, "M3": cek_m3, "M4": cek_m4, "M5": cek_m5, "M6
 
 
 def main() -> None:
+    """Entry point CLI: jalankan pemeriksa untuk satu modul atau semua, di folder latihan/ (atau kunci/ dengan --kunci).
+
+    Exit code 1 bila ada pemeriksaan wajib yang gagal di modul mana pun.
+    """
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("modul", choices=list(CEK) + ["semua"])
     ap.add_argument("--kunci", action="store_true", help="periksa folder kunci/ (trainer)")

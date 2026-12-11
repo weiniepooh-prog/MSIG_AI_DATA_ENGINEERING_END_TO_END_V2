@@ -24,6 +24,8 @@ from msig_de.db import get_engine  # noqa: E402
 
 # ------------------------------------------------------------------ pure (no DB)
 def test_offsets_are_monotonic_per_partition(tmp_path):
+    """Memastikan offset di setiap partisi naik berurutan tanpa celah dan total offset sama dengan jumlah event,
+    seperti jaminan offset pada Kafka."""
     log = LocalLog("t.offsets", tmp_path, partitions=3)
     seen = {}
     for e in synthetic_events(30, seed=3):
@@ -34,11 +36,14 @@ def test_offsets_are_monotonic_per_partition(tmp_path):
 
 
 def test_same_key_same_partition(tmp_path):
+    """Memastikan key yang sama selalu dipetakan ke partisi yang sama, agar urutan event per klaim terjaga."""
     log = LocalLog("t.keys", tmp_path, partitions=3)
     assert len({log.partition_for("12345") for _ in range(10)}) == 1
 
 
 def test_read_from_offset_and_corrupt_line(tmp_path):
+    """Memastikan pembacaan bisa dimulai dari offset tertentu dan baris rusak ditandai corrupt,
+    bukan menghentikan pembacaan."""
     log = LocalLog("t.read", tmp_path, partitions=1)
     for e in synthetic_events(5, seed=4):
         send(log, e)
@@ -49,6 +54,8 @@ def test_read_from_offset_and_corrupt_line(tmp_path):
 
 
 def test_contract_accepts_v1_v2_rejects_invalid():
+    """Memastikan kontrak event menerima schema v1 dan v2 (v2 membawa correlation_id) tetapi menolak
+    versi tidak dikenal, event tanpa field wajib, dan input yang bukan dict."""
     assert validate_event(make_event("ClaimSubmitted", "claim", 1, {}, 1))[0]
     v2 = make_event("ClaimSubmitted", "claim", 1, {}, 2)
     assert "correlation_id" in v2 and validate_event(v2)[0]
@@ -62,6 +69,8 @@ def test_contract_accepts_v1_v2_rejects_invalid():
 # ------------------------------------------------------------------ integration (PostgreSQL)
 @pytest.fixture()
 def sink(tmp_path):
+    """Fixture: menyiapkan topic unik, LocalLog di folder sementara, dan LocalConsumer ke PostgreSQL;
+    setelah test, baris staging.stream_* milik topic itu dihapus."""
     eng = get_engine()
     ensure_tables(eng)
     topic = f"test.stream.{uuid.uuid4().hex[:8]}"
@@ -74,12 +83,15 @@ def sink(tmp_path):
 
 
 def _rows(eng, topic):
+    """Hitung jumlah baris di staging.stream_claim_events untuk topic tertentu."""
     with eng.connect() as c:
         return c.execute(text("SELECT count(*) FROM staging.stream_claim_events WHERE topic = :t"), {"t": topic}).scalar()
 
 
 @pytest.mark.integration
 def test_crash_restart_replay_dedup_dlq(sink):
+    """Memastikan setelah consumer crash dan restart tidak ada data hilang atau ganda, duplikat dari retry
+    dilewati, pesan rusak/pelanggar kontrak masuk DLQ, dan replay dari awal tetap idempoten."""
     eng, log, cons, topic = sink
     v1, v2 = synthetic_events(20, 1, seed=11), synthetic_events(3, 2, seed=12)
     for e in v1 + v2:
@@ -110,6 +122,8 @@ def test_crash_restart_replay_dedup_dlq(sink):
 
 @pytest.mark.integration
 def test_replay_from_specific_offset(sink):
+    """Memastikan seek ke offset tertentu membaca ulang event dari offset itu tanpa menyisipkan baris baru,
+    karena sink bersifat idempoten."""
     eng, log, cons, topic = sink
     for e in synthetic_events(6, seed=21):
         send(log, e)

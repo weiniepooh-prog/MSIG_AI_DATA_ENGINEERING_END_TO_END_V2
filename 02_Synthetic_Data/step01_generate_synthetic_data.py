@@ -27,6 +27,12 @@ log = get_logger("step01")
 
 
 def generate(version: str, size: str) -> dict:
+    """Generate satu dataset sintetis (version × size) lalu tulis CSV + manifest.json ke disk.
+
+    Deterministik per seed di config.yaml, jadi menjalankan ulang menghasilkan data yang sama.
+    Returns:
+        dict manifest dari Generator.write() (jumlah baris per tabel, total_rows) ditambah `seconds`.
+    """
     t0 = time.time()
     gen = Generator(version, size)
     gen.run()
@@ -39,6 +45,10 @@ def generate(version: str, size: str) -> dict:
 
 
 def main() -> None:
+    """Entry point CLI: generate satu dataset (--version/--size) atau semua kombinasi dengan --all.
+
+    --all membuat v1/v2/v3 × small/medium (ukuran large hanya bila diminta eksplisit).
+    """
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--version", choices=list(CFG["dataset"]["versions"]))
     ap.add_argument("--size", choices=list(CFG["dataset"]["sizes"]))

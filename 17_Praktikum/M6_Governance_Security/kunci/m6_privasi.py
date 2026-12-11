@@ -10,6 +10,7 @@ POLA = [
 
 
 def mask_email(email):
+    """Samarkan email menjadi huruf pertama user + "***@" + domain; tanpa "@" → "***", None tetap None."""
     if email is None:
         return None
     if "@" not in email:
@@ -19,6 +20,7 @@ def mask_email(email):
 
 
 def mask_phone(phone):
+    """Samarkan nomor telepon: 4 digit awal + bintang + 2 digit akhir; < 6 karakter → "***", None tetap None."""
     if phone is None:
         return None
     if len(phone) < 6:
@@ -27,6 +29,10 @@ def mask_phone(phone):
 
 
 def redaksi_teks(teks):
+    """Ganti secret, email, NIK, dan nomor HP di teks dengan placeholder memakai regex POLA (berurutan).
+
+    Urutan penting: secret diproses dulu karena bisa mengandung deret angka yang mirip NIK/telepon.
+    """
     if teks is None:
         return None
     for pola, ganti in POLA:

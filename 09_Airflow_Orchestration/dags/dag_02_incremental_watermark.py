@@ -13,6 +13,10 @@ from msig_common import DEFAULT_ARGS, PROJECT, PY, init_task, pipeline_task
 
 
 def _has_changes(ti=None):
+    """Callable ShortCircuit: True bila incremental_extract mengeluarkan rows_out > 0.
+
+    Membaca hasil JSON task tersebut dari XCom; bila False, semua task hilir di-SKIP (run tetap success).
+    """
     import json
     out = ti.xcom_pull(task_ids="incremental_extract") or "{}"
     return json.loads(out).get("rows_out", 0) > 0

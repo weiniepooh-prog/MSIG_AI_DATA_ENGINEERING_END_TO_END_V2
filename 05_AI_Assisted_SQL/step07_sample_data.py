@@ -37,6 +37,11 @@ OUT = PATHS.sql / "outputs" / "internal" / "samples"
 
 
 def sample_table(conn, table: str, rows: int, synthetic: bool) -> tuple[pd.DataFrame, dict]:
+    """Ambil sampel acak `rows` baris dari source.<table> dan terapkan kebijakan kolom.
+
+    Kolom EXCLUDE tidak pernah di-SELECT; kolom MASK di-mask atau diganti nilai sintetis (bila `synthetic`).
+    Mengembalikan (DataFrame sampel, info berisi jumlah baris dan kebijakan per kolom).
+    """
     policies = {c: column_policy(table, c) for c in column_names(table)}
     selected = [c for c, p in policies.items() if p != "EXCLUDE"]  # excluded columns are never even read
     df = pd.read_sql(text(f"SELECT {', '.join(selected)} FROM source.{table} ORDER BY random() LIMIT :n"),
@@ -51,6 +56,11 @@ def sample_table(conn, table: str, rows: int, synthetic: bool) -> tuple[pd.DataF
 
 
 def main() -> None:
+    """Entry point CLI: buat sampel ter-mask/sintetis per tabel ke outputs/internal/samples (INTERNAL saja).
+
+    Membaca dengan role msig_source_reader dalam transaksi READ ONLY; setseed membuat sampel reprodusibel.
+    Menulis CSV per tabel dan sampling_report.json (juga disalin ke evidence 05_sql).
+    """
     ap = argparse.ArgumentParser()
     ap.add_argument("--tables", nargs="+", default=["customers", "policies", "claims", "premium_payments"])
     ap.add_argument("--rows", type=int, default=CFG["governance"]["sample_default_rows"])

@@ -23,6 +23,7 @@ TASKS = ["source_availability", "incremental_extract", "schema_validation", "raw
 
 
 def _branch(run_id=None, **_):
+    """Callable BranchPythonOperator: kembalikan task_id cabang berikutnya berdasarkan keputusan quality gate."""
     d = gate_decision(run_id)
     # TODO A: kembalikan "claim_risk_classification" bila d adalah PASS atau PASS_WITH_WARNINGS,
     #         selain itu kembalikan "quarantine_batch". (Saat ini SELALU lanjut = gate tidak berfungsi!)

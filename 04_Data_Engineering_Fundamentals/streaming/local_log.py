@@ -22,18 +22,29 @@ DEFAULT_ROOT = Path(__file__).resolve().parents[2] / "13_Infrastructure" / "runt
 
 
 class LocalLog:
+    """Pengganti Kafka lokal: satu topic = folder berisi file JSONL per partition (append-only).
+
+    Offset = nomor baris di file partition; consumer menyimpan offset-nya sendiri sehingga bisa replay.
+    """
     def __init__(self, topic: str, root: Path | str = DEFAULT_ROOT, partitions: int = 3):
+        """Siapkan folder <root>/<topic> (dibuat bila belum ada) dengan jumlah partition tertentu."""
         self.topic, self.partitions = topic, partitions
         self.dir = Path(root) / topic
         self.dir.mkdir(parents=True, exist_ok=True)
 
     def _path(self, p: int) -> Path:
+        """Kembalikan path file JSONL untuk partition `p`."""
         return self.dir / f"partition-{p}.jsonl"
 
     def partition_for(self, key: str) -> int:
+        """Pilih partition untuk sebuah key memakai hash CRC32 yang stabil.
+
+        Key yang sama selalu ke partition yang sama → urutan per key terjaga (seperti partitioner Kafka).
+        """
         return zlib.crc32(str(key).encode()) % self.partitions   # stable hash, like Kafka's key partitioner
 
     def end_offset(self, p: int) -> int:
+        """Hitung offset berikutnya di partition `p` (= jumlah baris file); 0 bila file belum ada."""
         path = self._path(p)
         if not path.exists():
             return 0
@@ -54,6 +65,11 @@ class LocalLog:
         return p, off
 
     def read(self, p: int, from_offset: int, max_records: int = 100) -> list[dict]:
+        """Baca maksimal `max_records` record dari partition `p` mulai dari offset `from_offset`.
+
+        Offset diambil dari nomor baris (bukan field di record). Baris yang tidak bisa di-parse dikembalikan sebagai
+        record dengan `corrupt: True` dan value berupa teks mentah, supaya consumer bisa mengirimnya ke DLQ.
+        """
         out = []
         path = self._path(p)
         if not path.exists():

@@ -42,12 +42,21 @@ K = CFG["governance"]["rare_value_suppression_threshold"]
 
 
 def _round_sig(x, sig=2):
+    """Bulatkan angka ke `sig` angka penting (mis. 12345 -> 12000) agar statistik tidak terlalu presisi.
+
+    None, NaN, dan 0 dikembalikan apa adanya.
+    """
     if x is None or (isinstance(x, float) and math.isnan(x)) or x == 0:
         return x
     return round(x, -int(math.floor(math.log10(abs(x)))) + (sig - 1))
 
 
 def profile_column(s: pd.Series) -> dict:
+    """Buat profil statistik satu kolom: count, null, unique, duplikat, plus statistik sesuai jenis.
+
+    Jenis numeric -> min/max/mean/median/std/kuantil; temporal -> min/max; categorical -> distribusi (top 50).
+    Ini profil INTERNAL (lengkap), belum disaring untuk AI.
+    """
     out = {"count": int(s.size), "nulls": int(s.isna().sum()), "null_rate": round(float(s.isna().mean()), 5),
            "unique": int(s.nunique(dropna=True))}
     nn = s.dropna()
@@ -68,6 +77,11 @@ def profile_column(s: pd.Series) -> dict:
 
 
 def approve(table: str, col: str, prof: dict) -> dict | None:
+    """Saring profil internal satu kolom menjadi versi yang aman dibagikan ke AI, atau None bila kolom EXCLUDE.
+
+    MASK hanya null rate; kolom mirip identifier tidak diberi distribusi; GENERALIZE non-kategori tanpa statistik nilai.
+    Kategori dengan frekuensi < K disembunyikan (__SUPPRESSED__); numerik CONFIDENTIAL hanya kuartil yang dibulatkan.
+    """
     pol = column_policy(table, col)
     cls = next(c[3] for c in TABLES[table]["columns"] if c[0] == col).split("|")[0]
     if pol == "EXCLUDE":
@@ -102,6 +116,11 @@ def approve(table: str, col: str, prof: dict) -> dict | None:
 
 
 def main() -> None:
+    """Entry point CLI: profil tabel source lalu tulis versi internal dan versi AI-approved.
+
+    Membaca dengan role msig_source_reader (READ ONLY). Output: data_profile_internal.json (internal),
+    data_profile_ai_approved.json (ai_workspace) dan profile_summary.json di evidence 05_sql.
+    """
     ap = argparse.ArgumentParser()
     ap.add_argument("--tables", nargs="+", default=["customers", "policies", "claims", "premium_payments",
                                                     "claim_assessments", "claim_settlements"])

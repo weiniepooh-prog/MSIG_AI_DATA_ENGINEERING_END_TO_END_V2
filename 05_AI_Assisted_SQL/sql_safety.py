@@ -13,6 +13,11 @@ from msig_de.security import mask_email, mask_id, mask_name, mask_phone
 
 
 def column_policy(table: str, column: str) -> str:
+    """Tentukan kebijakan kolom (KEEP / MASK / GENERALIZE / EXCLUDE) dari klasifikasi governance di contracts.
+
+    Aturan: RESTRICTED+SENSITIVE -> EXCLUDE, RESTRICTED lainnya -> MASK, PERSONAL/SENSITIVE -> GENERALIZE,
+    selain itu -> KEEP. Dipakai step07/step07b untuk memutuskan perlakuan tiap kolom sebelum sampling/profiling.
+    """
     cls = next(c[3] for c in TABLES[table]["columns"] if c[0] == column)
     tags = cls.split("|")
     if tags[0] == "RESTRICTED" and "SENSITIVE" in tags:
@@ -30,6 +35,10 @@ MASKERS = {"email": mask_email, "phone_number": mask_phone, "full_name": mask_na
 
 
 def synthetic_value(column: str, i: int):
+    """Kembalikan nilai sintetis deterministik untuk kolom PII ke-`i` (pengganti nilai asli).
+
+    Kolom yang tidak dikenal mendapat nilai generik "SYN_<i>". Tidak ada data asli yang dipakai.
+    """
     return {"email": f"user{i:05d}@example.invalid", "phone_number": f"0800000{i:05d}",
             "full_name": f"Person {i:05d}", "agent_name": f"Agent {i:05d}", "national_id": f"SYN{i:013d}",
             "address_line": f"Synthetic Street {i}", "date_of_birth": "1980-01-01"}.get(column, f"SYN_{i}")

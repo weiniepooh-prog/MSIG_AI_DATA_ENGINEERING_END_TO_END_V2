@@ -35,6 +35,10 @@ CLAIM_TYPES = ["HOSPITALIZATION", "OUTPATIENT", "SURGERY", "ACCIDENT"]
 
 
 def get_broker(mode: str, topic: str, root=DEFAULT_ROOT):
+    """Kembalikan target publish sesuai mode: KafkaEventProducer untuk "kafka", selain itu LocalLog.
+
+    kafka_client di-import hanya saat mode kafka, sehingga mode local tidak butuh confluent-kafka.
+    """
     if mode == "kafka":
         from kafka_client import KafkaEventProducer
         return KafkaEventProducer(topic)
@@ -42,6 +46,11 @@ def get_broker(mode: str, topic: str, root=DEFAULT_ROOT):
 
 
 def send(broker, event: dict) -> tuple[int, int] | None:
+    """Publish satu event ke broker dengan key = aggregate_id ("unknown" bila tidak ada).
+
+    Returns:
+        (partition, offset) untuk LocalLog; None untuk Kafka (pengiriman asynchronous).
+    """
     if isinstance(broker, LocalLog):
         return broker.append(str(event.get("aggregate_id", "unknown")), event)
     broker.send(event)
@@ -49,6 +58,10 @@ def send(broker, event: dict) -> tuple[int, int] | None:
 
 
 def synthetic_events(n: int, schema_version: int = 1, seed: int | None = None) -> list[dict]:
+    """Buat `n` event ClaimSubmitted sintetis dengan claim_id di rentang 9.5 juta (tidak bentrok dengan id source).
+
+    Memakai random.Random(seed) sehingga hasil bisa direproduksi bila seed diberikan. Tidak mengirim apa pun.
+    """
     rng = random.Random(seed)
     out = []
     for _ in range(n):
@@ -90,6 +103,7 @@ def relay_outbox(engine, broker, relay_name: str = "outbox_to_stream", batch: in
 
 
 def main() -> None:
+    """Entry point CLI: relay outbox atau produce event sintetis ke LocalLog/Kafka, lalu cetak ringkasan JSON."""
     from msig_de.db import get_engine
     ap = argparse.ArgumentParser()
     ap.add_argument("--source", choices=["synthetic", "outbox"], default="synthetic")

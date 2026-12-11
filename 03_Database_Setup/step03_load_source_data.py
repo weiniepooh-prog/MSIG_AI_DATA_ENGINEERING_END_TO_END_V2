@@ -55,6 +55,14 @@ def register_classification(conn) -> int:
 
 
 def load(version: str, size: str, db_name: str | None = None) -> dict:
+    """Validasi CSV satu dataset terhadap data contract lalu muat ke schema `source` (TRUNCATE + COPY).
+
+    Bila ada schema drift (mis. dataset V3), tidak ada yang ditulis dan status "SCHEMA_DRIFT" dikembalikan.
+    Bila lolos: semua tabel source (termasuk outbox_events & simulation_clock) di-TRUNCATE, di-COPY dalam urutan
+    aman-FK, lalu classification didaftarkan (hanya DB utama, `db_name` None) dan ANALYZE dijalankan.
+    Returns:
+        dict report: status, jumlah baris per tabel, total_rows, classified_columns, durasi.
+    """
     src = PATHS.dataset_dir(version, size) / "source"
     frames, drift = {}, {}
     for t in LOAD_ORDER:
@@ -85,6 +93,10 @@ def load(version: str, size: str, db_name: str | None = None) -> dict:
 
 
 def main() -> None:
+    """Entry point CLI: muat dataset ke DB utama atau benchmark, simpan report JSON sebagai evidence.
+
+    Exit code 2 bila schema drift terdeteksi (berguna agar orchestrator/CI tahu load ditolak), 0 bila sukses.
+    """
     ap = argparse.ArgumentParser()
     ap.add_argument("--version", choices=list(CFG["dataset"]["versions"]))
     ap.add_argument("--size", choices=list(CFG["dataset"]["sizes"]))

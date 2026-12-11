@@ -39,29 +39,35 @@ V2_DB = os.getenv("LOCAL_DB_NAME", "msig_ai_de") + "_v2"
 
 
 def wm(table="claims"):
+    """Kembalikan watermark last_updated_at (sebagai string) untuk tabel tertentu dari monitoring.watermarks."""
     return str(scalar("SELECT last_updated_at FROM monitoring.watermarks WHERE table_name = :t", {"t": table}))
 
 
 def facts():
+    """Hitung jumlah baris fact_claim dan jumlah claim_number unik (keduanya harus sama: tidak ada double counting)."""
     return {"fact_claim": int(scalar("SELECT count(*) FROM warehouse.fact_claim")),
             "fact_claim_distinct_numbers": int(scalar("SELECT count(DISTINCT claim_number) FROM warehouse.fact_claim"))}
 
 
 def recon(run_id):
+    """Ambil hasil rekonsiliasi (extracted / quarantined / deduplicated / published / difference) untuk satu run."""
     return read_sql("SELECT table_name, extracted_count, quarantined_count, deduplicated_count, published_count, "
                     "difference, status FROM monitoring.reconciliation WHERE run_id = :r", {"r": run_id}).to_dict("records")
 
 
 def tasks(run_id):
+    """Ambil riwayat task (task_id, attempt, status, durasi) satu run dari monitoring.task_runs, urut waktu mulai."""
     return read_sql("SELECT task_id, attempt, status, round(duration_seconds,2) AS s FROM monitoring.task_runs "
                     "WHERE run_id = :r ORDER BY started_at", {"r": run_id}).astype(str).to_dict("records")
 
 
 def check(name, cond, actual):
+    """Bentuk satu hasil ekspektasi: {"expectation", "passed", "actual"} untuk laporan skenario."""
     return {"expectation": name, "passed": bool(cond), "actual": actual}
 
 
 def scenario_A():
+    """Skenario A: batch normal -> run SUCCESS, watermark maju, rekonsiliasi PASS, tanpa double counting."""
     sim = simulate_batch(seed=101)
     before_wm, before = wm(), facts()
     res = run_pipeline("INCREMENTAL", scenario="A_normal")
@@ -75,6 +81,11 @@ def scenario_A():
 
 
 def scenario_B():
+    """Skenario B: kegagalan kualitas data sistemik -> run BLOCKED, lalu perbaikan upstream dan safe rerun.
+
+    Selama BLOCKED tidak ada yang dipublikasi dan watermark tidak bergerak; incident, diagnosis LLM dan human review dibuat.
+    Perbaikan upstream dilakukan dengan UPDATE langsung ke source.claims (mensimulasikan tim operasional).
+    """
     sim = simulate_batch(inject="dq_failure", seed=202)
     before_wm, before = wm(), facts()
     res = run_pipeline("INCREMENTAL", scenario="B_dq_failure")
@@ -106,6 +117,11 @@ def scenario_B():
 
 
 def scenario_C():
+    """Skenario C: anomali statistik (volume_spike dan missing_batch).
+
+    Batch ditandai detector anomali, dikirim ke human review dan memicu alert, tetapi run TIDAK diblokir
+    (anomali = bahan investigasi, bukan alasan menolak data).
+    """
     out = {}
     for inject in ("volume_spike", "missing_batch"):
         sim = simulate_batch(inject=inject, seed=303 if inject == "volume_spike" else 304)
@@ -128,6 +144,11 @@ def scenario_C():
 
 
 def scenario_D():
+    """Skenario D: kegagalan pipeline. Error transient di-retry otomatis hingga SUCCESS; error fatal saat publish
+
+    membuat run FAILED tanpa publikasi parsial dan tanpa commit watermark, diagnosis LLM mendeteksi prompt injection,
+    lalu safe rerun mempublikasi perubahan tanpa duplikat.
+    """
     sim1 = simulate_batch(seed=404)
     t = run_pipeline("INCREMENTAL", scenario="D_transient_retry", inject="transient:incremental_extract")
     sim2 = simulate_batch(seed=405)
@@ -159,6 +180,11 @@ def scenario_D():
 
 
 def scenario_E():
+    """Skenario E: cek enrichment risiko AI (advisory) pada run INCREMENTAL sukses terakhir.
+
+    Memastikan klaim punya score/kategori/versi model/timestamp dan versinya sama dengan model ACTIVE di registry.
+    Sampel klaim hanya menampilkan customer_pseudo_id (pseudonim), bukan identitas asli.
+    """
     run_id = scalar("SELECT run_id FROM monitoring.pipeline_runs WHERE status='SUCCESS' AND run_type='INCREMENTAL' "
                     "ORDER BY started_at DESC LIMIT 1")
     dist = read_sql("SELECT claim_risk_category, count(*) AS n, round(avg(claim_risk_score),3) AS avg_score, "
@@ -180,6 +206,10 @@ def scenario_E():
 
 
 def scenario_F():
+    """Skenario F: keamanan. Menjalankan step19 (governance checks) sebagai subprocess lalu membaca laporannya.
+
+    Lulus bila semua cek PASS, minimal 10 operasi tak berwenang DENIED, dan audit_log terisi.
+    """
     p = subprocess.run([PY, "10_AI_Governance_Security/step19_execute_governance_checks.py"], cwd=PATHS.root,
                        capture_output=True, text=True)
     rep = json.loads((PATHS.governance / "outputs" / "governance_check_report.json").read_text())
@@ -192,6 +222,11 @@ def scenario_F():
 
 
 def scenario_G():
+    """Skenario G: dataset capstone V2 diproses pipeline yang SAMA di database terpisah (<LOCAL_DB_NAME>_v2).
+
+    Setiap step (reset schema, load, full load, training model, incremental) dijalankan sebagai subprocess
+    dengan env LOCAL_DB_NAME diganti, sehingga database V1 tidak tersentuh. Catatan: --reset mengosongkan DB V2.
+    """
     env = {**os.environ, "LOCAL_DB_NAME": V2_DB, "DATASET_VERSION": "v2", "DATASET_SIZE": "medium"}
     steps = [["03_Database_Setup/step02_create_database_schema.py", "--reset"],
              ["03_Database_Setup/step03_load_source_data.py", "--version", "v2", "--size", "medium"],
@@ -220,6 +255,10 @@ def scenario_G():
 
 
 def scenario_V3():
+    """Skenario V3 (opsional): muat dataset v3 ke DB bench dan pastikan schema drift terdeteksi.
+
+    Lulus bila loader menolak (exit code 2) dengan status SCHEMA_DRIFT.
+    """
     p = subprocess.run([PY, "03_Database_Setup/step03_load_source_data.py", "--version", "v3", "--size", "small",
                         "--db", "bench"], cwd=PATHS.root, capture_output=True, text=True)
     rep = json.loads(p.stdout[p.stdout.index("{"):]) if "{" in p.stdout else {}
@@ -233,6 +272,11 @@ SCENARIOS = {"A": scenario_A, "B": scenario_B, "C": scenario_C, "D": scenario_D,
 
 
 def main() -> None:
+    """Entry point CLI: jalankan skenario terpilih (default semua), simpan scenario_<X>.json dan scenario_summary.md.
+
+    Exception di satu skenario dicatat sebagai ekspektasi gagal lalu lanjut ke skenario berikutnya.
+    Ringkasan Markdown dibangun dari SEMUA scenario_*.json yang ada. Exit code 6 bila ada ekspektasi yang tidak terpenuhi.
+    """
     ap = argparse.ArgumentParser()
     ap.add_argument("--scenarios", nargs="+", default=list(SCENARIOS))
     a = ap.parse_args()

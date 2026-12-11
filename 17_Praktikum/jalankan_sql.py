@@ -16,6 +16,10 @@ from msig_de.db import describe_target, get_engine
 
 
 def main() -> None:
+    """Eksekusi seluruh isi satu file .sql dalam satu transaksi: COMMIT bila sukses, ROLLBACK semua bila ada error.
+
+    Dengan --tampil, hasil statement terakhir (maks 50 baris) dicetak. Exit code 1 bila gagal.
+    """
     ap = argparse.ArgumentParser()
     ap.add_argument("file")
     ap.add_argument("--tampil", action="store_true", help="tampilkan hasil statement terakhir (maks 50 baris)")

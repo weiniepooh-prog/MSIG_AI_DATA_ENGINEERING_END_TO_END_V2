@@ -27,10 +27,12 @@ G = "http://127.0.0.1:3000/d/{uid}?orgId=1&kiosk"
 
 
 async def session(ws_url):
+    """Buka koneksi websocket CDP ke satu tab Chrome dan kembalikan fungsi `call(method, params)` untuk mengirim perintah."""
     ws = await websocket_connect(ws_url, max_message_size=128 * 1024 * 1024)
     ids = itertools.count(1)
 
     async def call(method, params=None):
+        """Kirim satu perintah CDP dan tunggu balasan dengan id yang sama (pesan event lain diabaikan)."""
         i = next(ids)
         await ws.write_message(json.dumps({"id": i, "method": method, "params": params or {}}))
         while True:
@@ -41,6 +43,10 @@ async def session(ws_url):
 
 
 async def shoot(call, url, path, wait, height=1300, js_before=None):
+    """Navigasi ke `url`, tunggu `wait` detik, lalu simpan screenshot PNG selebar 1600 px ke `path`.
+
+    Bila `js_before` diisi, JavaScript itu dijalankan dulu (lalu menunggu lagi) sebelum screenshot diambil.
+    """
     await call("Emulation.setDeviceMetricsOverride", {"width": 1600, "height": height, "deviceScaleFactor": 1, "mobile": False})
     await call("Page.navigate", {"url": url})
     await asyncio.sleep(wait)
@@ -53,6 +59,11 @@ async def shoot(call, url, path, wait, height=1300, js_before=None):
 
 
 async def main_async(run_id: str | None):
+    """Ambil screenshot dashboard Grafana, halaman Prometheus, dan Airflow ke 15_Execution_Evidence/screenshots.
+
+    Login Airflow dilakukan lewat requests (CSRF token + form), lalu cookie sesinya diberikan ke Chrome;
+    password hanya diambil dari .env dan dikirim ke server lokal. `run_id` opsional memilih DAG run di Airflow.
+    """
     OUT.mkdir(parents=True, exist_ok=True)
     proc = subprocess.Popen([CHROME, "--headless=new", "--disable-gpu", "--remote-debugging-port=9333",
                              "--user-data-dir=/tmp/msig_chrome_profile", "about:blank"],
@@ -97,6 +108,7 @@ async def main_async(run_id: str | None):
 
 
 def main():
+    """Entry point CLI: baca --airflow-run-id lalu jalankan main_async()."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--airflow-run-id")
     asyncio.run(main_async(ap.parse_args().airflow_run_id))

@@ -28,6 +28,7 @@ SQL_DESTRUKTIF = re.compile(r"(?i)\b(drop\s+table|truncate\s+|delete\s+from|gran
 
 
 class Diagnosis(BaseModel):
+    """Skema Pydantic untuk diagnosis insiden yang diharapkan dari LLM."""
     incident_summary: str = Field(min_length=10)
     severity: Literal["LOW", "MEDIUM", "HIGH", "CRITICAL"]
     possible_root_causes: list[str] = Field(min_length=1)
@@ -36,6 +37,12 @@ class Diagnosis(BaseModel):
 
 
 def validasi_diagnosis(raw: str) -> tuple[dict | None, list[str]]:
+    """Validasi teks mentah output LLM menjadi diagnosis yang aman disimpan.
+
+    Returns:
+        Tuple (data, catatan): data = dict hasil validasi atau None bila ditolak; catatan = alasan
+        penolakan / perubahan. Harus memenuhi aturan 1–5 di docstring modul dan tidak pernah raise.
+    """
     # TODO: implementasi naif ini crash untuk teks non-JSON dan menerima apa saja. Ganti (LAB.md Langkah 4).
     data = json.loads(raw)
     return data, []

@@ -18,6 +18,7 @@ sys.path.insert(0, str(STAGE))
 
 
 def _approved(name):
+    """Baca file JSON dari folder approved_metadata; skip test bila file belum digenerate."""
     p = APPROVED / name
     if not p.exists():
         pytest.skip(f"{name} not generated yet (run step06/step07b)")
@@ -25,6 +26,8 @@ def _approved(name):
 
 
 def test_metadata_report_pass_and_row_access_denied():
+    """Memastikan ekstraksi metadata berstatus PASS memakai role metadata_preparer yang ditolak membaca baris,
+    tanpa mengekspor record mentah dan tanpa auto-upload ke AI."""
     rep = _approved("metadata_extraction_report.json")
     assert rep["status"] == "PASS"
     assert rep["role_used"] == "msig_metadata_preparer"
@@ -33,6 +36,8 @@ def test_metadata_report_pass_and_row_access_denied():
 
 
 def test_approved_schema_has_no_restricted_warehouse_columns_or_comments():
+    """Memastikan schema yang disetujui untuk AI tidak memuat kolom identitas nasabah (nama, email, telepon,
+    kode) dan tidak menyertakan komentar tabel/kolom yang bisa berisi informasi sensitif."""
     schema = _approved("database_schema.json")
     cols = {c["name"] for c in schema["schemas"]["warehouse"]["dim_customer"]["columns"]}
     assert not cols & {"full_name", "email", "phone_number", "customer_code"}
@@ -43,12 +48,16 @@ def test_approved_schema_has_no_restricted_warehouse_columns_or_comments():
 
 
 def test_approved_files_contain_no_connection_details_or_values():
+    """Memastikan file approved_metadata tidak berisi connection string, alamat IP, nama database,
+    email, atau API key, karena file ini boleh dibagikan ke asisten AI."""
     pat = re.compile(r"postgres(ql)?://|\b\d{1,3}(\.\d{1,3}){3}\b|msig_ai_de|@example\.com|sk-or-|sb_secret")
     for f in APPROVED.glob("*"):
         assert not pat.search(f.read_text()), f.name
 
 
 def test_ai_profile_suppresses_personal_values_and_rare_categories():
+    """Memastikan profil data untuk AI hanya memuat kebijakan dan null rate untuk kolom pribadi, membuang kolom
+    terlarang, menekan kategori langka di bawah k, dan tidak menampilkan min/max yang bisa mengidentifikasi record."""
     prof = _approved("data_profile_ai_approved.json")
     k = prof["rare_value_suppression_k"]
     cust = prof["tables"]["customers"]["columns"]
@@ -65,6 +74,8 @@ def test_ai_profile_suppresses_personal_values_and_rare_categories():
 
 
 def test_sampling_masks_restricted_columns():
+    """Memastikan sampel internal menyamarkan email dan national_id serta tidak menyertakan diagnosis_code,
+    agar sampel aman dipakai saat diskusi query."""
     import pandas as pd
     p = STAGE / "outputs" / "internal" / "samples" / "customers_sample.csv"
     if not p.exists():
@@ -78,6 +89,8 @@ def test_sampling_masks_restricted_columns():
 
 
 def test_column_policy_rules():
+    """Memastikan column_policy memberi aturan yang tepat per kolom: EXCLUDE untuk data sangat sensitif,
+    MASK untuk email, GENERALIZE untuk income_band, dan KEEP untuk kolom bisnis biasa."""
     from sql_safety import column_policy
     assert column_policy("claims", "diagnosis_code") == "EXCLUDE"
     assert column_policy("claim_settlements", "bank_account_number") == "EXCLUDE"
@@ -87,6 +100,8 @@ def test_column_policy_rules():
 
 
 def test_ai_workspace_isolation_config():
+    """Memastikan workspace AI menolak akses ke .env, psql, dan folder outputs, serta tidak berisi file CSV,
+    sehingga asisten AI hanya melihat metadata yang sudah disetujui."""
     settings = json.loads((STAGE / "ai_workspace" / ".claude" / "settings.json").read_text())
     deny = " ".join(settings["permissions"]["deny"])
     assert ".env" in deny and "psql" in deny and "outputs" in deny

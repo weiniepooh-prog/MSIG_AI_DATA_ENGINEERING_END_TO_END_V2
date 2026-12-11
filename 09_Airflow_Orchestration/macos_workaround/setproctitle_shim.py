@@ -9,17 +9,21 @@ _title = ""
 
 
 def setproctitle(title: str) -> None:
+    """No-op pengganti setproctitle: hanya menyimpan judul di variabel modul (tanpa memanggil C extension)."""
     global _title
     _title = str(title)
 
 
 def getproctitle() -> str:
+    """Kembalikan judul terakhir yang disimpan oleh setproctitle shim."""
     return _title
 
 
 def setthreadtitle(title: str) -> None:  # API parity
+    """No-op; disediakan hanya agar API sama dengan paket setproctitle asli."""
     pass
 
 
 def getthreadtitle() -> str:
+    """Selalu mengembalikan string kosong (API parity dengan paket asli)."""
     return ""

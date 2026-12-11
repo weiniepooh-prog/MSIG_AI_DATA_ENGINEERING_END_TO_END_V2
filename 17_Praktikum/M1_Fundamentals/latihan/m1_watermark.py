@@ -18,6 +18,11 @@ Cek hasil:  python 17_Praktikum/cek.py M1
 
 
 def query_incremental(table: str, pk: str) -> str:
+    """Kembalikan teks SQL incremental extract untuk source.<table> dengan primary key `pk`.
+
+    Query harus memenuhi 4 syarat di bagian Tugas (tanpa baris hilang, tanpa dobel, tidak melewati :upper,
+    urutan deterministik) dan hanya memakai parameter :wm_ts, :wm_pk, :upper.
+    """
     # TODO: query naif di bawah ini punya bug — baris dengan updated_at SAMA dengan watermark akan hilang,
     #       dan tidak ada batas atas. Ganti dengan versi composite watermark (lihat LAB.md Langkah 4).
     return f"""

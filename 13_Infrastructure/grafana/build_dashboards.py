@@ -16,11 +16,13 @@ _id = [0]
 
 
 def _next():
+    """Kembalikan id panel berikutnya (counter global) agar setiap panel punya id unik."""
     _id[0] += 1
     return _id[0]
 
 
 def stat(title, expr, x, y, w=4, h=4, unit="none", thresholds=None, legend="", decimals=None):
+    """Buat panel 'stat' Grafana dari satu PromQL instant query, dengan posisi grid, unit, dan threshold warna."""
     steps = thresholds or [{"color": "green", "value": None}]
     p = {"id": _next(), "type": "stat", "title": title, "datasource": PROM, "gridPos": {"x": x, "y": y, "w": w, "h": h},
          "targets": [{"refId": "A", "datasource": PROM, "expr": expr, "legendFormat": legend, "instant": True}],
@@ -32,6 +34,7 @@ def stat(title, expr, x, y, w=4, h=4, unit="none", thresholds=None, legend="", d
 
 
 def ts(title, exprs, x, y, w=12, h=8, unit="none"):
+    """Buat panel timeseries Prometheus; `exprs` = list (PromQL, legendFormat), satu target per ekspresi (refId A, B, ...)."""
     return {"id": _next(), "type": "timeseries", "title": title, "datasource": PROM,
             "gridPos": {"x": x, "y": y, "w": w, "h": h},
             "targets": [{"refId": chr(65 + i), "datasource": PROM, "expr": e, "legendFormat": lf}
@@ -40,6 +43,7 @@ def ts(title, exprs, x, y, w=12, h=8, unit="none"):
 
 
 def bars(title, expr, legend, x, y, w=12, h=8, unit="none"):
+    """Buat panel bargauge horizontal dari satu PromQL instant query, satu bar per label `legend`."""
     return {"id": _next(), "type": "bargauge", "title": title, "datasource": PROM,
             "gridPos": {"x": x, "y": y, "w": w, "h": h},
             "targets": [{"refId": "A", "datasource": PROM, "expr": expr, "legendFormat": legend, "instant": True}],
@@ -48,12 +52,14 @@ def bars(title, expr, legend, x, y, w=12, h=8, unit="none"):
 
 
 def sql_table(title, sql, x, y, w=24, h=8):
+    """Buat panel tabel yang membaca SQL mentah dari datasource PostgreSQL MonitoringDB (role read-only)."""
     return {"id": _next(), "type": "table", "title": title, "datasource": PG, "gridPos": {"x": x, "y": y, "w": w, "h": h},
             "targets": [{"refId": "A", "datasource": PG, "format": "table", "rawQuery": True, "editorMode": "code",
                          "rawSql": sql}]}
 
 
 def sql_ts(title, sql, x, y, w=12, h=8, unit="none"):
+    """Buat panel timeseries dari SQL MonitoringDB (format time_series: query harus punya kolom `time`)."""
     return {"id": _next(), "type": "timeseries", "title": title, "datasource": PG, "gridPos": {"x": x, "y": y, "w": w, "h": h},
             "targets": [{"refId": "A", "datasource": PG, "format": "time_series", "rawQuery": True, "editorMode": "code",
                          "rawSql": sql}],
@@ -61,6 +67,7 @@ def sql_ts(title, sql, x, y, w=12, h=8, unit="none"):
 
 
 def dashboard(uid, title, panels, time_from="now-6h"):
+    """Bungkus daftar panel menjadi JSON dashboard Grafana (uid, judul, tag msig, refresh 30 detik, rentang waktu)."""
     return {"uid": uid, "title": title, "tags": ["msig", "synthetic", "training"], "timezone": "browser",
             "schemaVersion": 39, "version": 1, "refresh": "30s", "time": {"from": time_from, "to": "now"},
             "panels": panels, "editable": True,

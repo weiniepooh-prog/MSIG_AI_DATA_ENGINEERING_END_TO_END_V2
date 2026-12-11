@@ -36,11 +36,18 @@ PROMQL_EXAMPLES = {
 
 
 def q(expr):
+    """Jalankan satu PromQL instant query ke Prometheus dan kembalikan daftar {labels, value}."""
     r = requests.get(f"{PROM}/api/v1/query", params={"query": expr}, timeout=10).json()
     return [{"labels": x["metric"], "value": x["value"][1]} for x in r.get("data", {}).get("result", [])]
 
 
 def main() -> None:
+    """Verifikasi stack observability yang sedang berjalan dan simpan buktinya.
+
+    Memeriksa: metric families di exporter (dan label berkardinalitas tinggi), target Prometheus, contoh PromQL,
+    recording/alert rules, alert aktif, health Grafana, datasource, dan tiap panel dashboard berbasis Prometheus.
+    Menulis observability_verification.json; exit code 8 bila ada target DOWN atau rule tidak sehat.
+    """
     ev = {}
     m = requests.get(EXP, timeout=10).text
     fams = sorted({ln.split(" ")[2] for ln in m.splitlines() if ln.startswith("# TYPE msig_")})

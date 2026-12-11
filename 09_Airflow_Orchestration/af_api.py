@@ -24,12 +24,17 @@ OUT = PATHS.evidence / "09_airflow"
 
 
 def _s() -> requests.Session:
+    """Buat requests.Session dengan basic auth admin Airflow (password dari .env, tidak pernah dicetak)."""
     s = requests.Session()
     s.auth = ("admin", env("AIRFLOW_ADMIN_PASSWORD", required=True))
     return s
 
 
 def dags() -> dict:
+    """Ambil daftar DAG (status pause, schedule, tag) dan import error dari Airflow REST API.
+
+    Import error kosong berarti semua file DAG berhasil di-parse oleh Airflow.
+    """
     s = _s()
     d = s.get(f"{BASE}/dags", params={"limit": 50}).json()
     errs = s.get(f"{BASE}/importErrors").json()
@@ -39,6 +44,11 @@ def dags() -> dict:
 
 
 def trigger(dag_id: str, conf: dict, run_id: str | None = None, unpause: bool = True) -> dict:
+    """Picu DAG run baru dengan `conf` dan `run_id` (default manual__<timestamp UTC>).
+
+    Bila `unpause` True, DAG di-unpause dulu agar run benar-benar dijalankan scheduler.
+    Mengembalikan respons JSON DAG run; error HTTP dilempar via raise_for_status.
+    """
     s = _s()
     if unpause:
         s.patch(f"{BASE}/dags/{dag_id}", json={"is_paused": False}, params={"update_mask": "is_paused"})
@@ -49,6 +59,10 @@ def trigger(dag_id: str, conf: dict, run_id: str | None = None, unpause: bool = 
 
 
 def wait(dag_id: str, run_id: str, timeout: int = 900) -> str:
+    """Polling status DAG run tiap 5 detik sampai success/failed atau `timeout` detik habis.
+
+    Mengembalikan "success", "failed", atau "timeout".
+    """
     s = _s()
     t0 = time.time()
     while time.time() - t0 < timeout:
@@ -60,6 +74,11 @@ def wait(dag_id: str, run_id: str, timeout: int = 900) -> str:
 
 
 def evidence(dag_id: str, run_id: str) -> dict:
+    """Kumpulkan bukti satu DAG run: state run, state/durasi/try tiap task, dan log tiap percobaan.
+
+    Log disanitasi (sanitize_text) sebelum ditulis ke 15_Execution_Evidence/09_airflow/<dag>/<run>/,
+    bersama run_summary.json. Task skipped/removed/tanpa state tidak diambil log-nya.
+    """
     s = _s()
     run = s.get(f"{BASE}/dags/{dag_id}/dagRuns/{run_id}").json()
     tis = s.get(f"{BASE}/dags/{dag_id}/dagRuns/{run_id}/taskInstances", params={"limit": 100}).json()["task_instances"]
@@ -83,6 +102,11 @@ def evidence(dag_id: str, run_id: str) -> dict:
 
 
 def main() -> None:
+    """Entry point CLI dengan sub-command dags / trigger / evidence.
+
+    `dags` menulis dag_discovery.json; `trigger --wait` menunggu selesai lalu mengumpulkan evidence
+    dan keluar dengan exit code 4 bila run tidak success.
+    """
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("dags")
