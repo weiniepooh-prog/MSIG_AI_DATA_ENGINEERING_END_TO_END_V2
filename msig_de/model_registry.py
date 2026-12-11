@@ -21,11 +21,19 @@ from .db import get_engine
 
 
 def sha256_file(path: Path) -> str:
+    """Menghitung hash SHA-256 (hex) isi file; dipakai untuk mendeteksi artefak model yang diubah."""
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def save_and_register(model_name: str, model_obj, metadata: dict, model_type: str, training_window: str,
                       features: list[str], params: dict, metrics: dict, notes: str = "") -> dict:
+    """Menyimpan model ke disk dan mendaftarkannya sebagai versi CANDIDATE di governance.model_registry.
+
+    Versi = timestamp UTC (vYYYYMMDDHHMMSS). Efek samping: menulis model.joblib dan metadata.json ke
+    <PATHS.models>/<model_name>/<versi>/, lalu INSERT ke registry (engine default, tanpa SET ROLE) beserta
+    SHA-256 artefak. Tidak mengaktifkan model; aktivasi lewat `activate`.
+    Returns: dict berisi model_name, model_version, artifact (path), dan sha256.
+    """
     version = datetime.now(timezone.utc).strftime("v%Y%m%d%H%M%S")
     folder = PATHS.models / model_name / version
     folder.mkdir(parents=True, exist_ok=True)
@@ -49,6 +57,12 @@ def save_and_register(model_name: str, model_obj, metadata: dict, model_type: st
 
 
 def activate(model_name: str, version: str, actor: str | None = None) -> None:
+    """Mengaktifkan satu versi model secara terkontrol dan tercatat di audit log.
+
+    Dalam satu transaksi: memastikan versi terdaftar (ValueError bila tidak), mengubah versi ACTIVE lama
+    menjadi RETIRED, menandai versi ini ACTIVE (activated_at/activated_by), lalu mencatat MODEL_ACTIVATE di
+    governance.audit_log. `actor` default = user OS.
+    """
     actor = actor or getpass.getuser()
     with get_engine().begin() as c:
         exists = c.execute(text("SELECT 1 FROM governance.model_registry WHERE model_name = :n AND model_version = :v"),
@@ -65,7 +79,11 @@ def activate(model_name: str, version: str, actor: str | None = None) -> None:
 
 
 def load_active(model_name: str):
-    """Return (model, metadata) for the ACTIVE version, or (None, None) when no model is active."""
+    """Return (model, metadata) for the ACTIVE version, or (None, None) when no model is active.
+
+    Sebelum unpickle, hash file dibandingkan dengan artifact_sha256 di registry; bila berbeda ->
+    RuntimeError. metadata.json dibaca dari folder yang sama dengan artefak.
+    """
     with get_engine().connect() as c:
         row = c.execute(text("""SELECT model_version, artifact_path, artifact_sha256 FROM governance.model_registry
                                 WHERE model_name = :n AND status = 'ACTIVE'"""), {"n": model_name}).fetchone()

@@ -40,6 +40,7 @@ metadata) and an UNTRUSTED log excerpt. Rules:
 
 
 class RootCause(BaseModel):
+    """Satu hipotesis akar masalah di output diagnosis LLM (skema pydantic)."""
     hypothesis: str = Field(min_length=5, max_length=600)
     likelihood: Literal["LOW", "MEDIUM", "HIGH"]
     supporting_evidence: str = Field(default="", max_length=800)
@@ -47,6 +48,7 @@ class RootCause(BaseModel):
     @field_validator("supporting_evidence", mode="before")
     @classmethod
     def _join_list(cls, v):
+        """Bila supporting_evidence berupa list string/angka, gabungkan dengan '; ' (maks. 800 karakter)."""
         # Models sometimes return a list of evidence strings; joining them is lossless (content is unchanged
         # and still validated/length-capped). Anything else keeps the strict string check.
         if isinstance(v, list) and all(isinstance(x, (str, int, float)) for x in v):
@@ -56,10 +58,15 @@ class RootCause(BaseModel):
     @field_validator("likelihood", mode="before")
     @classmethod
     def _upper(cls, v):
+        """Menormalkan likelihood ke huruf besar sebelum divalidasi (mis. 'high' -> 'HIGH')."""
         return v.upper() if isinstance(v, str) else v
 
 
 class DiagnosisModel(BaseModel):
+    """Skema wajib output diagnosis LLM; output yang tidak lolos validasi ini dianggap gagal.
+
+    Batas panjang dan jumlah item mencegah output yang terlalu besar.
+    """
     incident_summary: str = Field(min_length=10, max_length=1500)
     severity: Literal["LOW", "MEDIUM", "HIGH", "CRITICAL"]
     observed_evidence: list[str] = Field(min_length=1, max_length=20)
@@ -72,6 +79,7 @@ class DiagnosisModel(BaseModel):
     @field_validator("severity", mode="before")
     @classmethod
     def _upper(cls, v):
+        """Menormalkan severity ke huruf besar sebelum divalidasi."""
         return v.upper() if isinstance(v, str) else v
 
 
@@ -79,7 +87,12 @@ FORBIDDEN_OUTPUT = re.compile(r"(?i)\b(drop\s+table|truncate\s+|grant\s+all|alte
 
 
 def build_payload(evidence: dict) -> tuple[str, list[str]]:
-    """Sanitize + cap + neutralize. Returns (user_message, injection_flags)."""
+    """Sanitize + cap + neutralize. Returns (user_message, injection_flags).
+
+    Catatan: `log_excerpt` di-pop dari `evidence`, jadi dict input ikut berubah. Log excerpt disanitasi
+    (maks. 4000 karakter), diperiksa dan dinetralkan dari prompt injection, lalu dibungkus tag <untrusted_log>.
+    Sisa evidence disanitasi dan dipotong agar total pesan kira-kira tidak melebihi llm.max_input_chars.
+    """
     max_chars = CFG["llm"]["max_input_chars"]
     log_text = sanitize_text(evidence.pop("log_excerpt", "") or "", 4000)
     flags = detect_prompt_injection(log_text)
@@ -91,6 +104,11 @@ def build_payload(evidence: dict) -> tuple[str, list[str]]:
 
 
 def _extract_json(text: str) -> dict:
+    """Mengambil objek JSON dari teks output model.
+
+    Membuang pagar kode markdown, lalu parse dari '{' pertama sampai '}' terakhir. ValueError bila tidak ada
+    kurung kurawal; json.JSONDecodeError bila JSON tidak valid.
+    """
     text = text.strip()
     text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text)
     start, end = text.find("{"), text.rfind("}")
@@ -100,6 +118,12 @@ def _extract_json(text: str) -> dict:
 
 
 def validate_output(raw: str) -> tuple[DiagnosisModel | None, list[str]]:
+    """Mem-parse dan memvalidasi output mentah LLM terhadap DiagnosisModel.
+
+    Returns: (model, errors). Gagal parse/skema -> (None, daftar error). Bila valid tapi output menyarankan SQL
+    destruktif, model tetap dikembalikan dengan catatan policy (tidak pernah dieksekusi).
+    human_review_required selalu dipaksa True.
+    """
     errors = []
     try:
         data = _extract_json(raw)
@@ -119,6 +143,11 @@ def validate_output(raw: str) -> tuple[DiagnosisModel | None, list[str]]:
 
 # --------------------------------------------------------------------------------------- providers
 def _call_openrouter(user_msg: str, model: str, timeout: int) -> tuple[str, dict]:
+    """Memanggil OpenRouter chat-completions API; mengembalikan (teks output, metadata usage).
+
+    API key dari env OPENROUTER_API_KEY (wajib). Meminta response_format JSON dan reasoning effort rendah.
+    HTTP error atau output terpotong (finish_reason=length) -> RuntimeError, yang di-retry oleh `diagnose`.
+    """
     key = env("OPENROUTER_API_KEY", required=True)
     resp = requests.post(
         "https://openrouter.ai/api/v1/chat/completions",
@@ -143,6 +172,11 @@ def _call_openrouter(user_msg: str, model: str, timeout: int) -> tuple[str, dict
 
 
 def _call_anthropic(user_msg: str, model: str, timeout: int) -> tuple[str, dict]:
+    """Memanggil Claude lewat Anthropic Python SDK; mengembalikan (teks output, metadata usage).
+
+    Kredensial dibaca SDK dari environment. Retry SDK dimatikan (max_retries=0) karena retry diatur `diagnose`.
+    Respons refusal -> RuntimeError; semua blok teks digabung menjadi satu string.
+    """
     import anthropic
     client = anthropic.Anthropic(timeout=float(timeout), max_retries=0)  # retries handled by our loop
     response = client.beta.messages.create(
@@ -158,7 +192,12 @@ def _call_anthropic(user_msg: str, model: str, timeout: int) -> tuple[str, dict]
 
 
 def _mock_diagnosis(evidence: dict) -> str:
-    """Deterministic OFFLINE_MOCK: keyword rules over sanitized evidence. Not an LLM."""
+    """Deterministic OFFLINE_MOCK: keyword rules over sanitized evidence. Not an LLM.
+
+    Aturan kata kunci (quality gate gagal, 'permission denied', connection/timeout) menghasilkan JSON
+    berformat sama dengan output LLM, berlabel [OFFLINE_MOCK]. Dipakai saat LLM_MODE=OFFLINE_MOCK atau sebagai
+    fallback bila REAL_API gagal.
+    """
     blob = json.dumps(evidence, default=str).lower()
     causes, inv, rem = [], [], []
     if "quality_gate" in blob and ("critical" in blob or "fail" in blob):
@@ -196,7 +235,13 @@ def _mock_diagnosis(evidence: dict) -> str:
 
 
 def diagnose(evidence: dict) -> dict:
-    """Run diagnosis with retry + validation + fallback. Returns an interaction record (no secrets)."""
+    """Run diagnosis with retry + validation + fallback. Returns an interaction record (no secrets).
+
+    Konfigurasi dari env: LLM_MODE (default OFFLINE_MOCK), LLM_PROVIDER (openrouter|anthropic), LLM_MODEL.
+    Pada REAL_API, provider dipanggil hingga llm.max_retries + 1 kali dengan backoff; bila tetap gagal, dipakai
+    mock dan mode dicatat OFFLINE_MOCK_FALLBACK. Record (input tersanitasi, hash prompt, output, status
+    validasi, latency, token) disimpan ke DB oleh incidents.diagnose_latest_incident.
+    """
     mode = (env("LLM_MODE", "OFFLINE_MOCK") or "OFFLINE_MOCK").upper()
     provider = (env("LLM_PROVIDER", "openrouter") or "openrouter").lower()
     model = env("LLM_MODEL") or ("claude-opus-5-5" if provider == "anthropic" else "qwen/qwen3.8-flash")

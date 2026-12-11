@@ -52,6 +52,20 @@ FROM flagged GROUP BY batch_date"""
 
 
 def compute_batch_metrics(run_id: str, only_dates: list | None = None) -> dict:
+    """Hitung metrik per batch harian dari staging.stg_claims dan upsert ke monitoring.batch_metrics.
+
+    Batch = klaim yang TIBA pada satu hari kalender (created_at, Asia/Jakarta); per klaim dipakai versi
+    staging terbaru. Hari tanpa kedatangan di dalam rentang diisi claim_count = 0 agar batch hilang terlihat.
+    Role DB: msig_staging_processor. Metrik: volume, total/mean/median amount, missing/duplicate/invalid/
+    late-arrival rate, product_volume (JSON per claim_type), freshness_hours.
+
+    Args:
+        run_id: disimpan sebagai computed_run_id (dipakai anomaly_model.infer untuk memilih tanggal run ini).
+        only_dates: bila diisi, hanya tanggal ini yang ditulis; None = tulis semua tanggal.
+
+    Returns:
+        Ringkasan: jumlah tanggal, tanggal pertama/terakhir, jumlah hari volume nol, rows_out.
+    """
     sql = BATCH_METRICS_SQL
     with role_session("msig_staging_processor") as conn:
         df = pd.read_sql(text(sql), conn)
@@ -95,6 +109,11 @@ def compute_batch_metrics(run_id: str, only_dates: list | None = None) -> dict:
 
 
 def load_batch_metrics(conn=None) -> pd.DataFrame:
+    """Baca seluruh monitoring.batch_metrics (urut batch_date) sebagai DataFrame bertipe.
+
+    Bila `conn` tidak diberikan, membuka koneksi sendiri dengan role read-only msig_monitoring_viewer.
+    batch_date dikonversi ke datetime dan kolom amount/rate (NUMERIC di DB) dipaksa menjadi float.
+    """
     sql = "SELECT * FROM monitoring.batch_metrics ORDER BY batch_date"
     if conn is not None:
         df = pd.read_sql(text(sql), conn)
@@ -116,7 +135,12 @@ IF_FEATURES = ["log_count_ratio", "log_median_ratio", "missing_rate", "duplicate
 
 
 def build_features(bm: pd.DataFrame) -> pd.DataFrame:
-    """Seasonality-aware features. All baselines use ONLY past data (shift(1)) — no look-ahead."""
+    """Seasonality-aware features. All baselines use ONLY past data (shift(1)) — no look-ahead.
+
+    Membangun baseline (median hari-sama 4 minggu, median/MAD amount, MA/SD/Q1/Q3 jendela
+    rolling_window_days) lalu rasio log terhadap baseline. shift(1) memastikan hari ini tidak ikut
+    menghitung baseline-nya sendiri. Baris awal (warm-up) bernilai NaN karena riwayat belum cukup.
+    """
     df = bm.sort_values("batch_date").reset_index(drop=True).copy()
     w = CFG["anomaly"]["rolling_window_days"]
     cnt = df["claim_count"].astype(float)
@@ -144,6 +168,13 @@ def build_features(bm: pd.DataFrame) -> pd.DataFrame:
 
 
 def statistical_detectors(df: pd.DataFrame, train_mask: pd.Series | None = None) -> pd.DataFrame:
+    """Jalankan detektor statistik (tanpa ML) pada output build_features().
+
+    Untuk tiap detektor menghasilkan kolom `<nama>_score` dan flag boolean `<nama>`: moving_average_zscore,
+    global_zscore, rolling_iqr, robust_seasonal (robust z volume & median amount > 3.5, volume nol, atau
+    rate kualitas > 10%). global_zscore memakai mean/SD hanya dari `train_mask` bila diberikan.
+    Pada hari warm-up (baseline belum ada) flag selain global_zscore dipaksa False.
+    """
     a = CFG["anomaly"]
     cnt = df["claim_count"].astype(float)
     out = pd.DataFrame({"batch_date": df["batch_date"]})
@@ -172,7 +203,11 @@ def statistical_detectors(df: pd.DataFrame, train_mask: pd.Series | None = None)
 
 # --------------------------------------------------------------------------------------- evaluation helpers
 def ground_truth_days(labels: pd.DataFrame) -> tuple[set, set]:
-    """Point-anomaly arrival days and gradual-drift days from trainer-only ground truth."""
+    """Point-anomaly arrival days and gradual-drift days from trainer-only ground truth.
+
+    Mengubah label trainer_only (daily_anomaly_labels.csv) menjadi dua set Timestamp. Hanya untuk EVALUASI,
+    tidak pernah dipakai saat training. Late batch menandai dua hari: hari drop (d) dan hari tiba (d + factor).
+    """
     point, drift = set(), set()
     for _, r in labels.iterrows():
         if r["anomaly_type"] == "gradual_amount_drift":
@@ -187,6 +222,10 @@ def ground_truth_days(labels: pd.DataFrame) -> tuple[set, set]:
 
 
 def confusion(pred: pd.Series, truth: pd.Series) -> dict:
+    """Hitung confusion matrix (tp/fp/fn/tn) serta precision, recall, F1 dari dua Series boolean sejajar.
+
+    Pembagian dengan nol menghasilkan 0.0; metrik dibulatkan 3 desimal.
+    """
     tp = int((pred & truth).sum()); fp = int((pred & ~truth).sum())
     fn = int((~pred & truth).sum()); tn = int((~pred & ~truth).sum())
     p = tp / (tp + fp) if tp + fp else 0.0

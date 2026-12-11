@@ -29,6 +29,12 @@ ALLOWED_ROLES = {
 
 
 def database_url(db_name: str | None = None) -> URL | str:
+    """Menyusun URL koneksi database berdasarkan env DB_TARGET.
+
+    SUPABASE -> memakai SUPABASE_DB_URL apa adanya (RuntimeError bila kosong; `db_name` diabaikan).
+    LOCAL (default) -> URL PostgreSQL lokal dari env LOCAL_DB_* (user default = user OS, database default
+    `msig_ai_de`, atau `db_name` bila diisi). Hasilnya berisi kredensial, jadi jangan pernah di-log.
+    """
     target = (env("DB_TARGET", "LOCAL") or "LOCAL").upper()
     if target == "SUPABASE":
         url = env("SUPABASE_DB_URL")
@@ -48,7 +54,10 @@ def database_url(db_name: str | None = None) -> URL | str:
 
 
 def describe_target() -> str:
-    """Safe, credential-free description of the current target."""
+    """Safe, credential-free description of the current target.
+
+    Deskripsi target database yang aman ditampilkan (tanpa kredensial), mis. untuk log atau UI.
+    """
     target = (env("DB_TARGET", "LOCAL") or "LOCAL").upper()
     if target == "SUPABASE":
         return "SUPABASE (dedicated training project)"
@@ -57,6 +66,12 @@ def describe_target() -> str:
 
 @lru_cache(maxsize=8)
 def get_engine(db_name: str | None = None) -> Engine:
+    """Membuat (dan meng-cache per `db_name`) SQLAlchemy Engine untuk database target.
+
+    Setiap koneksi memakai statement_timeout dari config (database.statement_timeout_ms), pool_pre_ping untuk
+    mendeteksi koneksi mati, dan hide_parameters agar nilai parameter (bisa berisi PII) tidak muncul di pesan
+    error. Koneksi berjalan sebagai user login; untuk least-privilege gunakan `role_session`.
+    """
     timeout = CFG["database"]["statement_timeout_ms"]
     return create_engine(
         database_url(db_name),
@@ -68,7 +83,12 @@ def get_engine(db_name: str | None = None) -> Engine:
 
 @contextmanager
 def role_session(role: str, db_name: str | None = None) -> Iterator[Connection]:
-    """Open a transaction that runs under a least-privilege role via SET LOCAL ROLE."""
+    """Open a transaction that runs under a least-privilege role via SET LOCAL ROLE.
+
+    Membuka transaksi lalu menjalankan SET LOCAL ROLE ke role yang ada di ALLOWED_ROLES (role lain ->
+    ValueError). Role hanya berlaku sampai transaksi selesai: commit otomatis bila blok `with` sukses, rollback
+    bila error. Contoh: ETL membaca schema source dengan role `msig_source_reader`.
+    """
     if role not in ALLOWED_ROLES:
         raise ValueError(f"Role {role} is not an approved application role")
     with get_engine(db_name).begin() as conn:
@@ -77,6 +97,11 @@ def role_session(role: str, db_name: str | None = None) -> Iterator[Connection]:
 
 
 def read_sql(sql: str, params: dict | None = None, conn: Connection | None = None) -> pd.DataFrame:
+    """Menjalankan query SELECT dan mengembalikan hasilnya sebagai pandas DataFrame.
+
+    Bila `conn` diberikan (mis. dari `role_session`), query berjalan di koneksi/role tersebut; bila tidak,
+    membuka koneksi baru dari engine default (tanpa SET ROLE). `params` diikat sebagai bind parameter (:nama).
+    """
     if conn is not None:
         return pd.read_sql(text(sql), conn, params=params)
     with get_engine().connect() as c:
@@ -84,20 +109,34 @@ def read_sql(sql: str, params: dict | None = None, conn: Connection | None = Non
 
 
 def execute(sql: str, params: dict | None = None) -> None:
+    """Menjalankan satu statement SQL dalam transaksi sendiri dan langsung commit; tidak mengembalikan hasil.
+
+    Memakai engine default (user login, tanpa SET ROLE).
+    """
     with get_engine().begin() as conn:
         conn.execute(text(sql), params or {})
 
 
 def scalar(sql: str, params: dict | None = None):
+    """Menjalankan query dan mengembalikan nilai kolom pertama dari baris pertama (None bila tidak ada baris).
+
+    Cocok untuk count/max. Memakai engine default (tanpa SET ROLE).
+    """
     with get_engine().connect() as conn:
         return conn.execute(text(sql), params or {}).scalar()
 
 
 def run_sql_file(path: Path, conn: Connection | None = None) -> None:
-    """Execute a .sql file as one script (psycopg2 supports multi-statement strings)."""
+    """Execute a .sql file as one script (psycopg2 supports multi-statement strings).
+
+    Bila `conn` diberikan, script berjalan di transaksi/role milik `conn`; bila tidak, di transaksi baru dengan
+    engine default (commit otomatis). Dipakai oleh 03_Database_Setup/step02_create_database_schema.py dan untuk
+    refresh data mart di warehouse.py.
+    """
     sql = Path(path).read_text(encoding="utf-8")
 
     def _run(c: Connection) -> None:
+        """Mengeksekusi seluruh isi file SQL lewat cursor DBAPI (psycopg2) mentah dari koneksi `c`."""
         # raw DBAPI cursor without parameters => '%' in LIKE patterns is not treated as a placeholder
         with c.connection.dbapi_connection.cursor() as cur:
             cur.execute(sql)
@@ -110,7 +149,12 @@ def run_sql_file(path: Path, conn: Connection | None = None) -> None:
 
 
 def copy_dataframe(df: pd.DataFrame, table: str, conn: Connection, columns: list[str] | None = None) -> int:
-    """Fast bulk load using PostgreSQL COPY (orders of magnitude faster than INSERTs)."""
+    """Fast bulk load using PostgreSQL COPY (orders of magnitude faster than INSERTs).
+
+    Kolom `columns` (default: semua kolom df) ditulis ke CSV di memori lalu di-COPY ke `table` (nama lengkap,
+    mis. schema.tabel). Nilai kosong (NaN/None) dikirim sebagai NULL. Berjalan di dalam transaksi `conn`, jadi
+    commit/rollback ditentukan pemanggil. Returns: jumlah baris yang dikirim.
+    """
     import io
     cols = columns or list(df.columns)
     buf = io.StringIO()

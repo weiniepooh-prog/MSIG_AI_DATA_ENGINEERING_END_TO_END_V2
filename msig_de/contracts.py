@@ -225,24 +225,36 @@ VALID_VALUES = {
 
 
 def column_names(table: str) -> list[str]:
+    """Daftar nama kolom tabel `table` sesuai urutan di data contract."""
     return [c[0] for c in TABLES[table]["columns"]]
 
 
 def column_types(table: str) -> dict[str, str]:
+    """Mapping nama kolom -> tipe PostgreSQL (mis. 'NUMERIC(18,2)') untuk tabel `table`."""
     return {c[0]: c[1] for c in TABLES[table]["columns"]}
 
 
 def classification(table: str) -> dict[str, str]:
+    """Mapping nama kolom -> label klasifikasi (mis. 'RESTRICTED|PERSONAL') untuk tabel `table`."""
     return {c[0]: c[3] for c in TABLES[table]["columns"]}
 
 
 def is_sensitive(table: str, column: str) -> bool:
+    """True bila kolom sensitif: klasifikasi diawali RESTRICTED, atau bertag PERSONAL/SENSITIVE.
+
+    Kolom yang tidak ada di contract dianggap tidak sensitif (klasifikasinya dianggap string kosong).
+    """
     cls = classification(table).get(column, "")
     return cls.startswith("RESTRICTED") or "PERSONAL" in cls or "SENSITIVE" in cls
 
 
 def generate_source_ddl() -> str:
-    """Render CREATE TABLE statements for the source schema from the contract."""
+    """Render CREATE TABLE statements for the source schema from the contract.
+
+    Urutan tabel mengikuti LOAD_ORDER. Tiap tabel mendapat PRIMARY KEY, FOREIGN KEY (hanya yang tercantum di
+    `fks`), COMMENT, dan index (updated_at, kolom pk pertama) untuk extract incremental berbasis watermark.
+    Hanya mengembalikan string SQL; tidak mengeksekusinya.
+    """
     out = ["-- GENERATED from msig_de/contracts.py by 03_Database_Setup/step02_create_database_schema.py",
            "-- Source = simulated operational system (synthetic).", ""]
     for t in LOAD_ORDER:

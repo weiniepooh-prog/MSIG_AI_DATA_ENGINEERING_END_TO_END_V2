@@ -21,6 +21,11 @@ load_dotenv(PROJECT_ROOT / ".env", override=False)
 
 @dataclass(frozen=True)
 class Paths:
+    """Kumpulan path folder proyek (immutable), semuanya relatif terhadap PROJECT_ROOT.
+
+    Dipakai lewat instance global `PATHS` agar script tidak menulis path secara hard-code. `runtime` menampung
+    log, state run, dan notifikasi; `models` menampung artefak model yang terdaftar di model registry.
+    """
     root: Path = PROJECT_ROOT
     config: Path = PROJECT_ROOT / "00_Project_Configuration"
     architecture: Path = PROJECT_ROOT / "01_Architecture"
@@ -43,10 +48,14 @@ class Paths:
     models: Path = PROJECT_ROOT / "08_AI_Integration" / "models"
 
     def dataset_dir(self, version: str, size: str) -> Path:
+        """Folder output dataset sintetis untuk kombinasi version/size, mis. 02_Synthetic_Data/output/v1/small."""
         return self.synthetic / "output" / version / size
 
     def trainer_dir(self, version: str, size: str) -> Path:
-        """Trainer-only ground truth. Never used as model input or shown to participants."""
+        """Trainer-only ground truth. Never used as model input or shown to participants.
+
+        Folder ground truth khusus trainer: tidak boleh dipakai sebagai input model atau diperlihatkan ke peserta.
+        """
         return self.synthetic / "trainer_only" / version / size
 
 
@@ -55,6 +64,11 @@ PATHS = Paths()
 
 @lru_cache(maxsize=1)
 def load_config() -> dict:
+    """Membaca 00_Project_Configuration/config.yaml dan mengembalikannya sebagai dict.
+
+    Hasilnya di-cache (lru_cache), jadi file hanya dibaca sekali per proses; perubahan YAML baru terlihat
+    setelah proses di-restart. Nilai inilah yang diekspos sebagai `CFG`.
+    """
     with open(PATHS.config / "config.yaml", "r", encoding="utf-8") as fh:
         return yaml.safe_load(fh)
 
@@ -63,7 +77,11 @@ CFG = load_config()
 
 
 def env(name: str, default: str | None = None, required: bool = False) -> str | None:
-    """Read an environment variable. Values are never logged by this helper."""
+    """Read an environment variable. Values are never logged by this helper.
+
+    Membaca variabel environment (termasuk yang dimuat dari .env). Bila `required=True` dan nilainya kosong,
+    melempar RuntimeError. Nilainya tidak pernah di-log.
+    """
     value = os.getenv(name, default)
     if required and not value:
         raise RuntimeError(f"Required environment variable {name} is not set (see .env.example)")
@@ -71,7 +89,11 @@ def env(name: str, default: str | None = None, required: bool = False) -> str | 
 
 
 def dataset_selection(version: str | None = None, size: str | None = None) -> tuple[str, str]:
-    """Resolve dataset version/size from CLI > env > config.yaml."""
+    """Resolve dataset version/size from CLI > env > config.yaml.
+
+    Prioritas: argumen CLI > env DATASET_VERSION/DATASET_SIZE > config.yaml. Nilai di luar daftar
+    dataset.versions/dataset.sizes di config memicu ValueError. Returns: (version, size).
+    """
     v = version or os.getenv("DATASET_VERSION") or CFG["dataset"]["version"]
     s = size or os.getenv("DATASET_SIZE") or CFG["dataset"]["size"]
     if v not in CFG["dataset"]["versions"]:

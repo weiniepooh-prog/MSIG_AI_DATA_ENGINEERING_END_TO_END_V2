@@ -42,19 +42,29 @@ INJECTION_PATTERNS = [
 
 
 def redact_secrets(text: str) -> str:
+    """Mengganti pola rahasia (API key, key Supabase, password=..., DSN postgres, alamat IP, host=...) dengan
+    placeholder [REDACTED_*].
+    """
     for pat, repl in SECRET_PATTERNS:
         text = pat.sub(repl, text)
     return text
 
 
 def redact_pii(text: str) -> str:
+    """Mengganti pola PII (email, NIK 16 digit, nomor HP Indonesia, angka 10-15 digit seperti no. rekening)
+    dengan placeholder [REDACTED_*].
+    """
     for pat, repl in PII_PATTERNS:
         text = pat.sub(repl, text)
     return text
 
 
 def sanitize_text(text: str, max_chars: int | None = None) -> str:
-    """Remove secrets + PII. Used for logs, incident evidence and LLM payloads."""
+    """Remove secrets + PII. Used for logs, incident evidence and LLM payloads.
+
+    Urutan: redaksi secret dulu, lalu PII. Bila `max_chars` diisi, hasil dipotong dan diberi penanda
+    [TRUNCATED].
+    """
     out = redact_pii(redact_secrets(str(text)))
     if max_chars and len(out) > max_chars:
         out = out[:max_chars] + " …[TRUNCATED]"
@@ -62,18 +72,30 @@ def sanitize_text(text: str, max_chars: int | None = None) -> str:
 
 
 def detect_prompt_injection(text: str) -> list[str]:
-    """Return matched injection indicators. Log text is untrusted input."""
+    """Return matched injection indicators. Log text is untrusted input.
+
+    Mengembalikan daftar pola INJECTION_PATTERNS yang cocok (list kosong = tidak terdeteksi). Hanya
+    mendeteksi; teks tidak diubah.
+    """
     return [p.pattern for p in INJECTION_PATTERNS if p.search(text or "")]
 
 
 def neutralize_injection(text: str) -> str:
+    """Mengganti setiap frasa yang cocok dengan INJECTION_PATTERNS menjadi [FILTERED_INSTRUCTION].
+
+    Dipakai sebelum log excerpt dikirim ke LLM (lihat llm.build_payload).
+    """
     for p in INJECTION_PATTERNS:
         text = p.sub("[FILTERED_INSTRUCTION]", text)
     return text
 
 
 def pseudonymize(value, prefix: str = "P") -> str | None:
-    """Keyed, deterministic token (HMAC-SHA256). Requires PSEUDONYM_SALT in env."""
+    """Keyed, deterministic token (HMAC-SHA256). Requires PSEUDONYM_SALT in env.
+
+    Nilai yang sama selalu menghasilkan token yang sama (`<prefix>_<16 karakter hex>`), sehingga join antar
+    tabel tetap bisa. None/NaN -> None. Tanpa PSEUDONYM_SALT fungsi menolak (RuntimeError).
+    """
     if value is None or (isinstance(value, float) and value != value):
         return None
     salt = env("PSEUDONYM_SALT") or ""
@@ -84,6 +106,10 @@ def pseudonymize(value, prefix: str = "P") -> str | None:
 
 
 def mask_email(v):
+    """Masking email untuk tampilan: hanya huruf pertama bagian user yang terlihat, mis. a***@example.com.
+
+    None -> None; nilai bukan string atau tanpa '@' -> '***'.
+    """
     if not isinstance(v, str) or "@" not in v:
         return None if v is None else "***"
     user, dom = v.split("@", 1)
@@ -91,18 +117,27 @@ def mask_email(v):
 
 
 def mask_phone(v):
+    """Masking nomor telepon: 4 karakter awal dan 2 karakter akhir terlihat, sisanya '*'.
+
+    None -> None; nilai bukan string atau panjang < 6 -> '***'.
+    """
     if not isinstance(v, str) or len(v) < 6:
         return None if v is None else "***"
     return v[:4] + "*" * (len(v) - 6) + v[-2:]
 
 
 def mask_name(v):
+    """Masking nama per kata: huruf pertama tiap kata terlihat, sisanya '*' (mis. 'Budi Santoso' -> 'B*** S******').
+
+    Nilai bukan string atau string kosong dikembalikan apa adanya.
+    """
     if not isinstance(v, str) or not v:
         return v
     return " ".join(p[:1] + "*" * (len(p) - 1) for p in v.split())
 
 
 def mask_id(v):
+    """Masking identifier: hanya 4 karakter terakhir yang terlihat, sisanya '*'. None -> None."""
     if v is None:
         return None
     s = str(v)

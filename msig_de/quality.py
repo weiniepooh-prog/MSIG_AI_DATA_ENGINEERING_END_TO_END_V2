@@ -34,6 +34,16 @@ PHONE_RE = re.compile(r"^08\d{8,12}$")
 
 @dataclass
 class Rule:
+    """Definisi satu aturan data quality (DQ) deterministik untuk satu tabel staging.
+
+    Field:
+        rule_id: ID unik, juga dipakai di monitoring.dq_results, staging.quarantine dan kolom _dq_issues.
+        table: nama tabel contract (tanpa prefix stg_) tempat rule dijalankan.
+        severity: INFO | WARNING | ERROR | CRITICAL (ERROR bisa naik jadi CRITICAL di evaluate()).
+        action: QUARANTINE | DEDUP | FLAG | RECORD - apa yang terjadi pada baris yang gagal.
+        description: penjelasan singkat; disimpan sebagai `reason` di quarantine.
+        check: fungsi (df, ref) -> Series boolean, True pada baris yang GAGAL; `ref` = hasil _reference_sets().
+    """
     rule_id: str
     table: str
     severity: str           # INFO | WARNING | ERROR | CRITICAL
@@ -43,10 +53,19 @@ class Rule:
 
 
 def _today():
+    """Tanggal hari ini menurut zona waktu Asia/Jakarta (WIB).
+
+    Dipakai rule tanggal (DOB di masa depan / > 100 tahun, submission_date di masa depan) agar batas
+    "hari ini" konsisten dengan waktu bisnis lokal, bukan UTC.
+    """
     return pd.Timestamp.now(tz="Asia/Jakarta").date()
 
 
 def _notin(s: pd.Series, allowed) -> pd.Series:
+    """Kembalikan Series boolean: True bila nilai TIDAK ada di `allowed` (artinya rule gagal).
+
+    Catatan: NaN/None juga dianggap tidak ada di `allowed`, jadi nilai kosong ikut gagal.
+    """
     return ~s.isin(list(allowed))
 
 
@@ -161,10 +180,21 @@ def load_extra_rules() -> list[Rule]:
 
 
 def active_rules() -> list[Rule]:
+    """Daftar rule yang berlaku: RULES bawaan ditambah rule praktikum dari load_extra_rules() (jika di-set).
+
+    File rule tambahan dibaca ulang setiap kali fungsi ini dipanggil.
+    """
     return RULES + load_extra_rules()
 
 
 def _reference_sets(conn) -> dict:
+    """Muat reference data dari warehouse untuk rule lintas tabel (referential integrity, duplikat lintas batch).
+
+    Isinya data yang SUDAH terpublikasi: product_codes, customer_ids, policy_ids, schedule_ids, claim_ids (set),
+    serta mapping known_person_tokens (customer_pseudo_id -> customer_id terkecil), sum_assured per policy,
+    known_payment_refs, known_claim_numbers dan assessed_amount per claim. Selama evaluate() berjalan,
+    dict ini ditambah baris lolos (status VALID/WARNING) dari batch saat ini lewat _extend_refs().
+    """
     q = lambda sql: pd.read_sql(text(sql), conn)  # noqa: E731
     return {
         "product_codes": set(q("SELECT product_code FROM warehouse.dim_product")["product_code"]),
@@ -183,7 +213,12 @@ def _reference_sets(conn) -> dict:
 
 
 def _extend_refs(ref: dict, table: str, valid: pd.DataFrame) -> None:
-    """After validating a parent table, its VALID rows become reference data for children."""
+    """After validating a parent table, its VALID rows become reference data for children.
+
+    Dengan begitu child dalam batch yang sama (mis. claim untuk policy baru) tidak dianggap orphan.
+    Fungsi ini mengubah `ref` secara in-place. Untuk claim_assessments, bila satu claim punya beberapa
+    assessment, assessed_amount yang dipakai adalah versi dengan updated_at terakhir.
+    """
     if table == "products":
         ref["product_codes"] |= set(valid["product_code"])
     elif table == "customers":
@@ -200,7 +235,22 @@ def _extend_refs(ref: dict, table: str, valid: pd.DataFrame) -> None:
 
 
 def evaluate(run_id: str) -> dict:
-    """Run all rules, write dq_results, quarantine failing rows, update stg statuses, decide the gate."""
+    """Run all rules, write dq_results, quarantine failing rows, update stg statuses, decide the gate.
+
+    Berjalan dengan role msig_staging_processor, tabel diproses menurut RULE_ORDER (parent sebelum child).
+    Per rule:
+      * hasil (jumlah gagal, failure_rate, severity) ditulis ke monitoring.dq_results (rule_engine='CUSTOM')
+      * rule ERROR dengan failure_rate > max_error_rate_before_critical DAN >= 5 baris gagal naik jadi CRITICAL
+      * status baris: QUARANTINE -> QUARANTINED; DEDUP -> DUPLICATE (+ _is_duplicate); FLAG/RECORD dengan
+        severity WARNING -> WARNING. Status yang lebih berat tidak ditimpa oleh yang lebih ringan.
+      * baris QUARANTINE (severity di quarantine_on) dan DEDUP disalin ke staging.quarantine untuk audit
+    Lalu _dq_status/_dq_issues/_is_duplicate di staging.stg_<tabel> di-update. Semua tulisan idempotent per
+    run_id (delete-then-insert). Untuk customers, national_id di-pseudonymize jadi `_person_token` (kolom
+    sementara, tidak disimpan) agar deteksi duplikat orang tidak memakai PII mentah.
+
+    Returns:
+        hasil decide_gate(): dict keputusan gate (PASS / PASS_WITH_WARNINGS / FAIL) beserta rinciannya.
+    """
     dq_cfg = CFG["data_quality"]
     results, quarantine_rows, status_updates = [], [], {}
     rules = active_rules()
@@ -280,7 +330,16 @@ def evaluate(run_id: str) -> dict:
 
 
 def decide_gate(run_id: str, custom_results: list[dict], quarantined: int) -> dict:
-    """Combine custom-rule results with Great Expectations results into a single gate decision."""
+    """Combine custom-rule results with Great Expectations results into a single gate decision.
+
+    Hasil GX dibaca dari monitoring.dq_results (rule_engine='GX'), jadi gx_suite.run_gx() harus sudah jalan
+    untuk run_id ini. Aturan keputusan:
+      * ada rule CRITICAL gagal (custom atau GX)                 -> FAIL (publikasi diblokir)
+      * ada WARNING custom gagal dan allow_warnings = false      -> FAIL
+      * ada WARNING atau ERROR custom gagal                      -> PASS_WITH_WARNINGS (baris ERROR sudah dikarantina)
+      * selain itu                                               -> PASS
+    Kegagalan GX dengan severity WARNING tidak memengaruhi keputusan, hanya ikut dihitung di rules_evaluated.
+    """
     with role_session("msig_staging_processor") as conn:
         gx = pd.read_sql(text("SELECT rule_id, severity, passed, failed_rows FROM monitoring.dq_results "
                               "WHERE run_id = :r AND rule_engine = 'GX'"), conn, params={"r": run_id})

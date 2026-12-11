@@ -25,14 +25,27 @@ log = get_logger("exporter")
 
 
 def _g(name, doc, labels=()):
+    """Buat GaugeMetricFamily dengan prefix "msig_" pada nama metrik dan daftar label yang diberikan."""
     return GaugeMetricFamily(f"msig_{name}", doc, labels=list(labels))
 
 
 class PipelineCollector:
+    """Custom collector Prometheus: setiap scrape membaca state terbaru dari PostgreSQL (schema monitoring/governance).
+
+    Didaftarkan ke REGISTRY di main(); prometheus_client memanggil collect() pada setiap request /metrics.
+    """
+
     def __init__(self):
+        """Inisialisasi penghitung scrape error (in-memory, kembali ke 0 saat exporter restart)."""
         self.scrape_errors = 0
 
     def collect(self):
+        """Yield semua metric family untuk satu scrape, ditambah metrik kesehatan exporter itu sendiri.
+
+        Query DB dijalankan dengan role read-only msig_monitoring_viewer. Bila DB gagal, error dicatat ke log,
+        msig_exporter_db_up = 0 dan scrape_errors bertambah, tetapi exporter tetap melayani (tidak crash).
+        Selalu yield: exporter_db_up, exporter_scrape_errors (counter), exporter_scrape_duration_seconds.
+        """
         t0 = time.time()
         up = _g("exporter_db_up", "1 if the monitoring database could be queried")
         try:
@@ -52,6 +65,13 @@ class PipelineCollector:
         yield d
 
     def _collect(self, c):
+        """Query tabel monitoring.* dan governance.human_review lalu yield metric family per area.
+
+        Area: pipeline runs & SLA durasi, quality gate, task (durasi/failure/retry), metrik volume & kualitas,
+        DQ/karantina/rekonsiliasi, watermark, batch metrics & anomaly, risk enrichment, LLM, incident,
+        human review, alert. Label hanya enum terbatas (lihat aturan cardinality di docstring modul).
+        `c` = koneksi DB yang sudah terbuka dari collect().
+        """
         q = lambda sql: c.execute(text(sql)).fetchall()  # noqa: E731
         sla_dur = CFG["pipeline"]["duration_sla_seconds"]
         # ---- pipeline overview
@@ -188,6 +208,11 @@ class PipelineCollector:
 
 
 def main() -> None:
+    """Jalankan exporter: daftarkan PipelineCollector dan layani HTTP /metrics di 127.0.0.1.
+
+    Port dari env EXPORTER_PORT (default config observability.exporter_port). Proses berjalan terus;
+    loop sleep hanya menjaga main thread tetap hidup, server HTTP berjalan di thread terpisah.
+    """
     port = int(env("EXPORTER_PORT", str(CFG["observability"]["exporter_port"])))
     REGISTRY.register(PipelineCollector())
     start_http_server(port, addr="127.0.0.1")

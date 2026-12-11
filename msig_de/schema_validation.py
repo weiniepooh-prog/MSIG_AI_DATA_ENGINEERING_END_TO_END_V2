@@ -15,6 +15,11 @@ from .contracts import TABLES, column_names, column_types
 
 
 def validate_columns(table: str, actual: list[str]) -> dict:
+    """Membandingkan kolom aktual dengan kolom di data contract (deteksi schema drift).
+
+    Kolom contract yang hilang -> severity CRITICAL dan compatible=False; kolom tambahan -> WARNING.
+    Kolom berawalan '_' tidak dihitung sebagai kolom tambahan.
+    """
     expected = column_names(table)
     missing = [c for c in expected if c not in actual]
     added = [c for c in actual if c not in expected and not c.startswith("_")]
@@ -24,6 +29,11 @@ def validate_columns(table: str, actual: list[str]) -> dict:
 
 
 def _castable(series: pd.Series, pg_type: str) -> pd.Series:
+    """Series boolean untuk tiap nilai non-null dan non-kosong: apakah nilai bisa di-cast ke `pg_type`.
+
+    INTEGER/SMALLINT/BIGINT harus numerik tanpa pecahan, NUMERIC harus numerik, DATE/TIMESTAMP harus bisa
+    di-parse sebagai tanggal; tipe lain (mis. VARCHAR) selalu dianggap valid.
+    """
     s = series.dropna().astype(str)
     s = s[s != ""]
     t = pg_type.upper()
@@ -37,6 +47,12 @@ def _castable(series: pd.Series, pg_type: str) -> pd.Series:
 
 
 def validate_dataframe(table: str, df: pd.DataFrame, sample: int = 5000) -> dict:
+    """Validasi schema DataFrame terhadap contract: cek kolom + cek tipe berbasis sampel.
+
+    Cek tipe hanya pada `sample` baris pertama (head, bukan acak). Ada nilai yang tidak bisa di-cast ->
+    severity CRITICAL dan compatible=False. Laporan hanya berisi jumlah pelanggaran, bukan contoh nilai.
+    Returns: dict hasil validate_columns ditambah type_violations, row_count, dan contract_description.
+    """
     result = validate_columns(table, list(df.columns))
     types = column_types(table)
     bad_types = {}

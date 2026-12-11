@@ -25,6 +25,13 @@ E = gx.expectations
 
 
 def _suites() -> dict[str, list]:
+    """Definisi expectation GX per tabel staging: {nama tabel: [expectation, ...]}.
+
+    Hanya tabel claims, policies, customers dan premium_payments yang punya suite; run_gx() memvalidasi
+    tabel-tabel ini saja. Severity disimpan di `meta` (CRITICAL -> gate FAIL bila gagal; WARNING -> dicatat).
+    `mostly` = proporsi minimal baris yang harus lolos (mis. 0.95 = toleransi 5% baris gagal).
+    Dibuat sebagai fungsi agar setiap pemanggilan mendapat objek expectation baru.
+    """
     crit, warn = {"severity": "CRITICAL"}, {"severity": "WARNING"}
     return {
         "claims": [
@@ -67,6 +74,15 @@ def _suites() -> dict[str, list]:
 
 
 def validate_frame(table: str, df: pd.DataFrame, context=None) -> list[dict]:
+    """Validasi satu DataFrame dengan suite GX milik `table` dan ubah hasilnya ke format monitoring.dq_results.
+
+    Memakai context GX ephemeral (in-memory, tanpa file konfigurasi); boleh diberikan dari luar agar dipakai
+    bersama untuk beberapa tabel. Fungsi ini tidak menulis ke database.
+
+    Returns:
+        list dict per expectation: table_name, rule_id ("<tipe expectation>:<kolom>", atau "<tipe expectation>:table"
+        untuk expectation level tabel), severity, passed, evaluated_rows, failed_rows, failure_rate (0-1), details.
+    """
     context = context or gx.get_context(mode="ephemeral")
     ds = context.data_sources.add_or_update_pandas(f"pandas_{table}")
     asset = ds.add_dataframe_asset(name=f"stg_{table}")
@@ -95,7 +111,15 @@ def validate_frame(table: str, df: pd.DataFrame, context=None) -> list[dict]:
 
 
 def run_gx(run_id: str) -> dict:
-    """Validate this run's staging tables with GX and persist results to monitoring.dq_results."""
+    """Validate this run's staging tables with GX and persist results to monitoring.dq_results.
+
+    Role msig_staging_processor. Kolom teknis berawalan "_" dibuang sebelum validasi; tabel tanpa baris untuk
+    run ini dilewati. Hasil lama dengan rule_engine='GX' untuk run_id ini dihapus dulu (idempotent).
+    Keputusan gate tidak dibuat di sini, melainkan di quality.decide_gate() yang membaca hasil GX ini.
+
+    Returns:
+        ringkasan: jumlah expectation, jumlah gagal, daftar rule_id CRITICAL/WARNING yang gagal, dan `results`.
+    """
     context = gx.get_context(mode="ephemeral")
     all_rows = []
     with role_session("msig_staging_processor") as conn:

@@ -160,7 +160,13 @@ UPDATE warehouse.fact_claim f
 
 
 def publish(run_id: str, gate: dict | None) -> dict:
-    """Publish valid rows of this run to the star schema in one transaction."""
+    """Publish valid rows of this run to the star schema in one transaction.
+
+    Ditolak (QualityGateBlocked) bila gate bukan PASS/PASS_WITH_WARNINGS. Token pseudonim nasabah dihitung di
+    Python dari staging.stg_customers (role msig_staging_processor), lalu di bawah role msig_publisher: isi
+    dim_date, salin token ke temp table tmp_person_token, dan jalankan semua UPSERTS berurutan.
+    Returns: jumlah baris per UPSERT dan rows_out (tanpa fact_claim_lifecycle, yang hanya UPDATE).
+    """
     if gate is None or gate.get("decision") not in ("PASS", "PASS_WITH_WARNINGS"):
         raise QualityGateBlocked(f"Publication not allowed: gate decision = {gate and gate.get('decision')}")
     counts = {}
@@ -181,6 +187,11 @@ def publish(run_id: str, gate: dict | None) -> dict:
 
 
 def refresh_marts() -> dict:
+    """Bangun ulang data mart dari star schema dengan menjalankan sql/refresh_data_marts.sql (role msig_publisher).
+
+    Dipanggil task refresh_data_marts setelah warehouse_publish. Mengembalikan jumlah baris tiap tabel
+    mart_claims_monthly, mart_premium_collection_monthly, mart_policy_performance.
+    """
     with role_session("msig_publisher") as conn:
         run_sql_file(PATHS.fundamentals / "sql" / "refresh_data_marts.sql", conn)
         counts = {t: conn.execute(text(f"SELECT count(*) FROM warehouse.{t}")).scalar()
@@ -195,7 +206,12 @@ RECON_TABLES = {"customers": ("dim_customer", "customer_id", None),
 
 
 def reconcile(run_id: str) -> dict:
-    """Per-run invariant: extracted = published + quarantined + duplicates (+ amount check)."""
+    """Per-run invariant: extracted = published + quarantined + duplicates (+ amount check).
+
+    Per tabel di RECON_TABLES (role msig_publisher): PASS bila distinct PK di raw = jumlah staged, published
+    (baris warehouse dengan loaded_run_id = run ini) = staged - quarantined - dups, dan selisih amount < 0.01.
+    Hasil menggantikan baris run ini di monitoring.reconciliation; ada FAIL → RuntimeError (watermark tertahan).
+    """
     rows, failures = [], []
     with role_session("msig_publisher") as conn:
         for t, (wt, pk, amt) in RECON_TABLES.items():
@@ -236,7 +252,12 @@ def reconcile(run_id: str) -> dict:
 
 
 def commit_watermark(run_id: str) -> dict:
-    """Commit proposed watermarks ONLY if publication and reconciliation succeeded for this run."""
+    """Commit proposed watermarks ONLY if publication and reconciliation succeeded for this run.
+
+    Syarat dicek dari monitoring.task_runs (role msig_staging_processor). Watermark usulan dari
+    monitoring.watermark_pending di-upsert ke monitoring.watermarks hanya bila (last_updated_at, last_pk) tidak
+    mundur. Returns: jumlah tabel yang di-commit dan isi watermark terkini.
+    """
     with role_session("msig_staging_processor") as conn:
         ok = conn.execute(text("""
             SELECT count(DISTINCT task_id) FROM monitoring.task_runs

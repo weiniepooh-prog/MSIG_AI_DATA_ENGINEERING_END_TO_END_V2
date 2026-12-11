@@ -25,10 +25,25 @@ MODEL_NAME = "batch_anomaly_iforest"
 
 
 def _if_score(model, X: pd.DataFrame) -> np.ndarray:
+    """Hitung anomaly score Isolation Forest; makin tinggi makin anomali.
+
+    decision_function sklearn bernilai negatif untuk outlier, jadi tandanya dibalik. NaN diisi 0.0
+    (rasio log 0 = sama dengan baseline).
+    """
     return -model.decision_function(X.fillna(0.0))   # higher = more anomalous
 
 
 def train(activate_model: bool = False) -> dict:
+    """Latih Isolation Forest (unsupervised) pada batch harian, evaluasi, lalu daftarkan ke model registry.
+
+    Alur: batch_metrics → build_features → buang hari warm-up → split kronologis (train_test_split_date) →
+    fit HANYA pada hari training (tanpa label) → threshold = kuantil threshold_quantile dari skor training.
+    Split kronologis meniru produksi: model hanya melihat masa lalu, lalu diuji pada periode sesudahnya.
+    Ground truth trainer_only (bila ada) dipakai hanya untuk evaluasi IF vs detektor statistik.
+
+    Efek samping: menyimpan artefak + baris governance.model_registry (aktif hanya jika activate_model=True),
+    menulis CSV skor, JSON evaluasi, dan plot PNG ke folder outputs/anomaly.
+    """
     a = CFG["anomaly"]
     bm = load_batch_metrics()
     feats = build_features(bm)
@@ -88,6 +103,12 @@ def train(activate_model: bool = False) -> dict:
 
 
 def _plot(feats, stat, path, split):
+    """Simpan plot PNG dua panel untuk materi pelatihan.
+
+    Atas: volume harian vs baseline hari-sama, titik merah = flag Isolation Forest, garis putus = tanggal split.
+    Bawah: mean claimed amount (juta IDR) vs baseline 28 hari, titik oranye = flag robust_seasonal.
+    Backend "Agg" dipakai agar bisa jalan tanpa layar (server/Airflow).
+    """
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -110,7 +131,14 @@ def _plot(feats, stat, path, split):
 
 
 def infer(run_id: str, full: bool = False, dates: list | None = None) -> dict:
-    """Score batch dates. Uses the ACTIVE Isolation Forest + the robust seasonal statistical detector."""
+    """Score batch dates. Uses the ACTIVE Isolation Forest + the robust seasonal statistical detector.
+
+    Inference rutin (tanpa re-training). Pilihan tanggal: `dates` eksplisit; atau full=True untuk semua tanggal;
+    default = tanggal yang dihitung ulang oleh run ini (computed_run_id = run_id). Hari warm-up tidak diskor IF.
+    Role DB: msig_staging_processor; upsert ke monitoring.anomaly_results (satu baris per tanggal per detektor).
+    Flag anomali → review_status PENDING_REVIEW (review manusia), bukan penolakan otomatis.
+    Bila tidak ada model ACTIVE, hanya detektor robust_seasonal yang ditulis.
+    """
     bundle, meta = load_active(MODEL_NAME)
     with role_session("msig_staging_processor") as conn:
         bm = load_batch_metrics(conn)

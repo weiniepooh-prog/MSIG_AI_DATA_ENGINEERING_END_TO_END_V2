@@ -22,6 +22,11 @@ AMOUNT_MEDIAN = {"OUTPATIENT": 0.9e6, "HOSPITALIZATION": 9e6, "SURGERY": 28e6, "
 
 
 def _outbox(conn, aggregate_type: str, aggregate_id: int, event_type: str, payload: dict) -> None:
+    """Catat satu event ke source.outbox_events memakai `conn` yang sama dengan tulisan bisnisnya.
+
+    Karena satu transaksi, event dan perubahan data selalu commit/rollback bersama (transactional outbox).
+    `payload` diserialisasi ke JSONB; event_id berupa UUID acak.
+    """
     conn.execute(text("""INSERT INTO source.outbox_events (event_id, aggregate_type, aggregate_id, event_type,
                          schema_version, payload) VALUES (:e, :a, :i, :t, 1, CAST(:p AS JSONB))"""),
                  {"e": str(uuid.uuid4()), "a": aggregate_type, "i": int(aggregate_id), "t": event_type,
@@ -29,11 +34,16 @@ def _outbox(conn, aggregate_type: str, aggregate_id: int, event_type: str, paylo
 
 
 def _next_id(conn, table: str, pk: str) -> int:
+    """Ambil primary key berikutnya untuk `source.<table>` sebagai max(pk) + 1 (tabel source tidak memakai sequence)."""
     return int(conn.execute(text(f"SELECT COALESCE(max({pk}), 0) + 1 FROM source.{table}")).scalar())
 
 
 def advance_clock(conn) -> date:
-    """Advance the simulation clock by one business day (initialized to the day after the latest source change)."""
+    """Advance the simulation clock by one business day (initialized to the day after the latest source change).
+
+    Baris source.simulation_clock dikunci (FOR UPDATE) agar dua simulasi paralel tidak memakai hari yang sama.
+    Bila source.claims kosong, tanggal awal jatuh ke 2026-07-01. Returns: business_date baru.
+    """
     cur = conn.execute(text("SELECT business_date FROM source.simulation_clock WHERE clock_id = 1 FOR UPDATE")).scalar()
     if cur is None:
         last = conn.execute(text("SELECT max((updated_at AT TIME ZONE 'Asia/Jakarta')::date) FROM source.claims")).scalar()
@@ -46,17 +56,29 @@ def advance_clock(conn) -> date:
 
 
 def current_clock(conn) -> date:
+    """Kembalikan business_date simulasi saat ini tanpa memajukannya.
+
+    Bila jam simulasi belum pernah diinisialisasi, advance_clock dipanggil untuk membuatnya.
+    """
     cur = conn.execute(text("SELECT business_date FROM source.simulation_clock WHERE clock_id = 1")).scalar()
     return cur or advance_clock(conn)
 
 
 def _sim_ts(conn, bdate: date, rng) -> str:
-    """Timestamp inside the simulated business day (Asia/Jakarta business hours)."""
+    """Timestamp inside the simulated business day (Asia/Jakarta business hours).
+
+    Jam acak 08:00–20:00 berformat string dengan offset +07. Parameter `conn` tidak dipakai.
+    """
     secs = int(rng.integers(8 * 3600, 20 * 3600))
     return f"{bdate} {secs // 3600:02d}:{secs % 3600 // 60:02d}:{secs % 60:02d}+07"
 
 
 def _claim_amount(rng, ctype: str, sum_assured: float) -> float:
+    """Bangkitkan nilai klaim sintetis sesuai claim_type.
+
+    Tipe di AMOUNT_MEDIAN: lognormal di sekitar median; CRITICAL_ILLNESS: 50–100% sum_assured; DEATH: sebesar
+    sum_assured; tipe lain: 25–50% sum_assured. Dibatasi maksimal 105% sum_assured dan dibulatkan ke ribuan.
+    """
     if ctype in AMOUNT_MEDIAN:
         amt = np.exp(np.log(AMOUNT_MEDIAN[ctype]) + rng.normal(0, 0.6))
     elif ctype == "CRITICAL_ILLNESS":
@@ -70,7 +92,14 @@ def _claim_amount(rng, ctype: str, sum_assured: float) -> float:
 
 def simulate_batch(n_claims: int | None = None, inject: str | None = None, seed: int | None = None,
                    business_date: date | None = None) -> dict:
-    """Create one business day of activity: new claims, lifecycle updates, premium payments."""
+    """Create one business day of activity: new claims, lifecycle updates, premium payments.
+
+    Semua tulisan ke schema `source` (+ outbox) terjadi dalam SATU transaksi. Langkahnya:
+    1. klaim baru (default Poisson(35)) untuk polis ACTIVE acak;
+    2. memajukan maks. 40 klaim terbuka: SUBMITTED → UNDER_ASSESSMENT → APPROVED/REJECTED → SETTLED;
+    3. membayar maks. 30 jadwal premi PENDING/OVERDUE yang sudah jatuh tempo.
+    `inject` memicu skenario pelatihan (lihat docstring modul). `business_date` diisi → jam simulasi tidak maju.
+    """
     rng = np.random.default_rng(seed)
     with get_engine().begin() as conn:
         bdate = business_date or advance_clock(conn)
@@ -168,6 +197,12 @@ def simulate_batch(n_claims: int | None = None, inject: str | None = None, seed:
 # ----------------------------------------------------------------------- single operations (Streamlit)
 def register_customer(full_name: str, gender: str, date_of_birth: date, city: str, province: str, region: str,
                       email: str | None = None, phone: str | None = None) -> int:
+    """Daftarkan satu nasabah baru ke source.customers (aksi tunggal dari halaman Streamlit).
+
+    Kolom yang tidak diisi form (alamat, occupation, income_band, marital_status) memakai nilai default sintetis;
+    national_id dibuat acak. Event CustomerRegistered ditulis ke outbox di transaksi yang sama.
+    Returns: customer_id baru.
+    """
     with get_engine().begin() as conn:
         bd = current_clock(conn)
         ts = _sim_ts(conn, bd, np.random.default_rng())
@@ -183,6 +218,11 @@ def register_customer(full_name: str, gender: str, date_of_birth: date, city: st
 
 
 def issue_policy(customer_id: int, product_code: str, sum_assured: float, frequency: str = "MONTHLY") -> int:
+    """Terbitkan polis baru (tenor 5 tahun, status ACTIVE) untuk nasabah, lalu tulis event PolicyIssued ke outbox.
+
+    Premi = sum_assured × premium_rate produk (dibulatkan ke ribuan). ValueError bila product_code tidak dikenal.
+    Returns: policy_id baru.
+    """
     with get_engine().begin() as conn:
         bd = current_clock(conn)
         ts = _sim_ts(conn, bd, np.random.default_rng())
@@ -200,6 +240,11 @@ def issue_policy(customer_id: int, product_code: str, sum_assured: float, freque
 
 
 def submit_claim(policy_id: int, claim_type: str, claimed_amount: float) -> int:
+    """Ajukan satu klaim baru berstatus SUBMITTED ke source.claims, lalu tulis event ClaimSubmitted ke outbox.
+
+    incident_date dan submission_date = business_date simulasi; diagnosis_code diambil dari DIAG sesuai
+    claim_type (default "R69"). Returns: claim_id baru.
+    """
     with get_engine().begin() as conn:
         bd = current_clock(conn)
         ts = _sim_ts(conn, bd, np.random.default_rng())
@@ -214,6 +259,10 @@ def submit_claim(policy_id: int, claim_type: str, claimed_amount: float) -> int:
 
 
 def record_payment(schedule_id: int, amount: float) -> int:
+    """Catat pembayaran premi untuk satu jadwal: insert source.premium_payments dan tandai jadwal PAID.
+
+    policy_id diambil dari source.premium_schedules; event PremiumPaid ditulis ke outbox. Returns: payment_id baru.
+    """
     with get_engine().begin() as conn:
         bd = current_clock(conn)
         ts = _sim_ts(conn, bd, np.random.default_rng())

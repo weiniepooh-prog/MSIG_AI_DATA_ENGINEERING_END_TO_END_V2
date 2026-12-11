@@ -22,6 +22,9 @@ def _sanitize_obj(obj, depth: int = 0):
 
     Redacting the serialized JSON string instead could replace an unquoted number (e.g. an amount with
     10+ digits) by a bare token and break JSON parsing, which silently dropped the log record.
+
+    Ringkasnya: dict/list/tuple/set ditelusuri rekursif (maks. kedalaman 20); key dan string lewat
+    sanitize_text; integer >= 16 digit diganti [REDACTED_NUMBER]; bool, float, dan None dibiarkan.
     """
     if depth > 20:
         return "[TRUNCATED_DEPTH]"
@@ -37,7 +40,16 @@ def _sanitize_obj(obj, depth: int = 0):
 
 
 class JsonFormatter(logging.Formatter):
+    """Formatter logging yang mengubah setiap LogRecord menjadi satu baris JSON yang sudah disanitasi.
+
+    Field run_id, task_id, stage, status, dan data diambil dari `extra` yang diisi oleh `log_event`.
+    """
     def format(self, record: logging.LogRecord) -> str:
+        """Menyusun payload JSON (timestamp UTC, severity, logger, konteks run, message) untuk satu record.
+
+        Message dan traceback error disanitasi lalu dipotong maks. 4000 karakter; `data` disanitasi per nilai
+        lewat `_sanitize_obj`.
+        """
         payload = {
             "timestamp": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
             "severity": record.levelname,
@@ -57,6 +69,11 @@ class JsonFormatter(logging.Formatter):
 
 
 def get_logger(name: str = "msig_de") -> logging.Logger:
+    """Mengembalikan logger JSON bernama `name` yang menulis ke file .jsonl dan ke stderr.
+
+    File: 13_Infrastructure/runtime/logs/<name, '.' diganti '_'>.jsonl. Handler hanya dipasang sekali (panggilan
+    berikutnya mengembalikan logger yang sama); level INFO dan tidak propagate ke root logger.
+    """
     logger = logging.getLogger(name)
     if logger.handlers:
         return logger
@@ -75,5 +92,10 @@ def get_logger(name: str = "msig_de") -> logging.Logger:
 
 def log_event(logger: logging.Logger, message: str, *, level: str = "INFO", run_id=None, task_id=None,
               stage=None, status=None, data: dict | None = None) -> None:
+    """Menulis satu event log terstruktur beserta konteks pipeline (run_id, task_id, stage, status).
+
+    `level` adalah nama level logging ('INFO', 'WARNING', 'ERROR', ...); `data` adalah dict tambahan yang
+    akan disanitasi oleh JsonFormatter.
+    """
     logger.log(getattr(logging, level), message,
                extra={"run_id": run_id, "task_id": task_id, "stage": stage, "status": status, "data": data})

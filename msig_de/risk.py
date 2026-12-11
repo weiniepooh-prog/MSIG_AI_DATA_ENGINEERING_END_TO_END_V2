@@ -41,6 +41,11 @@ FORBIDDEN = {"claim_status", "decision", "assessed_amount", "settled_amount", "a
 
 
 def assert_no_leakage(features: list[str]) -> None:
+    """Lempar ValueError bila ada fitur yang termasuk FORBIDDEN (kolom leakage).
+
+    Kolom FORBIDDEN baru diketahui setelah/karena investigasi (status, keputusan, settlement, label),
+    sehingga memakainya sebagai fitur membuat model "menyontek" jawaban dan tidak berlaku saat inference.
+    """
     bad = FORBIDDEN.intersection(features)
     if bad:
         raise ValueError(f"Leakage: forbidden feature(s) {sorted(bad)}")
@@ -63,6 +68,14 @@ VALID = "_run_id = :r AND _dq_status IN ('VALID','WARNING') AND NOT _is_duplicat
 
 
 def load_reference(conn, run_id: str | None = None) -> dict:
+    """Muat data referensi (policies, claims, payments, schedules) untuk feature engineering.
+
+    Dasar: data yang sudah dipublikasi di warehouse (dim_policy, fact_claim, fact_premium_payment
+    berstatus SUCCESS, fact_premium_schedule). Bila `run_id` diberikan (mode scoring), baris staging run tsb.
+    yang VALID/WARNING dan bukan duplikat ditambahkan/menggantikan versi warehouse (belum dipublikasi).
+    Klaim run tsb. juga dikembalikan terpisah sebagai key "batch_claims" (klaim yang akan diskor).
+    Kolom tanggal dikonversi ke datetime. `conn` = koneksi dengan akses baca warehouse & staging.
+    """
     q = lambda s, p=None: pd.read_sql(text(s), conn, params=p)  # noqa: E731
     ref = {"policies": q(WH_POLICIES), "claims": q(WH_CLAIMS), "payments": q(WH_PAYMENTS), "schedules": q(WH_SCHEDULES)}
     if run_id:  # add this run's validated (not yet published) rows
@@ -92,32 +105,46 @@ def load_reference(conn, run_id: str | None = None) -> dict:
 
 
 def build_features(claims: pd.DataFrame, ref: dict) -> pd.DataFrame:
-    """As-of feature engineering. `claims` needs claim_id, policy_id, submission_date, claimed_amount, claim_type."""
+    """As-of feature engineering. `claims` needs claim_id, policy_id, submission_date, claimed_amount, claim_type.
+
+    Semua fitur dihitung "as-of" tanggal submission: hanya kejadian yang SEBELUM submission_date yang dihitung,
+    sehingga fitur saat training sama dengan yang tersedia saat klaim baru masuk (tidak ada informasi masa depan).
+    `ref` = output load_reference(). Mengembalikan claim_id, submission_date, dan kolom FEATURES; fitur
+    numerik bisa NaN (mis. polis tidak ditemukan atau sum_assured nol).
+    """
     c = claims[["claim_id", "policy_id", "submission_date", "claimed_amount", "claim_type"]].copy()
     c["submission_date"] = pd.to_datetime(c["submission_date"])
+    # lampirkan atribut polis: customer_id, start_date, sum_assured, product_line
     c = c.merge(ref["policies"].drop_duplicates("policy_id"), on="policy_id", how="left")
+    # log1p meredam ekor berat amount; nilai negatif dipotong ke 0 dulu
     c["log_claimed_amount"] = np.log1p(c["claimed_amount"].clip(lower=0))
     c["coverage_ratio"] = (c["claimed_amount"] / c["sum_assured"]).replace([np.inf, -np.inf], np.nan)
     c["policy_tenure_days"] = (c["submission_date"] - c["start_date"]).dt.days
     h = ref["claims"][["claim_id", "policy_id", "customer_id", "submission_date"]]
+    # prior_claim_count: klaim lain pada POLIS yang sama dengan submission lebih awal (strictly <)
     m = c[["claim_id", "policy_id", "submission_date"]].merge(h, on="policy_id", suffixes=("", "_h"))
     m = m[(m["submission_date_h"] < m["submission_date"])]
     c["prior_claim_count"] = c["claim_id"].map(m.groupby("claim_id").size()).fillna(0)
+    # claims_last_365d: klaim CUSTOMER yang sama (semua polisnya) dalam 365 hari sebelum submission
     m = c[["claim_id", "customer_id", "submission_date"]].merge(h, on="customer_id", suffixes=("", "_h"))
     m = m[(m["submission_date_h"] < m["submission_date"]) &
           (m["submission_date_h"] >= m["submission_date"] - pd.Timedelta(days=365))]
     c["claims_last_365d"] = c["claim_id"].map(m.groupby("claim_id").size()).fillna(0)
+    # late_payment_ratio: porsi pembayaran sebelum submission yang telat > 7 hari (0.0 bila tak ada pembayaran)
     pay = ref["payments"]
     m = c[["claim_id", "policy_id", "submission_date"]].merge(pay, on="policy_id")
     m = m[m["payment_date"] < m["submission_date"]]
     g = m.groupby("claim_id")["days_late"]
     c["late_payment_ratio"] = c["claim_id"].map(g.apply(lambda s: float((s > 7).mean()))).fillna(0.0)
+    # missed_payment_count: jadwal yang jatuh tempo > 30 hari sebelum submission dan belum dibayar
+    # per tanggal submission (tidak pernah dibayar, atau baru dibayar pada/sesudah submission)
     first_paid = pay.groupby("schedule_id")["payment_date"].min()
     sch = ref["schedules"].assign(paid_date=lambda d: d["schedule_id"].map(first_paid))
     m = c[["claim_id", "policy_id", "submission_date"]].merge(sch, on="policy_id")
     missed = (m["due_date"] < m["submission_date"] - pd.Timedelta(days=30)) & \
              (m["paid_date"].isna() | (m["paid_date"] >= m["submission_date"]))
     c["missed_payment_count"] = c["claim_id"].map(m[missed].groupby("claim_id").size()).fillna(0)
+    # kategori kosong diberi nilai eksplisit agar OneHotEncoder tidak menerima NaN
     c["claim_type"] = c["claim_type"].fillna("UNKNOWN")
     c["product_line"] = c["product_line"].fillna("UNKNOWN")
     assert_no_leakage(FEATURES)
@@ -125,12 +152,23 @@ def build_features(claims: pd.DataFrame, ref: dict) -> pd.DataFrame:
 
 
 def _pipe(estimator) -> Pipeline:
+    """Bungkus estimator dalam sklearn Pipeline: StandardScaler untuk NUMERIC, OneHotEncoder untuk CATEGORICAL.
+
+    Preprocessing ikut di-fit di dalam pipeline sehingga hanya belajar dari data training dan ikut tersimpan
+    di artefak model. handle_unknown="ignore": kategori baru saat inference tidak membuat error.
+    """
     pre = ColumnTransformer([("num", StandardScaler(), NUMERIC),
                              ("cat", OneHotEncoder(handle_unknown="ignore"), CATEGORICAL)])
     return Pipeline([("pre", pre), ("clf", estimator)])
 
 
 def _metrics(y, p, thresholds) -> dict:
+    """Hitung metrik evaluasi classifier dari label `y` (0/1) dan probabilitas `p`.
+
+    Metrik ranking: ROC-AUC, PR-AUC (lebih informatif saat kelas positif jarang); kalibrasi: Brier score;
+    plus base_rate dan n. Untuk threshold MEDIUM (thresholds["low"]) dan HIGH (thresholds["high"])
+    dihitung precision, recall, F1, dan confusion matrix.
+    """
     out = {"roc_auc": round(roc_auc_score(y, p), 4), "pr_auc": round(average_precision_score(y, p), 4),
            "brier": round(brier_score_loss(y, p), 4), "base_rate": round(float(np.mean(y)), 4), "n": int(len(y))}
     for name, t in (("medium_threshold", thresholds["low"]), ("high_threshold", thresholds["high"])):
@@ -143,6 +181,16 @@ def _metrics(y, p, thresholds) -> dict:
 
 
 def train(activate_model: bool = False) -> dict:
+    """Latih classifier risiko klaim (supervised), bandingkan LR vs RF, daftarkan yang terpilih ke registry.
+
+    Label: special_investigation_flag dari staging.stg_claim_investigation_outcomes (versi terbaru per klaim),
+    hanya yang outcome_date <= label_cutoff_date — label yang belum diketahui saat training tidak dipakai.
+    Fitur as-of dari build_features() atas data warehouse. Split KRONOLOGIS: submission < 2026-01-01 = train,
+    sisanya = test, meniru produksi (latih di masa lalu, uji di masa depan; split acak akan bocor waktu).
+    Pemilihan model memakai aturan parsimony pada test PR-AUC. Ground truth trainer_only hanya untuk evaluasi.
+    Role DB: msig_staging_processor (baca saja). Efek samping: artefak + governance.model_registry (aktif hanya
+    jika activate_model=True) dan JSON evaluasi di outputs/claim_risk.
+    """
     cfg = CFG["risk_model"]
     cutoff = pd.Timestamp(cfg["label_cutoff_date"])
     split = pd.Timestamp("2026-01-01")
@@ -214,11 +262,21 @@ def train(activate_model: bool = False) -> dict:
 
 
 def categorize(score: np.ndarray) -> np.ndarray:
+    """Petakan skor probabilitas ke kategori: >= high → HIGH, >= low → MEDIUM, selain itu LOW.
+
+    Threshold dari config risk_model.thresholds. Kategori hanya saran (advisory) untuk prioritas review.
+    """
     th = CFG["risk_model"]["thresholds"]
     return np.where(score >= th["high"], "HIGH", np.where(score >= th["low"], "MEDIUM", "LOW"))
 
 
 def score_run(run_id: str) -> dict:
+    """Skor klaim valid milik satu run dengan model ACTIVE (inference, tanpa training).
+
+    Fitur dibangun as-of dari warehouse + staging run ini (load_reference dengan run_id). Hasil (fitur,
+    claim_risk_score, model_version) disimpan ke risk_scores.parquet di folder run; belum ditulis ke DB.
+    Returns status NO_ACTIVE_MODEL / NO_CLAIMS (parquet kosong) / SCORED beserta ringkasan.
+    """
     model, meta = load_active(MODEL_NAME)
     if model is None:
         return {"status": "NO_ACTIVE_MODEL", "scored": 0}
@@ -237,6 +295,12 @@ def score_run(run_id: str) -> dict:
 
 
 def write_enrichment(run_id: str) -> dict:
+    """Tulis hasil score_run() ke staging.enriched_claims (langkah ENRICH), advisory only.
+
+    Validasi skor harus di [0, 1], tambahkan claim_risk_category dan inference_timestamp, kembalikan
+    log_claimed_amount ke claimed_amount (expm1). Idempotent per run: hapus baris run_id lama lalu COPY ulang.
+    Role DB: msig_staging_processor. Returns status, rows_out, dan distribusi kategori.
+    """
     path = run_dir(run_id) / "risk_scores.parquet"
     if not path.exists():
         return {"status": "SKIPPED_NO_SCORES", "rows_out": 0}

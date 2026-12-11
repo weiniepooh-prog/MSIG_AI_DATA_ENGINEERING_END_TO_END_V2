@@ -22,6 +22,13 @@ NOTIFY_DIR = PATHS.runtime / "notifications"
 
 
 def _evidence(run_id: str, error: str | None, failed_task: str | None) -> dict:
+    """Mengumpulkan bukti insiden untuk satu run (untuk dikirim ke LLM setelah disanitasi).
+
+    Membaca monitoring.task_runs, monitoring.dq_results (rule gagal, maks. 25), monitoring.anomaly_results
+    (maks. 10), dan file gate run. error_message tidak masuk task_history; hanya 3 error terakhir (+ `error`)
+    yang masuk `log_excerpt` setelah disanitasi. Metadata schema hanya berisi nama:tipe kolom dari contract
+    untuk tabel yang terlibat (selalu termasuk claims). Memakai engine default (tanpa SET ROLE).
+    """
     with get_engine().connect() as c:
         tasks = pd.read_sql(text("""SELECT task_id, attempt, status, round(duration_seconds, 2) AS duration_s,
                                            rows_out, error_message FROM monitoring.task_runs WHERE run_id = :r
@@ -48,6 +55,12 @@ def _evidence(run_id: str, error: str | None, failed_task: str | None) -> dict:
 
 
 def create_incident(run_id: str, error: str | None = None, failed_task: str | None = None) -> dict:
+    """Membuat insiden baru di monitoring.incidents untuk run yang gagal.
+
+    Severity CRITICAL bila quality gate FAIL, selain itu HIGH. Evidence disimpan sebagai JSONB dan juga ke file
+    runtime run (incident.json, incident_evidence.json) untuk langkah diagnosis.
+    Returns: dict berisi incident_id, severity, title.
+    """
     ev = _evidence(run_id, error, failed_task)
     gate = ev.get("gate") or {}
     severity = "CRITICAL" if gate.get("decision") == "FAIL" else "HIGH"
@@ -64,6 +77,12 @@ def create_incident(run_id: str, error: str | None = None, failed_task: str | No
 
 
 def diagnose_latest_incident(run_id: str) -> dict:
+    """Menjalankan diagnosis LLM untuk insiden yang tercatat pada run ini dan menyimpan hasilnya.
+
+    Dalam satu transaksi: INSERT ke governance.llm_interactions, mengubah status monitoring.incidents menjadi
+    IN_REVIEW, dan mencatat metrik llm_duration_seconds di monitoring.metrics. Ringkasan juga disimpan ke file
+    llm_diagnosis.json. RuntimeError bila run belum punya insiden.
+    """
     inc = load_json(run_id, "incident")
     ev = load_json(run_id, "incident_evidence")
     if not inc or not ev:
@@ -97,6 +116,11 @@ def diagnose_latest_incident(run_id: str) -> dict:
 
 
 def request_human_review(run_id: str) -> dict:
+    """Membuat item antrean review manusia di governance.human_review untuk run ini.
+
+    Selalu membuat item INCIDENT dan LLM_DIAGNOSIS; ditambah QUARANTINE_BATCH bila quality gate FAIL.
+    Returns: jumlah item yang dibuat.
+    """
     inc = load_json(run_id, "incident") or {}
     diag = load_json(run_id, "llm_diagnosis") or {}
     items = [("INCIDENT", str(inc.get("incident_id")), inc.get("title", "")),
@@ -112,7 +136,11 @@ def request_human_review(run_id: str) -> dict:
 
 
 def notify(run_id: str) -> dict:
-    """Local notification only (file + alert row). External channels are disabled by default."""
+    """Local notification only (file + alert row). External channels are disabled by default.
+
+    Menulis file JSON ke runtime/notifications/<run_id>.json (termasuk ringkasan AI) dan satu baris ke
+    monitoring.alerts berisi severity dan judul insiden.
+    """
     NOTIFY_DIR.mkdir(parents=True, exist_ok=True)
     inc = load_json(run_id, "incident") or {}
     diag = (load_json(run_id, "llm_diagnosis") or {}).get("diagnosis") or {}

@@ -35,6 +35,14 @@ STATUS_SYNONYMS = {
 
 # ------------------------------------------------------------------------------------------- extract
 def get_watermark(conn, table: str):
+    """Ambil watermark yang sudah COMMITTED untuk satu tabel dari monitoring.watermarks.
+
+    Memakai koneksi `conn` dari pemanggil (di extract(): role msig_staging_processor).
+
+    Returns:
+        Tuple (last_updated_at, last_pk). (None, None) bila tabel belum pernah di-commit;
+        extract() lalu membaca seluruh tabel (seperti mode FULL).
+    """
     row = conn.execute(text("SELECT last_updated_at, last_pk FROM monitoring.watermarks WHERE table_name = :t"),
                        {"t": table}).fetchone()
     return (row[0], row[1]) if row else (None, None)
@@ -42,7 +50,20 @@ def get_watermark(conn, table: str):
 
 def extract(run_id: str, mode: str = "INCREMENTAL", tables: list[str] | None = None,
             strategy: str | None = None) -> dict:
-    """Extract changed rows into run-scoped landing Parquet files and propose new watermarks."""
+    """Extract changed rows into run-scoped landing Parquet files and propose new watermarks.
+
+    Berjalan dengan role msig_staging_processor. Per tabel di `tables`, baris source.<tabel> dibaca dengan
+    batas atas `now() - safety_lag_seconds` dan filter sesuai mode/strategy:
+      * FULL, atau belum ada watermark -> semua baris s.d. batas atas
+      * strategy "overlap"             -> updated_at > last_ts - overlap_minutes (baca ulang satu jendela)
+      * selain itu (composite)         -> (updated_at, pk) > (last_ts, last_pk)
+    Hasil ditulis ke <run_dir>/landing/<tabel>.parquet dengan semua nilai sebagai teks (schema-on-read), lalu
+    usulan watermark (baris terakhir menurut updated_at, pk) dicatat di monitoring.watermark_pending.
+    Idempotent per run_id: baris pending lama untuk run ini dihapus dulu.
+
+    Returns:
+        dict berisi mode, strategy, upper_bound, jumlah baris per tabel (`rows`) dan total `rows_out`.
+    """
     strategy = strategy or os.getenv("WATERMARK_STRATEGY") or CFG["pipeline"]["watermark_strategy"]
     tables = tables or CFG["pipeline"]["incremental_tables"]
     land = run_dir(run_id) / "landing"
@@ -87,7 +108,12 @@ def extract(run_id: str, mode: str = "INCREMENTAL", tables: list[str] | None = N
 
 
 def source_availability() -> dict:
-    """Check source reachability, contract tables present and recent activity (freshness)."""
+    """Check source reachability, contract tables present and recent activity (freshness).
+
+    Pengecekan awal sebelum extract, memakai role read-only msig_source_reader.
+    Raise RuntimeError bila ada tabel di LOAD_ORDER yang tidak ada di schema source. Freshness dihitung
+    dari max(updated_at) source.claims, dalam jam (dibulatkan 2 desimal; 0 bila tabel kosong).
+    """
     with role_session("msig_source_reader") as conn:
         present = set(conn.execute(text(
             "SELECT table_name FROM information_schema.tables WHERE table_schema = 'source'")).scalars())
@@ -102,7 +128,12 @@ def source_availability() -> dict:
 
 # ------------------------------------------------------------------------------------------- raw staging
 def load_raw(run_id: str, tables: list[str] | None = None) -> dict:
-    """Landing Parquet → staging.raw_* (all TEXT). Idempotent per run (delete-then-insert)."""
+    """Landing Parquet → staging.raw_* (all TEXT). Idempotent per run (delete-then-insert).
+
+    Membaca Parquet hasil extract() dari folder landing run ini, menghapus baris staging.raw_<tabel> dengan
+    _run_id yang sama, lalu bulk load lewat COPY (role msig_staging_processor). Kolom _run_id menandai batch.
+    Tabel tanpa baris dilewati (count 0).
+    """
     tables = tables or CFG["pipeline"]["incremental_tables"]
     land = run_dir(run_id) / "landing"
     counts = {}
@@ -118,6 +149,15 @@ def load_raw(run_id: str, tables: list[str] | None = None) -> dict:
 
 # ------------------------------------------------------------------------------------------- transform
 def _cast(df: pd.DataFrame, table: str) -> tuple[pd.DataFrame, dict]:
+    """Cast kolom raw_* (semua TEXT) ke tipe sesuai data contract (`column_types`).
+
+    Nilai yang tidak bisa di-cast menjadi NULL (errors="coerce"), bukan exception; jumlahnya dicatat per kolom
+    sebagai cast failure (hanya untuk kolom non-VARCHAR/TEXT). Kolom teks di-strip dan string kosong jadi None.
+    Kolom contract yang tidak ada di `df` diisi None; kolom teknis seperti _run_id tidak ikut ke output.
+
+    Returns:
+        (DataFrame bertipe berisi kolom contract saja, dict {kolom: jumlah nilai yang gagal di-cast}).
+    """
     out, cast_failures = pd.DataFrame(index=df.index), {}
     for col, typ in column_types(table).items():
         s = df[col] if col in df.columns else pd.Series(None, index=df.index, dtype=object)
@@ -142,6 +182,11 @@ def _cast(df: pd.DataFrame, table: str) -> tuple[pd.DataFrame, dict]:
 
 
 def _normalize_phone(v):
+    """Normalisasi nomor telepon: buang semua karakter non-digit, prefix negara 62 diganti 0.
+
+    Contoh: "+62 812-3456" -> "08123456". Nilai non-string (mis. None) dikembalikan apa adanya.
+    Validasi format akhirnya (08 + 8-12 digit) dilakukan oleh rule CUS_PHONE_FORMAT di quality.py.
+    """
     if not isinstance(v, str):
         return v
     d = re.sub(r"\D", "", v)
@@ -151,7 +196,13 @@ def _normalize_phone(v):
 
 
 def cleanse(table: str, df: pd.DataFrame) -> pd.DataFrame:
-    """Standardize formats & codes. Cleansing FIXES unambiguous problems; ambiguous ones go to DQ rules."""
+    """Standardize formats & codes. Cleansing FIXES unambiguous problems; ambiguous ones go to DQ rules.
+
+    Yang diperbaiki di sini: kode/status di-trim + UPPERCASE, sinonim status (STATUS_SYNONYMS, mis. ACTV ->
+    ACTIVE), email di-trim + lowercase, nomor telepon dinormalisasi, full_name jadi Title Case per kata.
+    Nilai yang tetap tidak valid setelah ini (mis. status di luar domain) ditangani rule DQ di quality.py.
+    Argumen `table` saat ini tidak dipakai; pemilihan kolom berdasarkan nama kolom yang ada di `df`.
+    """
     df = df.copy()
     for col in ("policy_status", "claim_status", "payment_status", "decision", "claim_type", "payment_frequency",
                 "product_code", "gender", "agent_status", "schedule_status"):
@@ -171,7 +222,16 @@ def cleanse(table: str, df: pd.DataFrame) -> pd.DataFrame:
 
 
 def transform(run_id: str, tables: list[str] | None = None) -> dict:
-    """staging.raw_* → staging.stg_* : type casting, cleansing, in-batch PK dedup (latest version wins)."""
+    """staging.raw_* → staging.stg_* : type casting, cleansing, in-batch PK dedup (latest version wins).
+
+    Per tabel (role msig_staging_processor): baca raw_* untuk run_id ini -> _cast() -> cleanse() ->
+    urutkan per updated_at dan sisakan versi terakhir per PK -> buang baris yang PK-nya NULL. Kolom DQ diisi
+    default (_dq_status='VALID', _dq_issues=NULL, _is_duplicate=False); statusnya diperbarui nanti oleh
+    quality.evaluate(). Tulis ke staging.stg_<tabel> secara delete-then-insert per run_id (idempotent).
+
+    Returns:
+        dict `tables` (jumlah raw, typed, pk_versions_collapsed, cast_failures per tabel) dan total `rows_out`.
+    """
     tables = tables or CFG["pipeline"]["incremental_tables"]
     summary = {}
     with role_session("msig_staging_processor") as conn:
@@ -213,4 +273,9 @@ def _for_copy(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def read_stg(conn, table: str, run_id: str) -> pd.DataFrame:
+    """Baca seluruh baris staging.stg_<table> milik satu run_id sebagai DataFrame.
+
+    Dipakai quality.py dan gx_suite.py; role database mengikuti `conn` dari pemanggil.
+    Hasilnya termasuk kolom teknis (_run_id, _dq_status, _dq_issues, _is_duplicate).
+    """
     return pd.read_sql(text(f"SELECT * FROM staging.stg_{table} WHERE _run_id = :r"), conn, params={"r": run_id})
