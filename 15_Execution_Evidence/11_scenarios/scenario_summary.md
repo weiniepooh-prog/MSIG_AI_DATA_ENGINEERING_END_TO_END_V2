@@ -2,11 +2,11 @@
 
 | Scenario | Expectations met | Seconds | Evidence |
 |---|---|---|---|
-| A | 4/4 | 2.7 | `scenario_A.json` |
-| B | 9/9 | 138.2 | `scenario_B.json` |
-| C | 8/8 | 1.7 | `scenario_C.json` |
-| D | 10/10 | 54.7 | `scenario_D.json` |
+| A | 4/4 | 4.2 | `scenario_A.json` |
+| B | 9/9 | 75.0 | `scenario_B.json` |
+| C | 8/8 | 1.6 | `scenario_C.json` |
+| D | 10/10 | 41.8 | `scenario_D.json` |
 | E | 2/2 | 0.0 | `scenario_E.json` |
-| F | 3/3 | 1.5 | `scenario_F.json` |
-| G | 2/2 | 23.9 | `scenario_G.json` |
+| F | 3/3 | 2.1 | `scenario_F.json` |
+| G | 2/2 | 21.7 | `scenario_G.json` |
 | V3 | 1/1 | 0.4 | `scenario_V3.json` |

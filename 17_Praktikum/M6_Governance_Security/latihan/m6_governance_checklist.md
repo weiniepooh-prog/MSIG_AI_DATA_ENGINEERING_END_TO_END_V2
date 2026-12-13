@@ -3,8 +3,13 @@
 Nama / kelompok: TODO
 
 > Isi kolom **Bukti** dengan hasil yang Anda lihat sendiri (output `step19`, `cek.py M6`, atau query).
-> Status: ✅ terbukti · ⚠️ sebagian · ❌ belum ada. Hapus semua kata TODO setelah diisi.
-> Cek: `python 17_Praktikum/cek.py M6`
+> Status: ✅ terbukti · ⚠️ sebagian · ❌ belum ada. Pemeriksa lulus bila tidak ada lagi baris yang memuat penanda tugas.
+> Cek: `python 17_Praktikum/cek.py M6` · Panduan: `LAB.md` › M6.5
+>
+> TODO M6.5-01 — Ganti setiap sel TODO di bawah, lalu hapus juga baris ini.
+> Bukti yang baik = spesifik dan bisa diulang orang lain: nama check step19 + hasilnya, angka (mis. `x/y`),
+> baris output `cek.py M6`, atau nama file/fungsi. "Sudah aman" tanpa bukti = belum terisi.
+> Constraint: jangan menempel data pribadi, password, atau API key sebagai bukti.
 
 ## A. Data privacy
 

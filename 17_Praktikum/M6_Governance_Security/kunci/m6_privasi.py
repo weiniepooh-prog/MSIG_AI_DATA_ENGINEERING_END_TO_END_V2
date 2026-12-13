@@ -1,4 +1,34 @@
-"""KUNCI Latihan M6.4 — masking (untuk tampilan) & redaksi (untuk log / prompt LLM)."""
+r"""KUNCI Latihan M6.4 — masking (untuk tampilan) & redaksi (untuk log / prompt LLM).
+
+Mengapa benar
+  Keenam kasus KASUS_PRIVASI di cek.py lulus, termasuk None → None dan kasus "claim_id 123456" yang harus
+  TIDAK berubah (redaksi tidak boleh berlebihan sampai log tidak berguna untuk investigasi).
+
+Cara kerja
+  - mask_email / mask_phone: masking = menyamarkan sebagian nilai untuk TAMPILAN; bentuk data tetap dikenali
+    (domain email, prefix operator) sehingga masih berguna untuk analisis.
+  - redaksi_teks: redaction = MENGHAPUS nilai sensitif dari teks bebas (log, pesan error, prompt LLM) dan
+    menggantinya dengan placeholder berjenis ([NIK], [EMAIL], ...), sehingga pembaca tahu ada data apa tanpa
+    melihat nilainya.
+
+Alasan pendekatan
+  - Daftar POLA diproses berurutan; secret "sk-..." diproses PERTAMA karena bisa berisi deret angka yang
+    kalau diproses belakangan akan terpotong menjadi [NIK]/[TELEPON] dan sisa key bocor.
+  - \b (batas kata) mencegah angka di tengah token lain ikut terganti; claim_id 6 digit tidak cocok dengan pola
+    16 digit (NIK) maupun 08 + 8-11 digit (HP).
+
+Kesalahan umum peserta
+  - Lupa None → None (crash TypeError) atau mengembalikan "None" sebagai string.
+  - mask_phone memakai jumlah bintang tetap → panjang hasil salah.
+  - Pola telepon terlalu longgar (mis. \d{6,}) → claim_id ikut teredaksi.
+  - Urutan pola terbalik (NIK sebelum secret).
+
+Alternatif yang valid
+  - Pola telepon produksi di msig_de/security.py juga menerima +62/62 dan memakai lookaround (?<!\d)...(?!\d).
+  - Produksi memakai placeholder [REDACTED_*] dan menambah pola password=..., DSN, IP. Latihan ini sengaja ringkas.
+  - Pseudonymization (msig_de/security.py pseudonymize, HMAC + PSEUDONYM_SALT) BUKAN pengganti masking: token
+    tetap data pribadi karena pemegang salt bisa mencocokkan ulang.
+"""
 import re
 
 POLA = [

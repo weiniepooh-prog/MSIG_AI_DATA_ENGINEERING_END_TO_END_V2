@@ -1,6 +1,6 @@
 {
   "simulated": {
-    "business_date": "2026-07-03",
+    "business_date": "2026-07-25",
     "inject": null,
     "new_claims": 47,
     "claim_updates": 40,
@@ -8,7 +8,7 @@
     "outbox_events": 117
   },
   "run": {
-    "run_id": "inc_20261202T072619_b8360d",
+    "run_id": "inc_20261211T072338_5d9da6",
     "status": "SUCCESS",
     "tasks": [
       "initialize",
@@ -63,20 +63,20 @@
     {
       "table_name": "claims",
       "extracted_count": 87,
-      "quarantined_count": 1,
+      "quarantined_count": 0,
       "deduplicated_count": 0,
-      "published_count": 86,
+      "published_count": 87,
       "difference": 0,
       "status": "PASS"
     }
   ],
   "before": {
-    "fact_claim": 16733,
-    "fact_claim_distinct_numbers": 16733
+    "fact_claim": 17594,
+    "fact_claim_distinct_numbers": 17594
   },
   "after": {
-    "fact_claim": 16780,
-    "fact_claim_distinct_numbers": 16780
+    "fact_claim": 17641,
+    "fact_claim_distinct_numbers": 17641
   },
   "checks": [
     {
@@ -88,8 +88,8 @@
       "expectation": "watermark advanced",
       "passed": true,
       "actual": [
-        "2026-07-02 19:31:13+07:00",
-        "2026-07-03 19:47:06+07:00"
+        "2026-07-24 19:43:30+07:00",
+        "2026-07-25 19:47:06+07:00"
       ]
     },
     {
@@ -106,10 +106,10 @@
       "expectation": "no double counting (claim_number unique)",
       "passed": true,
       "actual": {
-        "fact_claim": 16780,
-        "fact_claim_distinct_numbers": 16780
+        "fact_claim": 17641,
+        "fact_claim_distinct_numbers": 17641
       }
     }
   ],
-  "seconds": 2.7
+  "seconds": 4.2
 }

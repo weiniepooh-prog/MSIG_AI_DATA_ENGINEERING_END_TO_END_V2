@@ -1,6 +1,6 @@
 {
   "simulated": {
-    "business_date": "2026-07-09",
+    "business_date": "2026-07-26",
     "inject": "dq_failure",
     "new_claims": 32,
     "claim_updates": 40,
@@ -8,7 +8,7 @@
     "outbox_events": 102
   },
   "blocked_run": {
-    "run_id": "inc_20261202T073007_a10404",
+    "run_id": "inc_20261211T072342_b14c06",
     "status": "BLOCKED",
     "tasks": [
       "initialize",
@@ -38,13 +38,12 @@
       "GX:expect_column_values_to_be_in_set:claim_status"
     ],
     "error_rules_quarantined": [
-      "CLM_POLICY_EXISTS",
-      "ASM_CLAIM_EXISTS"
+      "CLM_POLICY_EXISTS"
     ],
     "warning_rules": [
       "CLM_AMOUNT_ABOVE_SA_WARN"
     ],
-    "quarantined_records": 28,
+    "quarantined_records": 27,
     "rules_evaluated": 33,
     "policy": {
       "block_on": [
@@ -64,73 +63,81 @@
     "provider": "openrouter",
     "model": "qwen/qwen3.8-flash",
     "validation_status": "VALID",
-    "latency_ms": 134894
+    "latency_ms": 73466
   },
   "llm_diagnosis": {
-    "incident_summary": "The quality_gate failed due to critical data-quality rule violations on the claims table. Thirteen of 72 evaluated claims rows failed critical amount/status rules, yielding an 18.056% failure rate above the 5% critical threshold, and 28 records were quarantined. Referential integrity error rules also quarantined records, while the create_incident task is still running.",
-    "severity": "CRITICAL",
+    "incident_summary": "A synthetic claims data-quality gate failed with CRITICAL violations on claimed_amount and claim_status rules, while task history and row-count evidence contain inconsistencies that require human review.",
+    "severity": "HIGH",
     "observed_evidence": [
-      "failed_task is quality_gate and gate decision is FAIL.",
-      "Gate critical_rules include CLM_AMOUNT_POSITIVE, CLM_STATUS_VALID, GX:expect_column_values_to_be_between:claimed_amount, and GX:expect_column_values_to_be_in_set:claim_status.",
-      "Gate error_rules_quarantined include CLM_POLICY_EXISTS and ASM_CLAIM_EXISTS.",
-      "Gate warning_rules include CLM_AMOUNT_ABOVE_SA_WARN.",
-      "Gate quarantined_records is 28 and rules_evaluated is 33.",
-      "Gate policy block_on includes CRITICAL, allow_warnings is true, max_error_rate_before_critical is 0.05, and quarantine_on includes ERROR and CRITICAL.",
-      "failed_dq_rules show CLM_AMOUNT_POSITIVE, CLM_STATUS_VALID, expect_column_values_to_be_between:claimed_amount, and expect_column_values_to_be_in_set:claim_status each failed 13 rows out of 72 evaluated rows with failure_rate 0.18056.",
-      "failed_dq_rules show CLM_POLICY_EXISTS failed 1 row out of 72 evaluated rows with failure_rate 0.01389 and ASM_CLAIM_EXISTS failed 1 row out of 14 evaluated rows with failure_rate 0.07143.",
-      "failed_dq_rules show CLM_AMOUNT_ABOVE_SA_WARN failed 1 row out of 72 evaluated rows with failure_rate 0.01389.",
-      "Task history shows initialize through quarantine_batch statuses SUCCESS, quality_gate status SUCCESS, and create_incident status RUNNING.",
-      "Task history shows incremental_extract rows_out 160.0, raw_staging rows_out 160.0, transform rows_out 160.0, batch_metrics rows_out 41.0, and anomaly_inference rows_out 82.0.",
-      "anomalies_in_run includes robust_seasonal scores such as 20.041 for batch_date 2026-07-04 and 16.539 for batch_date 2026-07-06.",
-      "approved_schema_metadata defines claims.claimed_amount as NUMERIC(18,2) and claims.claim_status as VARCHAR(20)."
+      "failed_task is quality_gate and gate.decision is FAIL.",
+      "gate.critical_rules lists CLM_AMOUNT_POSITIVE, CLM_STATUS_VALID, GX:expect_column_values_to_be_between:claimed_amount, and GX:expect_column_values_to_be_in_set:claim_status.",
+      "gate.error_rules_quarantined lists CLM_POLICY_EXISTS.",
+      "gate.warning_rules lists CLM_AMOUNT_ABOVE_SA_WARN.",
+      "gate.quarantined_records is 27 and gate.rules_evaluated is 33.",
+      "gate.policy block_on includes CRITICAL, allow_warnings is true, max_error_rate_before_critical is 0.05, and quarantine_on includes ERROR and CRITICAL.",
+      "failed_dq_rules show CLM_AMOUNT_POSITIVE, CLM_STATUS_VALID, expect_column_values_to_be_between:claimed_amount, and expect_column_values_to_be_in_set:claim_status each have severity CRITICAL, failed_rows 13, evaluated_rows 72, and failure_rate 0.18056.",
+      "failed_dq_rules show CLM_POLICY_EXISTS has severity ERROR, failed_rows 1, evaluated_rows 72, and failure_rate 0.01389.",
+      "failed_dq_rules show CLM_AMOUNT_ABOVE_SA_WARN has severity WARNING, failed_rows 4, evaluated_rows 72, and failure_rate 0.05556.",
+      "task_history lists initialize, source_availability, incremental_extract, schema_validation, raw_staging, transform, profile, great_expectations, batch_metrics, anomaly_inference, quality_gate, and quarantine_batch as SUCCESS for attempt 1.",
+      "task_history lists create_incident as RUNNING for attempt 1.",
+      "task_history rows_out are 149.0 for incremental_extract, raw_staging, and transform; 63.0 for batch_metrics; and 126.0 for anomaly_inference.",
+      "anomalies_in_run includes robust_seasonal scores such as 20.041 for 2026-07-04, 16.539 for 2026-07-06, and 12.131 for 2026-07-09.",
+      "approved_schema_metadata for claims includes claimed_amount NUMERIC(18,2) and claim_status VARCHAR(20).",
+      "The provided untrusted_log excerpt is empty."
     ],
     "possible_root_causes": [
       {
-        "hypothesis": "Upstream claims source data contained invalid claimed_amount and claim_status values for the same 13 records.",
+        "hypothesis": "Source or extracted claim data contains invalid claimed_amount and claim_status values, causing critical range and set validations to fail.",
         "likelihood": "HIGH",
-        "supporting_evidence": "Four critical rules targeting claimed_amount and claim_status each failed exactly 13 of 72 rows, and the failure rate exceeds the policy critical threshold."
+        "supporting_evidence": "The four CRITICAL rules tied to claimed_amount and claim_status each report failed_rows 13, evaluated_rows 72, and failure_rate 0.18056."
       },
       {
-        "hypothesis": "A transform or expectation-mapping issue normalized or cast claims values into invalid status or amount ranges.",
+        "hypothesis": "Transformation or mapping logic incorrectly normalized claimed_amount or claim_status, producing values outside the expected range or valid set.",
         "likelihood": "MEDIUM",
-        "supporting_evidence": "schema_validation and transform succeeded, but both custom and Great Expectations critical rules failed on the same row count, suggesting a systematic value issue after extraction/staging."
+        "supporting_evidence": "schema_validation and transform are SUCCESS in task_history, while claimed_amount and claim_status critical rules each report failed_rows 13."
       },
       {
-        "hypothesis": "Partial or misaligned incremental extract/master-data changes introduced referential integrity failures alongside invalid claim values.",
+        "hypothesis": "Quality-gate evaluation partition is incomplete or mismatched because DQ rules evaluated 72 rows while upstream tasks reported 149 rows.",
         "likelihood": "MEDIUM",
-        "supporting_evidence": "CLM_POLICY_EXISTS and ASM_CLAIM_EXISTS were quarantined as error rules, and incremental_extract rows_out is 160 while only 72 claims rows were evaluated by failed rules."
+        "supporting_evidence": "failed_dq_rules evaluated_rows is 72 while incremental_extract, raw_staging, and transform rows_out are 149.0."
       },
       {
-        "hypothesis": "The quality-gate policy configuration caused the batch to be blocked because the critical failure rate exceeded the configured threshold.",
-        "likelihood": "HIGH",
-        "supporting_evidence": "Policy max_error_rate_before_critical is 0.05, block_on includes CRITICAL, and observed critical failure_rate is 0.18056."
+        "hypothesis": "Missing or invalid policy references caused the quarantined CLM_POLICY_EXISTS error.",
+        "likelihood": "MEDIUM",
+        "supporting_evidence": "CLM_POLICY_EXISTS has severity ERROR, failed_rows 1, and is listed in gate.error_rules_quarantined."
       },
       {
-        "hypothesis": "Historical data-volume or timing anomalies contributed to a bad batch being ingested.",
+        "hypothesis": "Status reporting or orchestration inconsistency may have marked quality_gate SUCCESS despite the failed_task designation and FAIL gate decision.",
+        "likelihood": "MEDIUM",
+        "supporting_evidence": "task_history lists quality_gate attempt 1 as SUCCESS while failed_task is quality_gate and gate.decision is FAIL."
+      },
+      {
+        "hypothesis": "Anomalous batch patterns may correlate with upstream data changes that introduced invalid claim values.",
         "likelihood": "LOW",
-        "supporting_evidence": "anomalies_in_run contains elevated robust_seasonal scores for several batch dates, but no direct linkage to the 13 failed rows is present in the sanitized evidence."
+        "supporting_evidence": "anomalies_in_run includes high robust_seasonal scores on 2026-07-04, 2026-07-06, and 2026-07-09."
       }
     ],
     "recommended_investigation": [
-      "Inspect the 13 claims records that failed CLM_AMOUNT_POSITIVE, CLM_STATUS_VALID, and the two GX critical rules to identify exact invalid claimed_amount and claim_status values.",
-      "Compare the failing records against the approved claims schema, especially claimed_amount NUMERIC(18,2) and claim_status VARCHAR(20), and against source-system values.",
-      "Review the transform and Great Expectations suite mappings to determine whether status normalization, amount casting, or filter logic introduced invalid values.",
-      "Check incremental_extract boundaries, source_availability checks, and raw_staging counts for partial loads or duplicate/missing claim batches.",
-      "Investigate the one CLM_POLICY_EXISTS failure and one ASM_CLAIM_EXISTS failure to determine whether policy or claim master-data changes caused referential integrity issues.",
-      "Review why quality_gate has task status SUCCESS while failed_task and gate decision are FAIL, and why create_incident remains RUNNING.",
-      "Correlate the failing records with batch_date and anomaly_inference outputs to see whether a specific source batch introduced the defects.",
-      "Validate the quarantine_batch output and confirm all 28 quarantined records are isolated from downstream consumption."
+      "Inspect the records that failed CLM_AMOUNT_POSITIVE, CLM_STATUS_VALID, GX:expect_column_values_to_be_between:claimed_amount, and GX:expect_column_values_to_be_in_set:claim_status to identify actual invalid values.",
+      "Compare incoming claim_status values with the expected valid set and check whether new or changed status codes were introduced.",
+      "Check claimed_amount values for negative, zero, null, malformed, or unit-conversion issues.",
+      "Review the transform mapping and any normalization logic for claimed_amount and claim_status.",
+      "Reconcile why DQ rules evaluated 72 rows while incremental_extract, raw_staging, and transform reported 149 rows.",
+      "Investigate the CLM_POLICY_EXISTS failure and policy reference data completeness.",
+      "Review quality_gate and create_incident orchestration logs to explain the SUCCESS status versus failed_task and FAIL decision.",
+      "Check anomaly_inference and batch_metrics outputs for the affected batch dates to see whether source volume or pattern changes correlate with the failures."
     ],
     "suggested_remediation": [
-      "Keep the failed batch blocked and retain the 28 quarantined records until root cause is confirmed.",
-      "Correct or re-source the invalid claimed_amount and claim_status values in the 13 failing claims records, or adjust the transform if the defect was introduced during processing.",
-      "Resolve the CLM_POLICY_EXISTS and ASM_CLAIM_EXISTS referential integrity failures by restoring or correcting related policy and claim records.",
-      "After source or transform fixes, rerun incremental_extract, raw_staging, transform, great_expectations, batch_metrics, anomaly_inference, and quality_gate in a controlled manner.",
-      "Add or strengthen source-side validation for claim_status allowed values and claimed_amount positive/bounded ranges before ingestion.",
-      "Document the quality-gate failure, quarantine outcome, and any schema or expectation changes, with human review before releasing downstream data.",
-      "Investigate the create_incident task and quality_gate status inconsistency to ensure incident tracking and pipeline status reporting are reliable."
+      "Keep the batch quarantined and prevent promotion of records that violate CRITICAL rules.",
+      "Correct or reject invalid claimed_amount values in the source or transformation layer before the quality gate.",
+      "Update the claim_status valid-value set or mapping if new statuses are legitimate; otherwise reject invalid statuses.",
+      "Repair or reject records with missing or invalid policy references for CLM_POLICY_EXISTS.",
+      "Fix any DQ rule partition or row-selection bug so the gate evaluates the intended full batch.",
+      "Add pre-gate validation or data-quality checks for nonpositive amounts and invalid status codes.",
+      "Re-run quality_gate after corrections and confirm critical failure rate falls within policy.",
+      "Review task status reporting to ensure failed_task and task_history agree."
     ],
-    "uncertainty": "Row-level failing values, source-system origin, exact GX expectation parameters, and the cause of the quality_gate SUCCESS versus FAIL inconsistency are not available in the sanitized evidence. The untrusted_log is empty, and anomaly scores are not directly linked to the failed records.",
+    "uncertainty": "The untrusted log is empty, and the sanitized evidence contains contradictions: quality_gate is marked SUCCESS in task_history but failed_task is quality_gate with gate.decision FAIL, and evaluated_rows 72 differs from rows_out 149. Without failing row values, source extracts, or orchestration logs, root cause confidence is limited.",
     "human_review_required": true
   },
   "human_review": [
@@ -149,7 +156,7 @@
   ],
   "upstream_fixed_rows": 13,
   "rerun": {
-    "run_id": "inc_20261202T073225_89c5dd",
+    "run_id": "inc_20261211T072456_24fa5c",
     "status": "SUCCESS",
     "tasks": [
       "initialize",
@@ -232,12 +239,12 @@
       "passed": true,
       "actual": [
         {
-          "fact_claim": 17006,
-          "fact_claim_distinct_numbers": 17006
+          "fact_claim": 17641,
+          "fact_claim_distinct_numbers": 17641
         },
         {
-          "fact_claim": 17006,
-          "fact_claim_distinct_numbers": 17006
+          "fact_claim": 17641,
+          "fact_claim_distinct_numbers": 17641
         }
       ]
     },
@@ -245,8 +252,8 @@
       "expectation": "watermark NOT committed while blocked",
       "passed": true,
       "actual": [
-        "2026-07-08 19:33:28+07:00",
-        "2026-07-08 19:33:28+07:00"
+        "2026-07-25 19:47:06+07:00",
+        "2026-07-25 19:47:06+07:00"
       ]
     },
     {
@@ -268,8 +275,8 @@
       "expectation": "watermark advanced after recovery",
       "passed": true,
       "actual": [
-        "2026-07-08 19:33:28+07:00",
-        "2026-07-09 21:41:44+07:00"
+        "2026-07-25 19:47:06+07:00",
+        "2026-07-26 21:41:44+07:00"
       ]
     },
     {
@@ -277,15 +284,15 @@
       "passed": true,
       "actual": [
         {
-          "fact_claim": 17006,
-          "fact_claim_distinct_numbers": 17006
+          "fact_claim": 17641,
+          "fact_claim_distinct_numbers": 17641
         },
         {
-          "fact_claim": 17038,
-          "fact_claim_distinct_numbers": 17038
+          "fact_claim": 17673,
+          "fact_claim_distinct_numbers": 17673
         }
       ]
     }
   ],
-  "seconds": 138.2
+  "seconds": 75.0
 }

@@ -27,25 +27,25 @@ Not used: online inference serving frameworks, Agentic AI frameworks, vendor pro
 
 | ID | Path | Supported claim | Slides |
 |---|---|---|---|
-| P1 | `08_AI_Integration/README.md`, `step13/14/17/18_*.py` | scripts, commands, advisory-only, LLM modes | 22, 34 |
-| P2 | `08_AI_Integration/models/` (7 IF + 8 risk versions, joblib + metadata.json) | artifacts and versions | 8, 16 |
-| P3 | `msig_de/model_registry.py` | CANDIDATE → ACTIVE → RETIRED, SHA-256 check | 8, 30 |
-| P4 | `msig_de/anomaly.py`, `msig_de/anomaly_model.py` | DETECT features, scoring, outputs, NO_ACTIVE_MODEL | 10–12 |
-| P5 | `msig_de/risk.py` | ENRICH features, leakage guard, training, selection rule, scoring, enrichment, policies | 13–17 |
-| P6 | `msig_de/warehouse.py` | fact_claim risk columns, COALESCE upsert | 16 |
-| P7 | `msig_de/llm.py` | SYSTEM_PROMPT, DiagnosisModel, validate_output, providers, retries, fallback | 18–22 |
-| P8 | `msig_de/security.py` | secret/PII/injection patterns | 19 |
-| P9 | `msig_de/incidents.py` | evidence package, storage, human review, notify | 19, 23 |
-| P10 | `msig_de/pipeline.py`, `msig_de/quality.py` | task functions, gate, anomaly alerts | 11, 24 |
-| P11 | `00_Project_Configuration/config.yaml` | anomaly, risk_model, llm settings | 10, 16, 22, 27 |
-| P12 | `09_Airflow_Orchestration/dags/*.py`, `msig_common.py`, `README.md` | DAGs, operators, branching, trigger rules, DEFAULT_ARGS | 3, 23–29 |
-| P13 | `15_Execution_Evidence/08_ai/step13_train_claim_risk.json`, `step18_validate_ai_output.json` | model metrics; validation cases; stored interactions | 15, 19, 21, 22 |
-| P14 | `15_Execution_Evidence/09_airflow/airflow_validation_matrix.json`, `dag_discovery.json`, task logs | 10/10 runs, task states, AI task outputs, REAL_API in blocked run | 12, 16, 22, 26, 29 |
-| P15 | `15_Execution_Evidence/11_scenarios/scenario_A/C/D/E.json` | normal / anomalous batch, LLM diagnosis, enrichment version check | 11, 17, 22 |
-| P16 | `15_Execution_Evidence/screenshots/airflow_main_dag_grid.png`, `grafana_05_ai_incidents.png` | actual screenshots (cropped only) | 29, 31 |
-| P17 | `16_Technical_Documentation/airflow_orchestration.md`, `01_Architecture/deployment_topology.md` | Composer adaptation (ILLUSTRATIVE_ONLY) | 32, 33 |
-| P18 | `17_Praktikum/M5_AI_Pipeline_Workflow/LAB.md` | commands, expected outputs, real-API reviewer exercise | 21, 34 |
-| P19 | `PROJECT_STATUS.md` | 10/10 Airflow matrix; statuses | 29 |
+| P1 | `08_AI_Integration/README.md`, `step13/14/17/18_*.py` | scripts, commands, advisory-only, LLM modes | 34, 55 |
+| P2 | `08_AI_Integration/models/` (7 IF + 8 risk versions, joblib + metadata.json) | artifacts and versions | 9, 24 |
+| P3 | `msig_de/model_registry.py` | CANDIDATE → ACTIVE → RETIRED, SHA-256 check | 9, 48 |
+| P4 | `msig_de/anomaly.py`, `msig_de/anomaly_model.py` | DETECT features, scoring, outputs, NO_ACTIVE_MODEL | 11–14 |
+| P5 | `msig_de/risk.py` | ENRICH features, leakage guard, training, selection rule, scoring, enrichment, policies | 16, 19–22, 24, 26 |
+| P6 | `msig_de/warehouse.py` | fact_claim risk columns, COALESCE upsert | 24 |
+| P7 | `msig_de/llm.py` | SYSTEM_PROMPT, DiagnosisModel, validate_output, providers, retries, fallback | 29, 31–34 |
+| P8 | `msig_de/security.py` | secret/PII/injection patterns | 31 |
+| P9 | `msig_de/incidents.py` | evidence package, storage, human review, notify | 31, 36 |
+| P10 | `msig_de/pipeline.py`, `msig_de/quality.py` | task functions, gate, anomaly alerts | 13, 38 |
+| P11 | `00_Project_Configuration/config.yaml` | anomaly, risk_model, llm settings | 11–12, 24, 34, 45 |
+| P12 | `09_Airflow_Orchestration/dags/*.py`, `msig_common.py`, `README.md` | DAGs, operators, branching, trigger rules, DEFAULT_ARGS | 4, 36, 38, 42–46 |
+| P13 | `15_Execution_Evidence/08_ai/step13_train_claim_risk.json`, `step18_validate_ai_output.json` | model metrics; validation cases; stored interactions | 22, 31, 33–34 |
+| P14 | `15_Execution_Evidence/09_airflow/airflow_validation_matrix.json`, `dag_discovery.json`, task logs | 10/10 runs, task states, AI task outputs, REAL_API in blocked run | 14, 24, 34, 44, 46 |
+| P15 | `15_Execution_Evidence/11_scenarios/scenario_A/C/D/E.json` | normal / anomalous batch, LLM diagnosis, enrichment version check | 13, 26, 34 |
+| P16 | `15_Execution_Evidence/screenshots/airflow_main_dag_grid.png`, `grafana_05_ai_incidents.png` | actual screenshots (cropped only) | 46, 49 |
+| P17 | `16_Technical_Documentation/airflow_orchestration.md`, `01_Architecture/deployment_topology.md` | Composer adaptation (ILLUSTRATIVE_ONLY) | 50–51 |
+| P18 | `17_Praktikum/M5_AI_Pipeline_Workflow/LAB.md` | commands, expected outputs, real-API reviewer exercise | 33, 55 |
+| P19 | `PROJECT_STATUS.md` | 10/10 Airflow matrix; statuses | 46 |
 
 ## C. Illustrative content (marked on slides)
 

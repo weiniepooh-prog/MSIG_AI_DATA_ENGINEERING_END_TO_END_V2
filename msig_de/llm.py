@@ -191,28 +191,35 @@ def _call_anthropic(user_msg: str, model: str, timeout: int) -> tuple[str, dict]
                   "served_model": response.model}
 
 
-def _mock_diagnosis(evidence: dict) -> str:
-    """Deterministic OFFLINE_MOCK: keyword rules over sanitized evidence. Not an LLM.
+def _mock_diagnosis(evidence: dict, log_text: str = "") -> str:
+    """Deterministic OFFLINE_MOCK: rules over sanitized evidence + sanitized log excerpt. Not an LLM.
 
-    Aturan kata kunci (quality gate gagal, 'permission denied', connection/timeout) menghasilkan JSON
-    berformat sama dengan output LLM, berlabel [OFFLINE_MOCK]. Dipakai saat LLM_MODE=OFFLINE_MOCK atau sebagai
-    fallback bila REAL_API gagal.
+    Aturan: keputusan gate FAIL (dibaca eksplisit dari evidence["gate"]["decision"]), 'permission denied',
+    dan connection/timeout (dicari di `log_text`, yaitu log excerpt yang sudah disanitasi dan dinetralkan).
+    Menghasilkan JSON berformat sama dengan output LLM, berlabel [OFFLINE_MOCK]. Dipakai saat
+    LLM_MODE=OFFLINE_MOCK atau sebagai fallback bila REAL_API gagal.
+
+    Catatan perbaikan: versi lama mencari kata kunci di JSON evidence saja. Karena build_payload() sudah
+    mengeluarkan `log_excerpt` dari evidence, aturan error teknis tidak pernah terpicu, sedangkan kata "fail"
+    selalu cocok dengan nama key (failed_task, failed_dq_rules) sehingga hampir semua insiden didiagnosis
+    sebagai masalah data quality.
     """
-    blob = json.dumps(evidence, default=str).lower()
+    gate_decision = str((evidence.get("gate") or {}).get("decision") or "").upper()
+    log = (log_text or "").lower()
     causes, inv, rem = [], [], []
-    if "quality_gate" in blob and ("critical" in blob or "fail" in blob):
+    if gate_decision == "FAIL":
         causes.append({"hypothesis": "Systemic data-quality problem in the incoming batch (critical rule failure rate "
                                      "above threshold), likely an upstream feed or mapping defect.",
                        "likelihood": "HIGH", "supporting_evidence": "Gate decision FAIL with critical rules listed"})
         inv += ["Inspect quarantined records for the failing rule(s) in staging.quarantine",
                 "Compare batch metrics with the previous 4 same-weekday batches"]
         rem += ["Fix the upstream feed and re-run; watermark was not committed so the batch will be re-extracted"]
-    if "permission denied" in blob:
+    if "permission denied" in log:
         causes.append({"hypothesis": "The task's database role lacks a required privilege (grant drift).",
                        "likelihood": "HIGH", "supporting_evidence": "Error text contains 'permission denied'"})
         inv.append("Compare current grants with 03_Database_Setup/sql/07_roles_and_grants.sql")
         rem.append("Re-apply the reviewed grants script via change management, then safe rerun")
-    if "connection" in blob or "timeout" in blob:
+    if "connection" in log or "timeout" in log or "timed out" in log:
         causes.append({"hypothesis": "Transient infrastructure/network instability.", "likelihood": "MEDIUM",
                        "supporting_evidence": "Connection/timeout keywords in task errors"})
         inv.append("Check database availability and retry history in monitoring.task_runs")
@@ -222,7 +229,7 @@ def _mock_diagnosis(evidence: dict) -> str:
                        "supporting_evidence": "No known pattern matched"})
         inv.append("Review structured logs for the run_id")
         rem.append("Escalate to on-call data engineer")
-    sev = "CRITICAL" if "critical" in blob else "HIGH"
+    sev = "CRITICAL" if gate_decision == "FAIL" else "HIGH"
     facts = [f"run_id={evidence.get('run_id')}", f"failed_task={evidence.get('failed_task')}",
              f"gate_decision={(evidence.get('gate') or {}).get('decision')}"]
     return json.dumps({
@@ -246,6 +253,8 @@ def diagnose(evidence: dict) -> dict:
     provider = (env("LLM_PROVIDER", "openrouter") or "openrouter").lower()
     model = env("LLM_MODEL") or ("claude-opus-5-5" if provider == "anthropic" else "qwen/qwen3.8-flash")
     evidence = dict(evidence)
+    # sanitized + neutralized copy of the log for the offline mock (build_payload pops log_excerpt)
+    mock_log = neutralize_injection(sanitize_text(evidence.get("log_excerpt", "") or "", 4000))
     user_msg, flags = build_payload(evidence)
     record = {"mode": mode, "provider": provider if mode == "REAL_API" else "mock", "model": model if mode == "REAL_API" else "rules-v1",
               "prompt_sha256": hashlib.sha256((SYSTEM_PROMPT + user_msg).encode()).hexdigest(),
@@ -269,7 +278,7 @@ def diagnose(evidence: dict) -> dict:
             record["fallback_reason"] = errors
             record["mode"] = "OFFLINE_MOCK_FALLBACK"
     if parsed is None:
-        raw = _mock_diagnosis(evidence)
+        raw = _mock_diagnosis(evidence, mock_log)
         parsed, errors2 = validate_output(raw)
         errors = errors + errors2 if record["mode"] != "OFFLINE_MOCK" else errors2
         record["attempts"] = record["attempts"] or 1

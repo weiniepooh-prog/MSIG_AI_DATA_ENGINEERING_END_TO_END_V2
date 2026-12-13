@@ -6,7 +6,7 @@ Objective : Same semantics as the LOCAL_LOG demo against a real broker (profile 
             enable.auto.commit=false → commit offsets ONLY after the PostgreSQL write succeeded
             (at-least-once) + UNIQUE(event_id) sink (idempotent) ⇒ effectively-once results.
 Context   : M1 streaming. Status: BLOCKED_BY_INFRASTRUCTURE (no Docker/Kafka here); syntax-checked only.
-Config    : KAFKA_BOOTSTRAP (default localhost:9092); optional dependency `confluent-kafka` (see requirements.txt
+Config    : KAFKA_BOOTSTRAP (default localhost:29092 = host listener); optional dependency `confluent-kafka` (see requirements.txt
             comment) — imported lazily so the rest of the demo runs without it.
 Command   : python 04_Data_Engineering_Fundamentals/streaming/producer.py --mode kafka --source outbox
             python 04_Data_Engineering_Fundamentals/streaming/consumer.py --mode kafka --group claims-sink
@@ -17,7 +17,9 @@ from __future__ import annotations
 import json
 import os
 
-BOOTSTRAP = os.getenv("KAFKA_BOOTSTRAP", "localhost:9092")
+# Default untuk proses di HOST: compose hanya mem-publish listener HOST di localhost:29092.
+# Di dalam jaringan docker (container lain) set env KAFKA_BOOTSTRAP=kafka:9092.
+BOOTSTRAP = os.getenv("KAFKA_BOOTSTRAP", "localhost:29092")
 
 
 def _ck():

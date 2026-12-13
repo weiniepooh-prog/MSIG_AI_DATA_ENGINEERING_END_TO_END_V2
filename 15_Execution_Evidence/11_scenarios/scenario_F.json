@@ -110,7 +110,7 @@
       "detail": "permission denied for table customers"
     }
   ],
-  "audit_rows_total": 72,
+  "audit_rows_total": 144,
   "checks": [
     {
       "expectation": "all governance checks pass",
@@ -129,8 +129,8 @@
     {
       "expectation": "audit trail written",
       "passed": true,
-      "actual": 72
+      "actual": 144
     }
   ],
-  "seconds": 1.5
+  "seconds": 2.1
 }

@@ -37,7 +37,7 @@ pipeline:
     base_delay_seconds: 1.0
     max_delay_seconds: 8.0
   task_timeout_seconds: 600
-  freshness_sla_hours: 26
+  freshness_sla_hours: 26             # reported by source_availability; alert FreshnessLag uses 26*3600 (kept in sync by test)
   duration_sla_seconds: 300
 
 data_quality:
@@ -48,8 +48,9 @@ data_quality:
   quarantine_on: [ERROR, CRITICAL]
 
 anomaly:
-  features: [claim_count, total_claimed_amount, mean_claimed_amount, median_claimed_amount,
-             missing_rate, duplicate_rate, invalid_rate, late_arrival_rate]
+  # Informational: daily metrics stored in monitoring.batch_metrics (computed by anomaly.compute_batch_metrics).
+  batch_metrics: [claim_count, total_claimed_amount, mean_claimed_amount, median_claimed_amount,
+                  missing_rate, duplicate_rate, invalid_rate, late_arrival_rate]
   rolling_window_days: 28
   zscore_threshold: 3.0
   iqr_multiplier: 1.5
@@ -59,10 +60,13 @@ anomaly:
     contamination: auto
     random_state: 42
     threshold_quantile: 0.95           # calibrated on training scores
+    # model input features (derived from batch_metrics by anomaly.build_features); read by anomaly.IF_FEATURES
+    features: [log_count_ratio, log_median_ratio, missing_rate, duplicate_rate, invalid_rate, late_arrival_rate]
   train_test_split_date: "2026-03-01"  # chronological split
 
 risk_model:
   label_cutoff_date: "2026-04-30"      # only labels known by this date are used for training
+  train_test_split_date: "2026-01-01"  # chronological split on submission date (read by risk.train)
   thresholds: {low: 0.15, high: 0.30}  # score < low => LOW, >= high => HIGH, else MEDIUM
   random_state: 42
 

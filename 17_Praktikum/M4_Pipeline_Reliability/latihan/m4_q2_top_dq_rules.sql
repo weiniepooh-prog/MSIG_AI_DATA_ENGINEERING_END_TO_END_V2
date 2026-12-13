@@ -1,5 +1,14 @@
 -- Latihan M4.2b — Data quality: 5 rule dengan total baris gagal terbanyak (severity ERROR atau CRITICAL).
--- Output WAJIB: rule_id, table_name, total_failed_rows. Urut total_failed_rows turun, lalu rule_id naik. Maks 5 baris.
--- Tabel: monitoring.dq_results (kolom rule_id, table_name, severity, failed_rows)
--- TODO: tulis query-nya di bawah (ganti SELECT 1). Hapus baris TODO ini.
+-- Pertanyaan on-call: "Rule kualitas mana yang paling banyak menolak data, dan di tabel apa?"
+-- Tabel: monitoring.dq_results (kolom rule_id, table_name, severity, failed_rows; satu baris per rule per run)
+--
+-- TODO M4.2-02
+-- Tujuan: jumlahkan failed_rows per rule lintas semua run, hanya untuk severity ERROR dan CRITICAL.
+-- Input: monitoring.dq_results.
+-- Expected behavior: satu baris per kombinasi rule_id + table_name.
+-- Expected output: kolom WAJIB rule_id, table_name, total_failed_rows; urut total_failed_rows turun, lalu
+--                  rule_id naik; maksimal 5 baris.
+-- Constraint: hanya SELECT; WARNING dan INFO tidak ikut dihitung.
+-- Hint: filter dulu, kelompokkan, lalu urutkan dan batasi (lihat LAB.md Hint 1–3).
+-- Ganti SELECT 1 di bawah dengan query Anda, lalu hapus seluruh blok TODO ini.
 SELECT 1;

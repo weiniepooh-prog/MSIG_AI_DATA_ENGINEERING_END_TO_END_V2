@@ -130,8 +130,12 @@ def load_batch_metrics(conn=None) -> pd.DataFrame:
 # --------------------------------------------------------------------------------------- features
 # Mean claim amount is dominated by rare full-sum-assured DEATH/CI claims (heavy tail), so the robust
 # median ratio is used for amount shifts; the mean is kept only for dashboards.
-IF_FEATURES = ["log_count_ratio", "log_median_ratio", "missing_rate", "duplicate_rate", "invalid_rate",
-               "late_arrival_rate"]
+# Model features are configured in config.yaml › anomaly.isolation_forest.features (default below). Inference
+# always uses the feature list stored inside the ACTIVE model artifact, so changing config only affects the
+# next training run.
+_DEFAULT_IF_FEATURES = ["log_count_ratio", "log_median_ratio", "missing_rate", "duplicate_rate", "invalid_rate",
+                        "late_arrival_rate"]
+IF_FEATURES = list(CFG["anomaly"]["isolation_forest"].get("features") or _DEFAULT_IF_FEATURES)
 
 
 def build_features(bm: pd.DataFrame) -> pd.DataFrame:

@@ -185,7 +185,8 @@ def train(activate_model: bool = False) -> dict:
 
     Label: special_investigation_flag dari staging.stg_claim_investigation_outcomes (versi terbaru per klaim),
     hanya yang outcome_date <= label_cutoff_date — label yang belum diketahui saat training tidak dipakai.
-    Fitur as-of dari build_features() atas data warehouse. Split KRONOLOGIS: submission < 2026-01-01 = train,
+    Fitur as-of dari build_features() atas data warehouse. Split KRONOLOGIS (config
+    risk_model.train_test_split_date, default 2026-01-01): submission < tanggal split = train,
     sisanya = test, meniru produksi (latih di masa lalu, uji di masa depan; split acak akan bocor waktu).
     Pemilihan model memakai aturan parsimony pada test PR-AUC. Ground truth trainer_only hanya untuk evaluasi.
     Role DB: msig_staging_processor (baca saja). Efek samping: artefak + governance.model_registry (aktif hanya
@@ -193,7 +194,7 @@ def train(activate_model: bool = False) -> dict:
     """
     cfg = CFG["risk_model"]
     cutoff = pd.Timestamp(cfg["label_cutoff_date"])
-    split = pd.Timestamp("2026-01-01")
+    split = pd.Timestamp(cfg.get("train_test_split_date", "2026-01-01"))
     with role_session("msig_staging_processor") as conn:
         ref = load_reference(conn)
         labels = pd.read_sql(text("""SELECT DISTINCT ON (claim_id) claim_id, outcome_date, special_investigation_flag

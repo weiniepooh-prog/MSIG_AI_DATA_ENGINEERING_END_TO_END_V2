@@ -42,7 +42,8 @@ tidak ada credential di folder `ai_workspace/`.
 
 ## Prasyarat
 1. Database sudah di-setup dan full load sudah jalan (warehouse terisi):
-   `.venv/bin/python 03_Database_Setup/step02_create_database_schema.py --bench` lalu pipeline full load.
+   `.venv/bin/python 03_Database_Setup/step02_create_database_schema.py --bench` lalu pipeline full load
+   (`.venv/bin/python 04_Data_Engineering_Fundamentals/step04_full_load.py` atau `make full`).
 2. Untuk benchmark, load dataset large ke DB benchmark (aman, terpisah dari DB utama):
    `.venv/bin/python 03_Database_Setup/step03_load_source_data.py --version v1 --size large --db bench`
 
@@ -91,6 +92,17 @@ cd 05_AI_Assisted_SQL/ai_workspace && claude
 6. Hasil diverifikasi dengan reference query (total = total fact)?
 7. Dijalankan dengan role read-only (`msig_analyst`) — bukan owner.
 
+## Istilah penting
+- **Approved metadata** — metadata (schema, kolom, PK/FK, index) yang sudah disaring & di-review sebelum boleh dilihat AI.
+- **Sanitized / AI-approved profile** — statistik agregat tanpa raw record; nilai langka disembunyikan (*rare-value suppression*).
+- **Masking / synthetic substitution** — menyamarkan nilai sensitif, atau menggantinya dengan nilai sintetis.
+- **KEEP / MASK / GENERALIZE / EXCLUDE** — kebijakan per kolom di `sql_safety.py` berdasarkan classification registry.
+- **Fan-out** — join yang menggandakan baris (mis. fact-to-fact) sehingga total membengkak.
+- **Grain** — arti satu baris hasil query; harus jelas sebelum agregasi.
+- **EXPLAIN ANALYZE** — rencana eksekusi + waktu aktual dari PostgreSQL; dasar klaim optimasi.
+- **Logically equivalent** — query baseline dan optimized menghasilkan data yang sama persis.
+- **Dialect** — variasi SQL antar engine (PostgreSQL, Oracle, BigQuery).
+
 ## Common errors & troubleshooting
 | Gejala | Penyebab | Solusi |
 |---|---|---|
@@ -100,5 +112,5 @@ cd 05_AI_Assisted_SQL/ai_workspace && claude
 | `permission denied for column full_name` | Query mengakses PII sebagai analyst | Pakai `warehouse.v_customer_masked` / `customer_pseudo_id` |
 | Timing benchmark berbeda tiap mesin | Cache, hardware | Bandingkan rasio, bukan angka absolut |
 
-## Next stage
+## Selanjutnya → `06_Data_Quality_Anomaly_Detection`
 `06_Data_Quality_Anomaly_Detection` — profiling (YData), deterministic rules (Great Expectations) dan ML anomaly detection.

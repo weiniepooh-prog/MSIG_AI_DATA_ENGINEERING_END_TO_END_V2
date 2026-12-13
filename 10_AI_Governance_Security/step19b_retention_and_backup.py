@@ -2,7 +2,9 @@
 
 Objective : Enforce the retention policy (config.yaml › retention) on run-scoped working data and take a
             restorable backup of the training database.
-Logic     : 1) list staging runs older than staging_run_days → delete their raw_*/stg_*/quarantine/enriched rows
+Logic     : 0) unless --no-backup: check pg_dump/pg_restore exist, take + verify the backup FIRST; with --apply a
+               failed backup aborts the purge (nothing is deleted)
+            1) list staging runs older than staging_run_days → delete their raw_*/stg_*/quarantine/enriched rows
                (NEVER warehouse facts, watermarks, audit log or model registry); DRY-RUN by default
             2) delete runtime run folders older than runtime_run_folder_days
             3) pg_dump (custom format) → 13_Infrastructure/runtime/backups/ (gitignored); verify the archive with
@@ -17,8 +19,10 @@ from __future__ import annotations
 import argparse
 import getpass
 import json
+import os
 import shutil
 import subprocess
+import sys
 import time
 from datetime import datetime, timedelta, timezone
 
@@ -84,7 +88,14 @@ def backup() -> dict:
     db = env("LOCAL_DB_NAME", "msig_ai_de")
     path = BACKUPS / f"{db}_{datetime.now():%Y%m%dT%H%M%S}.dump"
     t0 = time.time()
-    p = subprocess.run(["pg_dump", "-Fc", "-d", db, "-f", str(path)], capture_output=True, text=True)
+    # connect to the same server as the pipeline (host/port/user from .env); password via PGPASSWORD env only,
+    # never on the command line
+    conn_args = ["-h", env("LOCAL_DB_HOST", "localhost"), "-p", str(env("LOCAL_DB_PORT", "5432"))]
+    if env("LOCAL_DB_USER"):
+        conn_args += ["-U", env("LOCAL_DB_USER")]
+    child_env = {**os.environ, **({"PGPASSWORD": env("LOCAL_DB_PASSWORD")} if env("LOCAL_DB_PASSWORD") else {})}
+    p = subprocess.run(["pg_dump", "-Fc", *conn_args, "-d", db, "-f", str(path)], capture_output=True, text=True,
+                       env=child_env)
     if p.returncode:
         return {"status": "FAILED", "error": p.stderr[-500:]}
     lst = subprocess.run(["pg_restore", "--list", str(path)], capture_output=True, text=True)
@@ -106,9 +117,18 @@ def main() -> None:
     ap.add_argument("--apply", action="store_true")
     ap.add_argument("--no-backup", action="store_true")
     a = ap.parse_args()
-    res = {"retention": purge(a.apply)}
+    res = {}
     if not a.no_backup:
+        # check tools BEFORE touching anything (previously a missing pg_dump crashed after the purge committed)
+        missing = [t for t in ("pg_dump", "pg_restore") if shutil.which(t) is None]
+        if missing:
+            sys.exit(f"{missing} not found in PATH. Install PostgreSQL client tools, or rerun with --no-backup "
+                     "(retention then runs WITHOUT a fresh backup). Nothing was purged.")
+        # backup first, so an --apply purge always has a verified restore point
         res["backup"] = backup()
+        if a.apply and res["backup"].get("status") != "OK":
+            sys.exit(f"Backup failed, purge aborted (nothing deleted): {res['backup'].get('error', '')[:300]}")
+    res["retention"] = purge(a.apply)
     out = PATHS.evidence / "10_governance"
     out.mkdir(parents=True, exist_ok=True)
     (out / f"retention_backup_{datetime.now():%Y%m%dT%H%M%S}.json").write_text(json.dumps(res, indent=2, default=str))

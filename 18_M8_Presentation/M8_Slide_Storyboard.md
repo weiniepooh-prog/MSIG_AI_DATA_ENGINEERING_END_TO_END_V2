@@ -1,178 +1,193 @@
 # M8 — Presentation & Discussion · Slide Storyboard
 
-Trainer deck: `M8_Presentation_and_Discussion_MSIG.pptx` — 15 slides (14 CORE + 1 optional references). Participant template: `M8_Participant_Final_Presentation_Template.pptx` — 8 slides.
-Storyline: Business Problem → Proposed Solution → Technical Architecture → Working Implementation → AI Integration → Validation Evidence → Operational Reliability → Governance → Limitations → Feedback → Improvement.
-Session plan (90 min): briefing 10 (slides 1–9) · group presentations & demos 40 (no trainer slide; groups use their own decks) · technical questions 20 (slide 10) · evaluation & feedback 15 (slides 11–13) · close 5 (slide 14). Slide minutes below total 50; plus 40 min of group presentations = 90.
+> Dokumen pendukung (ikut paket peserta). Lebih rinci daripada slide. Arah jawaban pertanyaan diskusi **tidak** ada di
+> sini — lihat `M8_Trainer_Facilitation_Guide.md` §6 dan `M8_Technical_Discussion_Question_Bank.md` (trainer only).
 
-| # | Title | Section | Status | Min |
-|---|---|---|---|---|
-| 1 | M8 — Presentation & Discussion | Opening | CORE | 0,5 |
-| 2 | From eight modules to one working prototype | Opening | CORE | 1 |
-| 3 | Show it, explain it, prove it — in 90 minutes | Opening | CORE | 1,5 |
-| 4 | Eight slides, one storyline: problem to improvement | Participant Presentation | CORE | 2 |
-| 5 | Demonstrate behaviour, not navigation | Participant Presentation | CORE | 1,5 |
-| 6 | Explain why AI is there — and when it is not needed | Participant Presentation | CORE | 1 |
-| 7 | A claim becomes a conclusion only through a test and evidence | Validation & Evaluation | CORE | 1,5 |
-| 8 | Eight areas: value, correctness, AI, reliability, governance | Validation & Evaluation | CORE | 0,5 |
-| 9 | Weighted score out of 5 — proposed rubric | Validation & Evaluation | CORE | 0,5 |
-| 10 | Questions that test engineering reasoning, not memory | Discussion | CORE | 20 |
-| 11 | Feedback that is specific, evidenced and prioritised | Feedback | CORE | 5 |
-| 12 | A working prototype is not a production system | Feedback | CORE | 5 |
-| 13 | Opportunities: start from the problem, not the model | Feedback | CORE | 5 |
-| 14 | Final Presentation delivered — and what improves next | Close | CORE | 5 |
-| 15 | References | References | OPTIONAL_REFERENCE | 0 |
-| — | *Group presentations & demonstrations (after slide 9)* | Participant activity | CORE | 40 |
-| | **Total** | | | **90** |
+- **Deck trainer:** `M8_Presentation_and_Discussion_MSIG.pptx` — 24 slide (sebelumnya 15).
+- **Template kelompok:** `M8_Participant_Final_Presentation_Template.pptx` — 13 slide (sebelumnya 8).
+- **Versi Bahasa Indonesia:** `M8_Presentation_and_Discussion_MSIG_ID.pptx` (24) dan `M8_Participant_Final_Presentation_Template_ID.pptx` (13), dengan urutan slide yang sama.
+- **Generator:** `python3 18_M8_Presentation/build/build_M8.py` membangun kedua deck dari `build/baseline/`.
+- **Storyline:** business question → struktur presentasi 12 bagian → demo berbasis bukti → label evidence → kriteria
+  penilaian → diskusi → feedback → workshop vs production → peluang → penutup.
+- **Sesi 90 menit:** briefing 10 (slide 1–15) · presentasi kelompok 40 (template) · pertanyaan teknis 20 (16–17) ·
+  feedback & produksi 15 (18–22) · penutup 5 (23). Slide 24 = referensi opsional.
+
+| # | Judul | Section | Menit |
+|---|---|---|---|
+| 1 | M8 — Presentation & Discussion | Opening | 0,5 |
+| 2 | Management asks one question: can we trust the claims report? | Opening | 1 |
+| 3 | From eight modules to one working prototype | Opening | 0,5 |
+| 4 | Show it, explain it, prove it — in 90 minutes | Opening | 1 |
+| 5 | Group presentation in 12 parts (1/2): problem to AI | Participant presentation | 1 |
+| 6 | Group presentation in 12 parts (2/2): operations to production | Participant presentation | 1 |
+| 7 | Demonstrate behaviour, not navigation | Participant presentation | 0,5 |
+| 8 | Demo recipe: prove one claim with a run_id in seven steps | Participant presentation | 1 |
+| 9 | Explain why AI is there — and when it is not needed | Participant presentation | 0,5 |
+| 10 | Label every number: actual evidence, expected output or example | Participant presentation | 1 |
+| 11 | Before you present: six-point evidence self-check | Participant presentation | 0,5 |
+| 12 | A claim becomes a conclusion only through a test and evidence | Validation & evaluation | 0,5 |
+| 13 | Eight areas: value, correctness, AI, reliability, governance | Validation & evaluation | 0,25 |
+| 14 | Weighted score out of 5 — proposed rubric | Validation & evaluation | 0,25 |
+| 15 | What lowers a score — whichever rubric is used | Validation & evaluation | 0,5 |
+| — | *Presentasi & demo kelompok (template kelompok)* | Aktivitas peserta | 40 |
+| 16 | Discussion questions (1/2): data, SQL, quality and AI | Discussion | 10 |
+| 17 | Discussion questions (2/2): operations, governance, production | Discussion | 10 |
+| 18 | Feedback that is specific, evidenced and prioritised | Feedback | 4 |
+| 19 | Five labels for every limitation — never sell proposed as built | Feedback | 3 |
+| 20 | Workshop vs production (1/2): data and platform | Feedback | 4 |
+| 21 | Workshop vs production (2/2): AI, operations, security | Feedback | 3 |
+| 22 | Opportunities: start from the problem, not the model | Feedback | 1 |
+| 23 | Final Presentation delivered — and what improves next | Close | 5 |
+| 24 | References | Optional | 0 |
+| | **Total** | | **90** |
+
+---
 
 ## Slide 1 — M8 — Presentation & Discussion
-- **Section / status / duration:** Opening · CORE · 0,5 min
-- **Learning objective:** Open M8.
-- **Main content:** Title, Day 2 14.45–16.15 (90 min), official syllabus 'Share results and receive feedback', output 'Final Presentation', principle line.
-- **Visual concept:** Dark cover with the six activities EXPLAIN → DEMONSTRATE → VALIDATE → EVALUATE → DISCUSS → IMPROVE.
-- **Trainer action:** Open; state syllabus, output and the end time (16.15).
-- **Participant activity:** Listen.
-- **Relevant reference:** —
-- **Transition:** Recap the journey from M1 to M7.
+- **Learning objective:** memahami tujuan M8: menjelaskan, mendemonstrasikan, membuktikan, mengevaluasi, mendiskusikan, memperbaiki.
+- **Penjelasan:** M8 bukan materi baru. Kelompok menyajikan hasil M7 dengan bukti. Jam selesai 16.15; Wrap-up adalah sesi terpisah.
+- **Sumber:** jadwal Day 2 (cover baseline).
+- **Referensi:** `17_Praktikum/M8_Presentasi/LAB.md` §1.
 
-## Slide 2 — From eight modules to one working prototype
-- **Section / status / duration:** Opening · CORE · 1 min
-- **Learning objective:** Connect M1–M7 outcomes to what each group must now demonstrate.
-- **Main content:** M1 data flow → M2 AI-assisted SQL → M3 data quality → M4 reliability → M5 AI in workflow → M6 governance → M7 working prototype → M8 demonstrate, evaluate, improve. Each module output becomes evidence in the final presentation (architecture, SQL, DQ checklist, dashboard concept, AI workflow, governance checklist, scenario worksheet). Trainer reference implementation: 39/39 scenario expectations, 107 automated tests passed — reference only, not participant achievement.
-- **Visual concept:** Eight-step journey with the module output under each step, converging into 'Final Presentation'.
-- **Trainer action:** Point at each module output and where it appears in the final presentation.
-- **Participant activity:** Locate their own module outputs.
-- **Relevant reference:** Project: PROJECT_STATUS.md · 17_Praktikum/M8_Presentasi/LAB.md (evidence sources per module)
-- **Transition:** What we expect from this session.
+## Slide 2 — Management asks one question: can we trust the claims report?
+- **Learning objective:** memahami pertanyaan bisnis di balik presentasi dan lima tujuan pembelajaran M8.
+- **Penjelasan:** tiga pertanyaan manajemen (LAB §1): apakah laporan klaim bisa dipercaya, apa yang terjadi bila ada masalah, apa yang kurang untuk produksi. Lima tujuan (LAB §2): satu cerita dari masalah ke rencana produksi; setiap klaim punya run_id/file/angka; implemented vs proposed; peran dan batas AI; menjawab pertanyaan dan memakai feedback.
+- **Contoh:** "rerun tidak menggandakan data: `fact_claim` = jumlah `claim_number` unik" adalah klaim berbasis bukti; "pipeline kami aman" bukan.
+- **Expected output:** kelompok bisa menyebut pertanyaan mana yang paling sulit dijawab dengan bukti mereka.
+- **Referensi:** LAB M8 §1–3.
 
-## Slide 3 — Show it, explain it, prove it — in 90 minutes
-- **Section / status / duration:** Opening · CORE · 1,5 min
-- **Learning objective:** Explain the three capabilities, the output and the session plan, including schedules by group count.
-- **Main content:** Showing a system (display the output) vs explaining it (architecture, mechanisms, decisions) vs validating it (evidence against expected behaviour). Session plan: briefing 10 · presentations 40 · questions 20 · evaluation & feedback 15 · summary 5. Schedule options: 4 groups 10+5 min; 5 groups 8+4; 6 groups ≈7+3; 7+ groups lightning 5 min + selected demos. LAB.md default: 7 min + 5 min discussion. Contingency: verified screenshots, logs or scenario JSON when live demo fails — labelled as recorded evidence.
-- **Visual concept:** Three-step ladder (show < explain < validate); 90-minute bar; schedule table.
-- **Trainer action:** Confirm group count and choose the schedule; appoint a timekeeper.
-- **Participant activity:** Note their slot and time limit.
-- **Relevant reference:** Project: 17_Praktikum/M8_Presentasi/LAB.md (7 + 5 min per group)
-- **Transition:** What each group presents.
+## Slide 3 — From eight modules to one working prototype
+- **Learning objective:** menghubungkan output M1–M7 dengan bagian presentasi.
+- **Penjelasan:** arsitektur M1, SQL M2, DQ checklist M3, dashboard concept M4, AI workflow M5, governance checklist M6, lembar kerja M7. Angka implementasi referensi trainer (39/39 ekspektasi skenario, 107 tes lulus pada full suite 3 Des 2026, praktikum 89/89 paket bersih macOS) **bukan** hasil peserta.
+- **Sumber:** `PROJECT_STATUS.md`, `15_Execution_Evidence/11_scenarios/scenario_summary.md`. Catatan: suite test saat ini 185 test; integration test yang menulis DB belum dijalankan ulang pada 2026-12-13 (`known_limitations.md` ME-9).
+- **Referensi:** LAB M8.1 (checklist bukti per modul).
 
-## Slide 4 — Eight slides, one storyline: problem to improvement
-- **Section / status / duration:** Participant Presentation · CORE · 2 min
-- **Learning objective:** Give groups the reusable 8-slide structure and the evidence each slide needs.
-- **Main content:** 1 Business problem & objective · 2 End-to-end architecture (mark implemented vs conceptual) · 3 Data engineering & data quality (rules, findings, reconciliation) · 4 AI integration — DETECT / ENRICH / DIAGNOSE (input, processing, output, validation, decision; real vs mock) · 5 Workflow & monitoring (Airflow, metrics, alerts) · 6 Prototype demonstration (meaning of outputs) · 7 Testing & governance (expected vs actual, controls, remaining risks) · 8 Limitations & recommendations (implemented vs proposed). Rule: every claim needs a number, a file or a screenshot.
-- **Visual concept:** Eight numbered cards following Business Problem → … → Improvement, each with an evidence chip.
-- **Trainer action:** Show the template; stress 'no claim without evidence'.
-- **Participant activity:** Map their material to the 8 slides.
-- **Relevant reference:** Template: M8_Participant_Final_Presentation_Template.pptx · Project: 17_Praktikum/M8_Presentasi/latihan/m8_kerangka_presentasi.md
-- **Transition:** How to run the demo.
+## Slide 4 — Show it, explain it, prove it — in 90 minutes
+- **Learning objective:** membedakan showing, explaining, validating; memahami jadwal.
+- **Penjelasan:** jadwal 10/40/20/15/5. Opsi per jumlah kelompok di tabel; catatan bawah merangkum LAB M8.4 (4 kelompok 10 + 5 · 5–6 kelompok 7 + 3–5 · 7+ kelompok 5 menit). Demo yang gagal diganti bukti berlabel RECORDED.
+- **Referensi:** LAB M8.4.
 
-## Slide 5 — Demonstrate behaviour, not navigation
-- **Section / status / duration:** Participant Presentation · CORE · 1,5 min
-- **Learning objective:** Give the demonstration sequence, the short-live / recorded-long rule and the failure-handling requirement.
-- **Main content:** Eight demo steps: scenario → expected behaviour → input → run or show verified workflow → output → explain → evidence → limitation. Sequence on the project: synthetic data → pipeline run → DQ results → AI results → monitoring → Streamlit app → governance evidence. Live only short steps (e.g. step20 single scenario, a Streamlit page); show recorded evidence for long runs (Airflow DAG, Grafana). Include one failure scenario: how detected, evidence, decision policy, continue or stop, recovery / human review. Screenshots: real reference evidence from the project.
-- **Visual concept:** Demo flow strip + three real screenshots (Airflow grid, Grafana overview, Streamlit pipeline runs), labelled TRAINER REFERENCE.
-- **Trainer action:** Show what good evidence looks like using reference screenshots.
-- **Participant activity:** Prepare one normal and one failure demo.
-- **Relevant reference:** Project: 15_Execution_Evidence/screenshots/airflow_main_dag_graph.png, grafana_01_pipeline_overview.png · 15_Execution_Evidence/12_application/screenshots/pipeline_reconciliation.png · 12_Application/README.md
-- **Transition:** Explain the AI, not just show it.
+## Slide 5 — Group presentation in 12 parts (1/2): problem to AI
+- **Learning objective:** mengetahui enam bagian pertama dan bukti minimal masing-masing.
+- **Penjelasan:** 1 Business problem (M7 §1–2) · 2 Architecture (`m1_arsitektur.md`, label IMPLEMENTED/CONCEPTUAL/MOCK) · 3 Data flow (rekonsiliasi satu run_id) · 4 Technical implementation (command, file, modifikasi M7.13) · 5 Data quality (blok `gate` di scenario JSON) · 6 AI integration (`cek.py M2`, `llm.mode`). Kolom "Kerangka" memetakan ke 17 bagian `m8_kerangka_presentasi.md` yang diperiksa `cek.py M8`.
+- **Contoh:** Part 3 bukan diagram teknologi, tetapi angka extracted/quarantined/published untuk satu run.
+- **Common question:** "Apakah 17 bagian kerangka harus 17 slide?" — Tidak; LAB M8.2 menyatakan 17 bagian bisa dipadatkan; template memakai 12 bagian.
+- **Referensi:** LAB M8.2; template slide 3–8.
 
-## Slide 6 — Explain why AI is there — and when it is not needed
-- **Section / status / duration:** Participant Presentation · CORE · 1 min
-- **Learning objective:** Set expectations for presenting DETECT, ENRICH and DIAGNOSE and AI appropriateness.
-- **Main content:** DETECT (Isolation Forest + statistical baselines): unusual batch behaviour beyond fixed rules; output anomaly score; decision → investigate, not reject. Known: robust seasonal baseline outperformed IF on the test window (F1 0.889 vs 0.333). ENRICH (claim risk classifier, LR, ROC-AUC ≈ 0.67): advisory risk score + model version; never approves or rejects claims. DIAGNOSE (LLM via OpenRouter REAL_API or OFFLINE_MOCK): sanitized incident context → structured hypotheses → human review; latency 36–135 s. Ask: could deterministic rules or statistics do this without AI?
-- **Visual concept:** Three-column comparison (blue DETECT, green ENRICH, purple DIAGNOSE): input · processing · output · validation · decision · honest limit.
-- **Trainer action:** Ask each group the 'is AI necessary?' question.
-- **Participant activity:** Explain AI value and limits with their own outputs.
-- **Relevant reference:** Project: 16_Technical_Documentation/known_limitations.md (#3, #5, #12) · PROJECT_STATUS.md · M5 AI Use Case Catalog
-- **Transition:** From claims to evidence.
+## Slide 6 — Group presentation in 12 parts (2/2): operations to production
+- **Learning objective:** mengetahui enam bagian terakhir.
+- **Penjelasan:** 7 Monitoring · 8 Governance (3 kontrol + 1 celah) · 9 Execution evidence (prediksi vs aktual; normal + gagal) · 10 Challenges · 11 Lessons learned · 12 Production recommendations (Gap Analysis Part B). Slot 7 menit: gabungkan 3+4 dan 7+8; bagian 10 dan 11 berbagi satu slide.
+- **Referensi:** LAB M8.2–M8.3; `M8_Production_Readiness_Gap_Analysis.md`; `16_Technical_Documentation/known_limitations.md`.
 
-## Slide 7 — A claim becomes a conclusion only through a test and evidence
-- **Section / status / duration:** Validation & Evaluation · CORE · 1,5 min
-- **Learning objective:** Teach claim → test → evidence → conclusion, evidence categories and the expected-vs-actual matrix.
-- **Main content:** Worked example (project scenario B): claim 'the pipeline blocks a corrupted claims feed' → test step20 --scenarios B → evidence scenario_B.json (9/9 expectations, gate FAIL, quarantine, incident, LLM diagnosis, human review) → conclusion 'the tested scenario behaved per policy' (not 'all corrupted feeds are handled'). Evidence categories: data engineering, data quality, AI, operational, governance. Status: Passed · Failed · Partially passed · Not executed · Evidence unavailable · Not applicable. Honest failures are valued.
-- **Visual concept:** Four-step chain; five evidence category chips; expected-vs-actual matrix with one reference row and empty group rows.
-- **Trainer action:** Ask groups to state one claim and its evidence.
-- **Participant activity:** Fill the expected-vs-actual table on template slide 7.
-- **Relevant reference:** Project: 15_Execution_Evidence/11_scenarios/scenario_B.json · scenario_summary.md · ISO/IEC 25010:2023 (quality evaluation, acceptance criteria)
-- **Transition:** How we evaluate.
+## Slide 7 — Demonstrate behaviour, not navigation
+- **Learning objective:** mendemokan perilaku sistem dan maknanya, termasuk satu kegagalan.
+- **Penjelasan:** delapan langkah demo. Demo live hanya langkah read-only (cek.py M7, scenario JSON, satu halaman Streamlit) karena LAB M8 tidak menulis ke database. Tiga screenshot adalah bukti referensi trainer (Airflow `msig_04_main_ai_pipeline`, Grafana pipeline overview, Streamlit *Pipeline & Rekonsiliasi*).
+- **Sumber:** `15_Execution_Evidence/screenshots/airflow_main_dag_graph.png`, `grafana_01_pipeline_overview.png`, `15_Execution_Evidence/12_application/screenshots/pipeline_reconciliation.png`.
 
-## Slide 8 — Eight areas: value, correctness, AI, reliability, governance
-- **Section / status / duration:** Validation & Evaluation · CORE · 0,5 min
-- **Learning objective:** Present the eight categories and what evidence each needs.
-- **Main content:** E1 Business problem & solution relevance · E2 Data engineering architecture · E3 SQL engineering & data quality · E4 AI integration · E5 Pipeline reliability & monitoring · E6 AI governance & security · E7 Working prototype & validation evidence · E8 Presentation & technical communication. Each with 'look for' and 'evidence'. Central formula: Business Value + Technical Correctness + AI Appropriateness + Reliability + Governance + Evidence.
-- **Visual concept:** Eight-tile grid, each tile with 'look for' and 'evidence' lines.
-- **Trainer action:** Read the 'look for' items once.
-- **Participant activity:** Self-check against the grid.
-- **Relevant reference:** Proposed instructional rubric (this module) · NIST AI 100-1 (valid & reliable, accountable) · Breck et al. 2017 (ML Test Score)
-- **Transition:** How scores are calculated.
+## Slide 8 — Demo recipe: prove one claim with a run_id in seven steps
+- **Learning objective:** menjalankan demo yang dapat diikuti tanpa menebak (format demo 7 langkah).
+- **Demo instruction:**
+  1. VS CODE — buka `15_Execution_Evidence/11_scenarios/scenario_<X>.json`.
+  2. VS CODE — baca `checks[]` (expectation, passed, actual) dan run_id di blok run (`run`, `blocked_run`, `rerun`, …).
+  3. TERMINAL — dari root proyek: `python 17_Praktikum/cek.py M7` (read-only).
+  4. STREAMLIT UI — H. Execution History & Evidence → *Run ID Traceability*, pilih run_id.
+  5. DATABASE CLIENT — `SELECT count(*), count(DISTINCT claim_number) FROM warehouse.fact_claim;`
+  6. Tafsirkan: "9/9" = skenario yang diuji berperilaku sesuai kebijakan.
+  7. Cantumkan run_id + file di footer slide Part 9.
+- **Expected output:** `cek.py M7` menampilkan `✅ scenario_<X>: ekspektasi terpenuhi — n/n`; count = count distinct.
+- **Contoh (trainer reference, ACTUAL EVIDENCE):** `scenario_B.json` — run BLOCKED `inc_20261211T072342_b14c06`, rerun SUCCESS `inc_20261211T072456_24fa5c`, checks 9/9.
+- **Referensi:** LAB M7.12, M7.14; `12_Application/views/20_run_trace.py`.
 
-## Slide 9 — Weighted score out of 5 — proposed rubric
-- **Section / status / duration:** Validation & Evaluation · CORE · 0,5 min
-- **Learning objective:** Show weights, the 1–5 scale and an accurate illustrative calculation.
-- **Main content:** Weights: Business 10 · Data engineering 15 · SQL & DQ 15 · AI 20 · Reliability 10 · Governance 10 · Prototype & evidence 15 · Communication 5 = 100%. Scale: 1 Insufficient · 2 Developing · 3 Competent · 4 Proficient · 5 Excellent. Final = Σ(score × weight). Illustrative: 4,4,5,4,4,4,5,4 → 0.40+0.60+0.75+0.80+0.40+0.40+0.75+0.20 = 4.30. Target ≥ 4.0 only if confirmed by the official syllabus (not found in provided materials). LAB.md contains a 6-criterion rubric — trainer chooses one before the session.
-- **Visual concept:** Native bar chart of weights; scale ladder; worked calculation table labelled ILLUSTRATIVE.
-- **Trainer action:** Confirm which rubric is used today.
-- **Participant activity:** Understand the scale.
-- **Relevant reference:** Proposed instructional rubric (weights from M8 master prompt, not an external framework) · Project: 17_Praktikum/M8_Presentasi/LAB.md (alternative rubric)
-- **Transition:** Presentations start; then questions.
+## Slide 9 — Explain why AI is there — and when it is not needed
+- **Learning objective:** menilai DETECT, ENRICH, DIAGNOSE secara jujur.
+- **Penjelasan:** DETECT (Isolation Forest + baseline statistik; robust seasonal F1 0,889 vs IF 0,333 pada test window, MP-4) · ENRICH (logistic regression, ROC-AUC 0,6738, advisory, MP-1) · DIAGNOSE (LLM REAL_API atau OFFLINE_MOCK; latensi REAL_API 37–135 detik, LL-3; bisa salah, LL-4).
+- **Common question:** "Apakah OFFLINE_MOCK membuktikan integrasi LLM?" — Tidak; OFFLINE_MOCK adalah aturan deterministik `rules-v1` (LL-1) dan harus diberi label.
+- **Referensi:** `16_Technical_Documentation/known_limitations.md` §3, §6.
 
-## (Activity) Group presentations & demonstrations — 40 min
-- Groups present with `M8_Participant_Final_Presentation_Template.pptx` (or the 6-part LAB outline). Trainer keeps slide 4 or a timer on screen and scores in `M8_Participant_Evaluation_Scorecard.xlsx`.
+## Slide 10 — Label every number: actual evidence, expected output or example
+- **Learning objective:** membedakan empat label evidence dan mengutip run_id.
+- **Penjelasan:** ACTUAL EVIDENCE (dari run yang bisa disebut) · EXPECTED OUTPUT (tabel LAB, prediksi — bukan bukti) · SIMULATED RESULT (run nyata dengan pengganti: OFFLINE_MOCK, LOCAL_LOG) · ILLUSTRATIVE EXAMPLE (contoh format, mis. skor rubrik 4,30).
+- **Contoh footer:** `Source: run inc_20261211T072342_b14c06 (BLOCKED) · RECORDED · 15_Execution_Evidence/11_scenarios/scenario_B.json → checks 9/9 · gate.decision FAIL · gate.quarantined_records 27`.
+- **Referensi:** template slide 2.
 
-## Slide 10 — Questions that test engineering reasoning, not memory
-- **Section / status / duration:** Discussion · CORE · 20 min
-- **Learning objective:** Run the 20-minute technical discussion with reasoning questions across seven areas.
-- **Main content:** Data engineering: why staging? how is duplicate data prevented on rerun? · AI-assisted SQL: how did you verify AI SQL and the grain? · Data quality: what happens when a critical rule fails? unusual ≠ invalid? · AI: why ML for DETECT, LLM for DIAGNOSE? what if AI fails? · Workflow & monitoring: which dependencies are critical? Prometheus vs Grafana? · Governance: what must never reach an AI prompt? what residual risks remain? · Enterprise: what changes at 100× data or near-real-time? what for Composer and production?
-- **Visual concept:** Seven question cards, two questions each; answer guidance kept in notes and the question bank.
-- **Trainer action:** Pick 2–3 questions per group; follow up with 'show me the evidence'.
-- **Participant activity:** Answer with evidence from their run.
-- **Relevant reference:** Question bank: M8_Technical_Discussion_Question_Bank.md · Project evidence per answer
-- **Transition:** Turn answers into feedback.
+## Slide 11 — Before you present: six-point evidence self-check
+- **Learning objective:** memeriksa kesiapan presentasi secara mandiri.
+- **Checklist:** run_id/file di footer · label komponen · mode LLM · satu kasus gagal · angka milik sendiri · `python 17_Praktikum/cek.py M8` lulus.
+- **Expected output:** `✅ Kerangka presentasi (m8_kerangka_presentasi.md) — terisi`. `cek.py M8` hanya memeriksa kelengkapan (tidak ada TODO).
+- **Referensi:** LAB M8.1–M8.5; `17_Praktikum/cek.py` (`cek_m8`).
 
-## Slide 11 — Feedback that is specific, evidenced and prioritised
-- **Section / status / duration:** Feedback · CORE · 5 min
-- **Learning objective:** Give the four-part feedback structure and the defect / risk / trade-off / enhancement distinction.
-- **Main content:** Strengths → observed gaps → recommended improvements → priority (Critical · High · Medium · Low). Template: Area · Observation · Supporting evidence · Recommendation · Priority. Classify each point: confirmed defect (evidence shows wrong behaviour) · potential risk (could fail, not observed) · architectural trade-off (valid choice with costs) · optional enhancement (nice to have). Personal preference is not a defect.
-- **Visual concept:** Four-quadrant feedback frame + classification ladder + one worked example row.
-- **Trainer action:** Deliver feedback per group using the frame (≈2–3 min each).
-- **Participant activity:** Record feedback; ask clarifying questions.
-- **Relevant reference:** Template: M8_Project_Feedback_Template.md
-- **Transition:** Is the prototype ready for production?
+## Slide 12 — A claim becomes a conclusion only through a test and evidence
+- **Learning objective:** membedakan klaim, uji, bukti, dan kesimpulan.
+- **Contoh:** klaim "pipeline memblokir feed klaim rusak" → uji `step20 --scenarios B` → bukti `scenario_B.json` 9/9 → kesimpulan terbatas pada skenario yang diuji.
+- **Referensi:** template slide 11 (Part 9).
 
-## Slide 12 — A working prototype is not a production system
-- **Section / status / duration:** Feedback · CORE · 5 min
-- **Learning objective:** Contrast prototype and production and walk through actual project gaps.
-- **Main content:** Prototype: synthetic data, single-node local services, selected scenarios, simplified security, demo-oriented. Production may need: approved requirements, data access approval, scale, comprehensive testing, HA/DR, security assessment, privacy review, model validation & governance, ownership, SLOs, incident response, change management, compliance assessment. Actual gaps (from project): Supabase blocked by credentials · Kafka/Debezium/Docker blocked by infrastructure · no HA, TLS or Alertmanager receiver · Composer illustrative · Anthropic provider not executed · no automated backup schedule · owner login + SET ROLE, no RLS · no fairness testing · Windows/Linux praktikum not executed.
-- **Visual concept:** Two-column comparison + gap matrix (domain · current · requirement · gap · action) with real project rows.
-- **Trainer action:** Ask each group to name their top production gap.
-- **Participant activity:** Add one gap row to their slide 8.
-- **Relevant reference:** Project: 16_Technical_Documentation/known_limitations.md · PROJECT_STATUS.md · M6_Governance_Checklist.md · Template: M8_Production_Readiness_Gap_Analysis.md
-- **Transition:** Where could this help the organisation?
+## Slide 13 — Eight areas: value, correctness, AI, reliability, governance
+- **Learning objective:** mengetahui delapan kategori penilaian E1–E8.
+- **Penjelasan:** identik dengan `M8_Technical_Assessment_Rubric.md` §1 dan sheet Weights di scorecard.
 
-## Slide 13 — Opportunities: start from the problem, not the model
-- **Section / status / duration:** Feedback · CORE · 5 min
-- **Learning objective:** Facilitate a short opportunity discussion using seven screening questions, without assuming MSIG internals.
-- **Main content:** Hypothetical insurance opportunities: AI-assisted development (SQL, code review, documentation, test cases) · AI-enabled pipelines (DQ anomaly detection, enrichment, classification, document extraction, prediction) · AI-powered DataOps (incident investigation, operational anomalies, early warning, root-cause support). Screening: problem? data? is AI necessary? architecture? risks? evidence of value? approvals and resources? Personal action plans belong to Wrap-up (16.15).
-- **Visual concept:** Opportunity map: three columns × examples, with a seven-question filter funnel.
-- **Trainer action:** Ask 2–3 groups for one opportunity each and run it through the filter.
-- **Participant activity:** Propose one opportunity and challenge whether AI is needed.
-- **Relevant reference:** NIST AI 100-1 (MAP: context and intended use) · Project: M5 AI Use Case Catalog
-- **Transition:** Wrap up M8.
+## Slide 14 — Weighted score out of 5 — proposed rubric
+- **Learning objective:** memahami bobot dan perhitungan skor.
+- **Penjelasan:** skor akhir = Σ(skor × bobot); contoh 4,30 adalah ILLUSTRATIVE. Target ≥ 4,0 hanya bila dikonfirmasi silabus resmi.
 
-## Slide 14 — Final Presentation delivered — and what improves next
-- **Section / status / duration:** Close · CORE · 5 min
-- **Learning objective:** Summarise learning outcomes, confirm the Final Presentation output and hand over to Wrap-up.
-- **Main content:** Key outcomes: communicate a solution from problem to evidence; separate showing, explaining and validating; judge where AI adds value; report failures and limits honestly; turn feedback into prioritised improvements. Output delivered: Final Presentation per group (+ scorecard and feedback record). Next: Wrap-up & Next Steps 16.15–17.00 — reflection, post-assessment where applicable, action plan.
-- **Visual concept:** Six-activity loop closing into 'Final Presentation' and an arrow to the separate Wrap-up session.
-- **Trainer action:** Collect group decks and scorecards; announce break / wrap-up.
-- **Participant activity:** Submit final presentation file.
-- **Relevant reference:** —
-- **Transition:** Wrap-up & Next Steps (separate session).
+## Slide 15 — What lowers a score — whichever rubric is used
+- **Learning objective:** mengetahui pengurang nilai yang selalu berlaku dan pemetaan dua rubrik.
+- **Penjelasan:** pengurang LAB M8.5: komponen konseptual diklaim berjalan; mode LLM tidak disebut; angka LAB/referensi disajikan sebagai hasil sendiri. Tidak dipenalti: layanan opsional tidak tersedia — tetapi tanpa kredit eksekusi. Pemetaan LAB ↔ E1–E8 dari rubrik §6.
 
-## Slide 15 — References
-- **Section / status / duration:** References · OPTIONAL_REFERENCE · 0 min
-- **Learning objective:** List sources.
-- **Main content:** Project artifacts; NIST AI 100-1; ISO/IEC 25010:2023; Breck et al. 2017; Sculley et al. 2015; OWASP LLM 2025; Airflow docs; M1–M7 reference registers.
-- **Visual concept:** Two-column list.
-- **Trainer action:** —
-- **Participant activity:** —
-- **Relevant reference:** —
-- **Transition:** End.
+## Slide 16 — Discussion questions (1/2): data, SQL, quality and AI
+- **Learning objective:** melatih penalaran teknis dengan bukti.
+- **Pertanyaan:** rerun tanpa duplikat · watermark setelah reconciliation · grain/join SQL AI · anomali tetap dipublikasi · skor IF negatif · saran LLM yang ditolak + mode.
+- **Suggested answer:** lihat Trainer guide §6 (trainer only). Siapkan bukti dari run Anda sendiri.
+- **Referensi:** LAB M8.4 (contoh pertanyaan trainer).
+
+## Slide 17 — Discussion questions (2/2): operations, governance, production
+- **Pertanyaan:** retry vs stop · data yang tidak boleh masuk prompt · kontrol tersulit · 100× / near-real-time · syarat Cloud Composer · komponen yang butuh HA.
+- **Suggested answer:** lihat Trainer guide §6 (trainer only).
+
+## Slide 18 — Feedback that is specific, evidenced and prioritised
+- **Learning objective:** memberi dan menerima feedback yang dapat ditindaklanjuti.
+- **Penjelasan:** kekuatan → celah → rekomendasi → prioritas; klasifikasi cacat / risiko / trade-off / opsional. Baris contoh berlabel ILLUSTRATIVE.
+- **Referensi:** `M8_Project_Feedback_Template.md`.
+
+## Slide 19 — Five labels for every limitation — never sell proposed as built
+- **Learning objective:** memakai klasifikasi `known_limitations.md` §1.
+- **Penjelasan:** EXISTING IMPLEMENTATION (rekonsiliasi 4 dari 11 tabel, SC-4) · DEMONSTRATION (tombol Streamlit sinkron, SC-8) · SIMULATION (LOCAL_LOG, IN-2; OFFLINE_MOCK, LL-1) · PROPOSED ENHANCEMENT (drift monitoring MI-10; Cloud Composer IN-10) · PRODUCTION RECOMMENDATION (Alertmanager receiver, TLS, secret manager; MI-11/13/14). Dua label terakhir = **tidak ada di repository**.
+- **Common question:** "Ada folder Docker/Kafka di repo, berarti sudah jalan?" — Tidak; ada kode ≠ dieksekusi (ME-1, ME-2 BLOCKED).
+
+## Slide 20 — Workshop vs production (1/2): data and platform
+- **Learning objective:** membandingkan implementasi workshop dengan arsitektur production-ready.
+- **Penjelasan:** baris Data, Database, Orchestration, Streaming, Backup dari `known_limitations.md` §10. Kolom tengah = ada di repo (ACTUAL EVIDENCE); kolom kanan = rekomendasi, tidak ada di repo.
+
+## Slide 21 — Workshop vs production (2/2): AI, operations, security
+- **Penjelasan:** baris LLM (REAL_API hanya via OpenRouter, LL-2), Models (tanpa validation set, MP-3), Observability (alert hanya di UI, Grafana anonim Viewer; IN-1, SE-4), Security (`.env`, guard SQL berbasis teks; SE-9, SQ-3), UI.
+
+## Slide 22 — Opportunities: start from the problem, not the model
+- **Learning objective:** menyaring ide penerapan AI dengan tujuh pertanyaan. Semua contoh hipotetis.
+
+## Slide 23 — Final Presentation delivered — and what improves next
+- **Learning objective:** menutup M8; mengumpulkan presentasi, scorecard, feedback.
+
+## Slide 24 — References
+- Rujukan eksternal hanya mendukung prinsip evaluasi. Lihat `M8_Reference_Register.md`.
+
+---
+
+# Template kelompok — `M8_Participant_Final_Presentation_Template.pptx` (13 slide)
+
+Setiap slide bagian memuat: label section `Part n · <nama> · Kerangka §x`, judul placeholder, kotak prompt dalam
+[kurung], pita **EVIDENCE REQUIRED** dengan tag evidence, dan footer `Source: [run_id · evidence file path]`.
+
+| # | Slide | Bagian | Tag evidence | Bukti yang diminta |
+|---|---|---|---|---|
+| 1 | Read first: how to fill this template | panduan (hapus) | — | lima langkah; label IMPLEMENTED / CONCEPTUAL / MOCK |
+| 2 | Read first: label and cite every piece of evidence | panduan (hapus) | empat tag | pola footer run_id + file + field |
+| 3 | [Group name] — [business problem in one line] | Part 1 | EXPECTED OUTPUT | M7 worksheet §1–2 (prediksi) |
+| 4 | End-to-end architecture | Part 2 | ACTUAL EVIDENCE | run_id per kotak IMPLEMENTED; skeleton diagram yang bisa diedit |
+| 5 | Data flow for run [run_id] | Part 3 | ACTUAL EVIDENCE | tabel rekonsiliasi + watermark sebelum/sesudah |
+| 6 | How we built it | Part 4 | ACTUAL EVIDENCE | command + file + modifikasi M7.13 dan buktinya |
+| 7 | Data quality | Part 5 | ACTUAL EVIDENCE | rule gagal, severity, keputusan gate |
+| 8 | AI integration | Part 6 | ACTUAL EVIDENCE | matriks AI-assisted SQL / DETECT / ENRICH / DIAGNOSE; mode |
+| 9 | Monitoring | Part 7 | ACTUAL EVIDENCE | screenshot LIVE/RECORDED; attempt task |
+| 10 | Governance | Part 8 | ACTUAL EVIDENCE | 3 kontrol + 1 celah; `cek.py M6` |
+| 11 | Execution evidence | Part 9 | EXPECTED vs ACTUAL | `checks` scenario JSON; normal + gagal |
+| 12 | Challenges & lessons learned | Part 10–11 | ACTUAL EVIDENCE | error / check gagal per tantangan |
+| 13 | From workshop to production | Part 12 | PROPOSED ONLY | celah nyata (Gap Analysis Part B, `known_limitations.md` §10–11) |

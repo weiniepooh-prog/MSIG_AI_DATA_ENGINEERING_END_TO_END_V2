@@ -1,5 +1,7 @@
 # M7 — Application Walkthrough (Streamlit Demo App)
 
+**Last verified:** 2026-12-13 · terkait slide 10, 28, 30 deck M7 (36 slide) (English dan `_ID`).
+
 **Sumber:** `12_Application/README.md`, `12_Application/app.py`, bukti di `15_Execution_Evidence/12_application/`.
 **Jalankan (dari root proyek):**
 ```bash
@@ -19,30 +21,39 @@ Prasyarat: skema (step02) dan minimal satu full load (step04). Halaman tetap tam
 | Monitoring | metrik, alert, dashboard | exporter 9108 · Prometheus 9090 · Grafana 3000 |
 
 ## 2. Peta halaman → modul → pertanyaan workshop
-| # | Halaman | Modul | Pakai di langkah | Pertanyaan yang dijawab | Role DB |
-|---|---|---|---|---|---|
-| 1 | Overview & Arsitektur | semua | Design | Di mana skenario kami di arsitektur? | monitoring viewer |
-| 2 | Operasi Asuransi (simulasi) | M1 | 1 | Bagaimana data operasional sintetis dibuat? | owner app sintetis (hanya schema `source`) |
-| 3 | Database Explorer & ERD | M1 | 1–2 | Tabel apa dan bagaimana relasinya? | metadata preparer / analyst |
-| 4 | Pipeline & Rekonsiliasi | M1 · M4 | 1, 5, 6 | Run sukses? Watermark? Rekonsiliasi? | monitoring viewer |
-| 5 | SQL Engineering & Plans | M2 | 2 | Query mana yang benar dan mengapa? | `msig_analyst` |
-| 6 | Profiling & Data Quality | M3 | 3 | Aturan mana yang gagal? Keputusan gate? | monitoring viewer |
-| 7 | Anomali & Baseline | M3 | 4A | Batch mana di-flag, oleh detektor apa? | monitoring viewer / governance reviewer |
-| 8 | Klaim Ter-enrich AI | M5 | 4B | Distribusi risiko? Versi model? | `msig_analyst` |
-| 9 | Incident & Human Review | M5 | 4C | Diagnosis apa, mode apa, keputusan siapa? | governance reviewer |
-| 10 | Governance & Audit | M6 | 7 | Klasifikasi, role, audit, registry | governance reviewer |
-| 11 | System Health & Tools | M4 | 6 | Layanan mana UP/DOWN? | — |
-| 12 | Kontrol Skenario Aman | M7 | uji skenario | Injeksi dq_failure, volume_spike, missing_batch, duplicate_surge, late_batch, failure transient/fatal | source sintetis + pipeline |
 
-## 3. Rute walkthrough per skenario (core track)
-| Skenario | Urutan halaman | Yang ditunjukkan |
+Nama halaman mengikuti `12_Application/app.py` (8 section, 22 halaman; diverifikasi 2026-12-13). Kolom "LAB" memberi
+nomor halaman **lama** yang masih dipakai di `17_Praktikum/M7_Workshop/LAB.md`. Slide deck terkait: 30.
+
+| Section → halaman | LAB (lama) | Modul | Dipakai di | Pertanyaan yang dijawab |
+|---|---|---|---|---|
+| A → Overview & Arsitektur | 1 | semua | briefing | Di mana skenario kami di arsitektur? |
+| B → Database Explorer & ERD | 3 | M1 | perjalanan klaim | Tabel apa dan bagaimana relasinya? (read-only) |
+| D → Step 5–13 per Run ID | — | M1–M5 | slide 5–10, Skenario 1–5 | Apa yang terjadi di tiap task untuk satu run_id? |
+| D → Pipeline & Rekonsiliasi | 4 | M1 · M4 | M7.2, M7.3, M7.7, M7.12 | Run sukses? Task timeline? Watermark? Rekonsiliasi? |
+| D → Operasi Asuransi (simulasi) | 2 | M1 | opsional | Bagaimana data sintetis dibuat? (tombol simulasi = **menulis** source) |
+| D → Klaim Ter-enrich AI | 8 | M5 | Skenario 1, E | Distribusi risiko? Versi model? |
+| D → Kontrol Skenario Aman | 12 | M7 | Skenario 2–5 (trainer) | Injeksi dq_failure, volume_spike, missing_batch, duplicate_surge, late_batch; failure transient/fatal — **menulis**, perlu checkbox konfirmasi, dikunci `exclusive` |
+| E → SQL Engineering & Plans | 5 | M2 | lensa M2 (slide 29) | Query mana yang benar dan mengapa? |
+| F → Step 14–15: Incident & Observability | — | M4 · M5 | Skenario 5–6 | Alur incident per run_id |
+| F → Profiling & Data Quality | 6 | M3 | M7.5, Skenario 2 | Rule mana yang gagal? Keputusan gate? Quarantine (agregat)? |
+| F → Anomali & Baseline | 7 | M3 | M7.6, Skenario 3–4 | Batch mana di-flag, oleh detektor apa? late_arrival_rate? |
+| F → Incident & Human Review | 9 | M5 · M6 | M7.9–M7.10, Skenario 6 | Diagnosis apa, mode apa, keputusan siapa? |
+| F → System Health & Tools | 11 | M4 | M7.8 | Layanan mana UP/DOWN? |
+| G → Governance & Audit | 10 | M6 | lensa governance (slide 29) | Klasifikasi, role, audit, registry, llm_interactions |
+| H → Run ID Traceability | — | semua | Demo 1, M7.14 | Semua bukti satu run di satu tempat |
+
+## 3. Rute walkthrough per skenario deck (Jalur Inti)
+
+| Skenario (slide) | Urutan halaman | Yang ditunjukkan |
 |---|---|---|
-| A Normal | 4 → 6 → 8 | run SUCCESS, rekonsiliasi PASS, watermark maju, klaim baru ter-enrich |
-| B DQ failure | 6 → 4 → 9 → 4 | aturan CRITICAL, run BLOCKED, diagnosis (label mode) + review, rerun setelah perbaikan |
-| C Anomaly | 7 → 9 → 4 | flag detektor, review PENDING, run tidak diblokir |
-| D Failure | 4 → 9 → 4 | retry, run FAILED, diagnosis (injeksi dinetralkan), rerun aman |
-| E Enrich | 8 → 10 | distribusi HIGH/MEDIUM/LOW, versi = ACTIVE di registry |
-| F Governance | 10 | role matrix, audit log, masking/pseudonymization demo |
+| 1 Successful run (21–22) | D Step 5–13 → D Pipeline & Rekonsiliasi → D Klaim Ter-enrich AI | 19 task SUCCESS, rekonsiliasi PASS, watermark maju, skor risiko |
+| 2 DQ failure (23–24) | F Profiling & DQ → D Pipeline & Rekonsiliasi → F Incident & Human Review | rule CRITICAL, run BLOCKED, diagnosis berlabel + 3 item review |
+| 3 Late-arriving (25–26) | F Anomali & Baseline → B Database Explorer | late_arrival_rate per batch; is_late_arrival di fact_claim |
+| 4 Batch anomaly (27–28) | F Anomali & Baseline → D Pipeline & Rekonsiliasi | flag detektor, review PENDING, run tetap SUCCESS |
+| 5 Technical failure (29–30) | D Pipeline & Rekonsiliasi (task timeline) → F Step 14–15 | attempt RETRY/SUCCESS; warehouse_publish FAILED; failure path |
+| 6 LLM diagnosis (31–32) | F Incident & Human Review → G Governance & Audit | fakta vs hipotesis, injection flags, llm_interactions |
+| 7 Safe rerun (33–34) | D Pipeline & Rekonsiliasi → H Run ID Traceability | run pemulihan SUCCESS, watermark committed_run_id baru |
 
 ## 4. Kontrol keamanan aplikasi (dari README)
 - Tidak ada input SQL bebas; halaman 5 hanya menjalankan katalog SQL yang sudah direview dengan guard read-only.
@@ -54,7 +65,7 @@ Prasyarat: skema (step02) dan minimal satu full load (step04). Halaman tetap tam
 ## 5. Status pengujian (jujur)
 | Aspek | Status | Bukti |
 |---|---|---|
-| Render setiap halaman (AppTest read-only) | 27 tes lulus | `14_Testing/tests/test_app_pages.py`, `15_Execution_Evidence/12_application/` |
+| Render halaman (AppTest read-only) | lihat `14_Testing/tests/test_app_pages.py` (jumlah tes berubah sejak 12 → 22 halaman; jalankan ulang untuk angka terkini) | `14_Testing/tests/test_app_pages.py`, `15_Execution_Evidence/12_application/` |
 | Screenshot halaman | tersedia (referensi trainer) | `15_Execution_Evidence/12_application/screenshots/` |
 | Aksi tulis (simulasi bisnis, injeksi skenario, approve/reject) | **Terimplementasi, tidak dieksekusi dalam pengujian** | — |
 | Halaman 1 | screenshot referensi menampilkan "Dokumen 01_Architecture belum tersedia" (keterbatasan kecil) | `overview_architecture.png` |
@@ -63,6 +74,6 @@ Prasyarat: skema (step02) dan minimal satu full load (step04). Halaman tetap tam
 | Gejala | Penanganan |
 |---|---|
 | "Query gagal / tabel belum tersedia" | jalankan step02 (schema) dan step04 (full load) |
-| Halaman 11 DOWN | `bash 13_Infrastructure/native/observability.sh start` / `bash 09_Airflow_Orchestration/airflow.sh start` (full track) |
+| F → System Health & Tools DOWN | `bash 13_Infrastructure/native/observability.sh start` / `bash 09_Airflow_Orchestration/airflow.sh start` (full track) |
 | `PSEUDONYM_SALT belum diset` | isi variabel di `.env` (jangan tampilkan nilainya) |
 | Port 8501 terpakai | `lsof -iTCP:8501 -sTCP:LISTEN`, hentikan proses lama |

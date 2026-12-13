@@ -12,7 +12,8 @@ from streamlit.testing.v1 import AppTest
 
 ROOT = Path(__file__).resolve().parents[2]
 VIEWS = sorted((ROOT / "12_Application" / "views").glob("*.py"))
-WRITE_BUTTON_KEYS = {"sim_day", "run_pipe", "anom_review", "hr_decide", "scen_data", "scen_fail"}
+WRITE_BUTTON_KEYS = {"sim_day", "run_pipe", "anom_review", "hr_decide", "scen_data", "scen_fail",
+                     "ec_pipeline_incremental", "ec_governance", "ec_scenario"}
 
 
 @pytest.mark.integration

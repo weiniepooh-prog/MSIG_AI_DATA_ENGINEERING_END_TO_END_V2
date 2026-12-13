@@ -4,6 +4,7 @@ Pemakaian (dari root proyek):
     python 17_Praktikum/cek.py M1            # periksa hasil kerja Anda (folder latihan/)
     python 17_Praktikum/cek.py M1 --kunci    # (trainer) periksa kunci jawaban
     python 17_Praktikum/cek.py semua
+    python 17_Praktikum/cek.py M2 --json out.json   # + hasil terstruktur (dipakai Streamlit)
 
 Status: ✅ LULUS · ❌ GAGAL (ada petunjuk) · ⏭️ LEWATI (tidak berlaku di jalur/OS Anda, mis. Airflow di Windows).
 Pemeriksa hanya MEMBACA database (transaksi read-only / ROLLBACK), kecuali dinyatakan lain.
@@ -169,12 +170,12 @@ def cek_m1(d: Path) -> int:
     try:
         n = q1("SELECT count(*) FROM source.claims")
     except Exception as exc:  # noqa: BLE001
-        lap.error("Koneksi database & schema source", exc, "jalankan 00_Persiapan lalu LAB M1 Langkah 2–3")
+        lap.error("Koneksi database & schema source", exc, "selesaikan 00_Persiapan lalu exercise M1.1 (LAB M1)")
         return lap.ringkas()
-    lap.cek("Data source dimuat", n > 0, f"source.claims = {n:,} baris", "LAB M1 Langkah 3 (step03_load_source_data.py)")
+    lap.cek("Data source dimuat", n > 0, f"source.claims = {n:,} baris", "exercise M1.1 (step03_load_source_data.py)")
     full = qdf("SELECT run_id, status FROM monitoring.pipeline_runs WHERE run_type='FULL' ORDER BY started_at DESC LIMIT 1")
     ok_full = lap.cek("Full load SUCCESS", len(full) and full.status[0] == "SUCCESS",
-                      full.status[0] if len(full) else "belum ada run FULL", "LAB M1 Langkah 4 (step04_full_load.py)")
+                      full.status[0] if len(full) else "belum ada run FULL", "exercise M1.2 (step04_full_load.py)")
     if ok_full:
         rec = qdf("SELECT table_name, status FROM monitoring.reconciliation WHERE run_id = :r", {"r": full.run_id[0]})
         lap.cek("Rekonsiliasi full load PASS semua tabel", len(rec) and (rec.status == "PASS").all(),
@@ -183,10 +184,10 @@ def cek_m1(d: Path) -> int:
                  JOIN monitoring.task_runs t ON t.run_id = r.run_id AND t.task_id = 'incremental_extract' AND t.status = 'SUCCESS'
                  WHERE r.run_type = 'INCREMENTAL' AND r.status = 'SUCCESS' ORDER BY r.started_at""")
     lap.cek("Incremental load SUCCESS dengan data baru", len(inc) and (inc.rows_out > 0).any(),
-            f"{int((inc.rows_out > 0).sum())} run incremental dengan data baru", "LAB M1 Langkah 5 (--simulate 1)")
+            f"{int((inc.rows_out > 0).sum())} run incremental dengan data baru", "exercise M1.3 (step05 --simulate 1)")
     lap.cek("Rerun idempoten (0 baris diekstrak)", len(inc) and (inc.rows_out == 0).any(),
             "ada run dengan 0 baris" if len(inc) and (inc.rows_out == 0).any() else "belum ada",
-            "LAB M1 Langkah 5 (--rerun)")
+            "exercise M1.3 (step05 --rerun)")
     lap.cek("Watermark ter-commit", (q1("SELECT count(*) FROM monitoring.watermarks") or 0) > 0)
 
     # Latihan watermark
@@ -226,7 +227,7 @@ def cek_m1(d: Path) -> int:
         lap.cek("Demo streaming dijalankan (tanpa loss/duplikat)", bool(chk) and all(chk.values()),
                 f"{sum(chk.values())}/{len(chk)} cek")
     else:
-        lap.cek("Demo streaming dijalankan", False, "belum ada hasil", "LAB M1 Langkah 6")
+        lap.cek("Demo streaming dijalankan", False, "belum ada hasil", "exercise M1.3 (run_streaming_demo.py)")
     cek_template(lap, d / "m1_arsitektur.md", "Lembar kerja arsitektur (m1_arsitektur.md)")
     return lap.ringkas()
 
@@ -248,7 +249,7 @@ def cek_m2(d: Path) -> int:
     lap = Laporan("M2 AI-Assisted SQL Engineering")
     meta = ROOT / "05_AI_Assisted_SQL" / "ai_workspace" / "approved_metadata" / "database_schema.json"
     lap.cek("Metadata aman untuk AI sudah diekstrak", file_ada(meta), str(meta.relative_to(ROOT)),
-            "LAB M2 Langkah 1 (step06_extract_metadata.py)")
+            "exercise M2.1 (step06_extract_metadata.py)")
     if file_ada(meta):
         teks = meta.read_text(encoding="utf-8")
         bocor = re.findall(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|\b\d{16}\b", teks)
@@ -331,9 +332,9 @@ def cek_m3(d: Path) -> int:
     """
     lap = Laporan("M3 Data Quality & Anomaly Detection")
     prof = list((ROOT / "06_Data_Quality_Anomaly_Detection/outputs/profiling").glob("*.html"))
-    lap.cek("Laporan YData Profiling dibuat", len(prof) > 0, f"{len(prof)} file HTML", "LAB M3 Langkah 1")
+    lap.cek("Laporan YData Profiling dibuat", len(prof) > 0, f"{len(prof)} file HTML", "exercise M3.1 (step08_profile_data.py)")
     chk = ROOT / "06_Data_Quality_Anomaly_Detection/outputs/dq/data_quality_checklist.md"
-    lap.cek("Data quality checklist dibuat", file_ada(chk), str(chk.relative_to(ROOT)), "LAB M3 Langkah 2 (step10)")
+    lap.cek("Data quality checklist dibuat", file_ada(chk), str(chk.relative_to(ROOT)), "exercise M3.2 (step10_validate_data_quality.py)")
 
     # M3.3 rule baru
     try:
@@ -357,7 +358,7 @@ def cek_m3(d: Path) -> int:
                     "(submission_date - incident_date) dalam hari > 14; konversi dulu dengan pd.to_datetime")
             n_pipe = q1("SELECT count(*) FROM monitoring.dq_results WHERE rule_id = 'CLM_LATE_REPORTING'")
             lap.cek("Latihan M3.3: rule ikut dievaluasi pipeline (monitoring.dq_results)", (n_pipe or 0) > 0,
-                    f"{n_pipe} baris hasil", "LAB M3 Langkah 5: set MSIG_EXTRA_RULES lalu jalankan incremental")
+                    f"{n_pipe} baris hasil", "exercise M3.3 Langkah 4: set MSIG_EXTRA_RULES di .env, lalu jalankan incremental")
     except Exception as exc:  # noqa: BLE001
         lap.error("Latihan M3.3 (m3_rule_baru.py)", exc)
 
@@ -388,9 +389,9 @@ def cek_m3(d: Path) -> int:
     act = qdf("SELECT model_type, model_version FROM governance.model_registry "
               "WHERE model_name = 'batch_anomaly_iforest' AND status = 'ACTIVE'")
     lap.cek("Model anomali (Isolation Forest) dilatih & ACTIVE", len(act) == 1,
-            act.model_version[0] if len(act) else "belum ada", "LAB M3 Langkah 3 (step11 --activate)")
+            act.model_version[0] if len(act) else "belum ada", "exercise M3.5 (step11 --activate)")
     n_res = q1("SELECT count(*) FROM monitoring.anomaly_results")
-    lap.cek("Anomaly inference menghasilkan skor", (n_res or 0) > 0, f"{n_res} baris", "LAB M3 Langkah 4 (step12)")
+    lap.cek("Anomaly inference menghasilkan skor", (n_res or 0) > 0, f"{n_res} baris", "exercise M3.6 (step12_detect_anomaly.py)")
     return lap.ringkas()
 
 
@@ -469,7 +470,7 @@ def cek_m4(d: Path) -> int:
     if http_ok(f"http://127.0.0.1:{port}/metrics"):
         lap.cek("Exporter /metrics aktif", True, f"http://127.0.0.1:{port}/metrics")
     else:
-        lap.lewati("Exporter /metrics", "tidak berjalan (LAB M4 Langkah 3)")
+        lap.lewati("Exporter /metrics", "tidak berjalan (exercise M4.5, Jalur Lengkap)")
     if http_ok("http://127.0.0.1:9090/-/healthy"):
         try:
             tg = http_json("http://127.0.0.1:9090/api/v1/targets")["data"]["activeTargets"]
@@ -485,7 +486,7 @@ def cek_m4(d: Path) -> int:
             if "StaleWarehouseData" in nama:
                 lap.cek("Prometheus: rule StaleWarehouseData dimuat", True)
             else:
-                lap.lewati("Prometheus: rule StaleWarehouseData dimuat", "belum disalin ke alert_rules.yml (LAB M4 Langkah 5, opsional)")
+                lap.lewati("Prometheus: rule StaleWarehouseData dimuat", "belum disalin ke 13_Infrastructure/prometheus/praktikum_rules.yml (exercise M4.5, opsional)")
         except Exception as exc:  # noqa: BLE001
             lap.error("Prometheus API", exc)
     else:
@@ -552,12 +553,12 @@ def cek_m5(d: Path) -> int:
 
     act = qdf("SELECT model_version FROM governance.model_registry WHERE model_name='claim_risk_classifier' AND status='ACTIVE'")
     lap.cek("Model risiko klaim dilatih & ACTIVE", len(act) == 1, act.model_version[0] if len(act) else "belum ada",
-            "LAB M5 Langkah 1 (step13 --activate)")
+            "exercise M5.1 (step13 --activate)")
     n = q1("SELECT count(*) FROM warehouse.fact_claim WHERE claim_risk_score IS NOT NULL")
-    lap.cek("Enrich: klaim punya skor risiko di warehouse", (n or 0) > 0, f"{n:,} klaim", "LAB M5 Langkah 2")
+    lap.cek("Enrich: klaim punya skor risiko di warehouse", (n or 0) > 0, f"{n:,} klaim", "exercise M5.2 (step14_enrich_claim_data.py)")
     inc = qdf("SELECT count(*) AS n FROM monitoring.incidents")
     llm = qdf("SELECT mode, validation_status FROM governance.llm_interactions ORDER BY created_at DESC LIMIT 1")
-    lap.cek("Diagnose: insiden dibuat", inc.n[0] > 0, f"{inc.n[0]} insiden", "LAB M5 Langkah 3 (inject dq_failure)")
+    lap.cek("Diagnose: insiden dibuat", inc.n[0] > 0, f"{inc.n[0]} insiden", "exercise M5.4 (step05 --inject dq_failure)")
     lap.cek("Diagnose: diagnosis LLM tervalidasi", len(llm) and llm.validation_status[0] == "VALID",
             f"mode {llm['mode'][0]}" if len(llm) else "belum ada")
     rv = q1("SELECT count(*) FROM governance.human_review")
@@ -642,7 +643,7 @@ def cek_m6(d: Path) -> int:
         lap.cek("Governance checks (step19) lulus semua", not s["failed"], f"{s['passed']}/{s['total']}",
                 "baca baris FAIL di outputs/governance_checklist_results.md")
     else:
-        lap.cek("Governance checks (step19) dijalankan", False, "belum ada laporan", "LAB M6 Langkah 1")
+        lap.cek("Governance checks (step19) dijalankan", False, "belum ada laporan", "exercise M6.1 (step19_execute_governance_checks.py)")
 
     ada = q1("SELECT count(*) FROM pg_roles WHERE rolname = 'msig_lab_auditor'")
     if lap.cek("Latihan M6.3: role msig_lab_auditor ada", ada == 1, "", "jalankan file SQL dengan jalankan_sql.py"):
@@ -683,7 +684,7 @@ def cek_m7(d: Path) -> int:
     sdir = ROOT / "15_Execution_Evidence/11_scenarios"
     files = sorted(sdir.glob("scenario_*.json"))
     lap.cek("Minimal satu skenario dijalankan", len(files) > 0, ", ".join(f.stem for f in files) or "belum ada",
-            "LAB M7 Langkah 2")
+            "exercise M7.14 (step20_run_end_to_end.py)")
     for f in files:
         data = json.loads(f.read_text())
         checks = data.get("checks", [])
@@ -711,6 +712,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("modul", choices=list(CEK) + ["semua"])
     ap.add_argument("--kunci", action="store_true", help="periksa folder kunci/ (trainer)")
+    ap.add_argument("--json", metavar="FILE", help="tulis juga hasil terstruktur ke FILE (dipakai Streamlit)")
     a = ap.parse_args()
     from msig_de.db import describe_target
     print(f"Target database: {describe_target()}")
@@ -722,6 +724,13 @@ def main() -> None:
             print(f"⏭️  {m}: folder {d.relative_to(ROOT)} tidak ada (paket peserta tidak berisi kunci/)")
             continue
         rc |= CEK[m](d)
+    if a.json:
+        out = Path(a.json)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps({"modul": a.modul, "folder": "kunci" if a.kunci else "latihan",
+                                   "target": describe_target(), "exit_code": rc,
+                                   "laporan": [lp.ke_dict() for lp in _labkit.SEMUA_LAPORAN]},
+                                  indent=2, ensure_ascii=False, default=str), encoding="utf-8")
     sys.exit(rc)
 
 

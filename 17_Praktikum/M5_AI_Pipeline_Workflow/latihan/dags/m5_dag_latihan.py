@@ -1,12 +1,14 @@
 """Latihan M5.5 (Jalur Lengkap: macOS / Linux / Windows-WSL2) — DAG AI-enhanced buatan sendiri.
 
 DAG ini memanggil task pipeline yang SAMA dengan DAG utama (python -m msig_de.pipeline task <id>).
-Tugas: sambungkan 3 peran AI + jalur kegagalan di bagian TODO A–D (LAB.md Langkah 6).
+Tugas: sambungkan 3 peran AI + jalur kegagalan di bagian TODO M5.5-A s.d. M5.5-D (LAB.md › M5.5).
+Label "TODO A/B/C/D" di output cek.py = TODO M5.5-A/B/C/D di file ini.
   Detect  : batch_metrics → anomaly_inference → quality_gate
   Enrich  : setelah gate PASS → claim_risk_classification → enrich → warehouse_publish ...
   Diagnose: bila gate FAIL → quarantine → create_incident → llm_diagnosis → human_review → notify
-Salin file ini ke 09_Airflow_Orchestration/dags/ agar muncul di Airflow UI.
-Cek struktur:  python 17_Praktikum/cek.py M5
+JANGAN ubah: dag_id "msig_lab_m5_ai_pipeline", nama task, fungsi _branch / _tandai, dan jalur yang "sudah jadi".
+Cek struktur (read-only, memakai .venv-airflow):  python 17_Praktikum/cek.py M5
+Menjalankan sungguhan (opsional): salin ke 09_Airflow_Orchestration/dags/ — lihat LAB.md › M5.5 Langkah 4.
 """
 from datetime import datetime
 
@@ -25,8 +27,13 @@ TASKS = ["source_availability", "incremental_extract", "schema_validation", "raw
 def _branch(run_id=None, **_):
     """Callable BranchPythonOperator: kembalikan task_id cabang berikutnya berdasarkan keputusan quality gate."""
     d = gate_decision(run_id)
-    # TODO A: kembalikan "claim_risk_classification" bila d adalah PASS atau PASS_WITH_WARNINGS,
-    #         selain itu kembalikan "quarantine_batch". (Saat ini SELALU lanjut = gate tidak berfungsi!)
+    # TODO M5.5-A (cek.py: "TODO A") — Branch setelah quality gate
+    # Tujuan: hanya batch yang lolos gate boleh lanjut ke Enrich dan publish.
+    # Input: d = keputusan gate dari monitoring.pipeline_runs: "PASS", "PASS_WITH_WARNINGS", "FAIL", atau None.
+    # Expected output: "claim_risk_classification" untuk PASS / PASS_WITH_WARNINGS; "quarantine_batch" untuk
+    #                  keputusan lain, TERMASUK None (tidak diketahui = perlakukan sebagai tidak aman).
+    # Constraint: return harus berupa task_id yang ada di DAG ini. Saat ini SELALU lanjut = gate tidak berfungsi!
+    # Hint: bandingkan d dengan sebuah tuple berisi dua keputusan yang boleh lanjut.
     return "claim_risk_classification"
 
 
@@ -49,11 +56,18 @@ with DAG("msig_lab_m5_ai_pipeline", description="Praktikum M5 — AI-enhanced wo
     init >> t["source_availability"] >> t["incremental_extract"] >> t["schema_validation"] >> t["raw_staging"] \
         >> t["transform"] >> [t["profile"], t["great_expectations"], t["batch_metrics"]]
 
-    # TODO B (Detect): sambungkan batch_metrics → anomaly_inference, lalu [profile, great_expectations,
-    #                  anomaly_inference] → quality_gate → branch
+    # TODO M5.5-B (cek.py: "TODO B") — Detect SEBELUM gate
+    # Tujuan: skor anomali batch ikut menjadi bukti sebelum keputusan gate (anomali tidak memblokir sendiri).
+    # Expected behavior: batch_metrics → anomaly_inference; lalu profile, great_expectations, dan
+    #                    anomaly_inference ketiganya → quality_gate → branch.
+    # Constraint: pakai objek di dict t (mis. t["batch_metrics"]) dan variabel branch; jangan buat task baru.
+    # Hint: operator >> menerima list di sisi kiri untuk fan-in.
 
-    # TODO C (Enrich): branch → claim_risk_classification → enrich → warehouse_publish → refresh_data_marts
-    #                  → reconciliation → commit_watermark → update_metrics → finalize
+    # TODO M5.5-C (cek.py: "TODO C") — Enrich SETELAH gate, watermark PALING AKHIR
+    # Tujuan: risk scoring hanya untuk data valid; watermark baru maju setelah publish + reconciliation sukses.
+    # Expected behavior: branch → claim_risk_classification → enrich → warehouse_publish → refresh_data_marts
+    #                    → reconciliation → commit_watermark → update_metrics → finalize (satu rantai lurus).
+    # Hint: rantai >> boleh dipecah ke baris berikutnya dengan backslash (\) di akhir baris.
 
     # Jalur gate FAIL (Diagnose) — sudah jadi
     blocked = [pipeline_task(n) for n in ("quarantine_batch", "create_incident", "llm_diagnosis", "human_review", "notify")]
@@ -62,7 +76,12 @@ with DAG("msig_lab_m5_ai_pipeline", description="Praktikum M5 — AI-enhanced wo
         a >> b
     blocked[-1] >> _tandai("BLOCKED")
 
-    # TODO D (kegagalan teknis): buat BashOperator task_id="incident_on_failure" dengan
-    #        trigger_rule=TriggerRule.ONE_FAILED yang menjalankan:
-    #        cd "{PROJECT}" && "{PY}" -m msig_de.pipeline task create_incident --run-id {RUN} --error "Airflow task failure"
-    #        Hubungkan SEMUA task jalur utama (init + t.values()) ke task ini, lalu ke _tandai("FAILED").
+    # TODO M5.5-D (cek.py: "TODO D") — Jalur kegagalan teknis (Diagnose saat task crash)
+    # Tujuan: bila SATU task jalur utama gagal (bukan gate FAIL, tapi error teknis), tetap buat insiden.
+    # Expected behavior: BashOperator task_id="incident_on_failure", trigger_rule=TriggerRule.ONE_FAILED,
+    #                    retries=0, menjalankan perintah shell berikut (pola f-string sama seperti _tandai):
+    #                    cd "{PROJECT}" && "{PY}" -m msig_de.pipeline task create_incident --run-id {RUN} --error "Airflow task failure"
+    #                    SEMUA task jalur utama (init dan semua nilai di dict t) → incident_on_failure → _tandai("FAILED").
+    # Constraint: indentasi 4 spasi (di dalam blok with DAG); task_id dan trigger_rule harus persis.
+    # Opsional: sisipkan task llm_diagnosis_on_failure (msig_de.pipeline task llm_diagnosis) di antaranya.
+    # Hint: [init, *t.values()] menghasilkan list semua task utama.

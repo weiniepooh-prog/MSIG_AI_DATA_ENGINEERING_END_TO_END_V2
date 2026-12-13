@@ -192,6 +192,11 @@ def infer(run_id: str, full: bool = False, dates: list | None = None) -> dict:
                 ON CONFLICT (batch_date, detector, model_version) DO UPDATE SET run_id = EXCLUDED.run_id,
                     anomaly_score = EXCLUDED.anomaly_score, threshold = EXCLUDED.threshold,
                     is_anomaly = EXCLUDED.is_anomaly, detected_at = EXCLUDED.detected_at,
-                    review_status = EXCLUDED.review_status, details = EXCLUDED.details"""), rows)
+                    review_status = CASE
+                        WHEN monitoring.anomaly_results.review_status IN ('PENDING_REVIEW', 'NOT_REQUIRED')
+                          OR monitoring.anomaly_results.is_anomaly IS DISTINCT FROM EXCLUDED.is_anomaly
+                        THEN EXCLUDED.review_status
+                        ELSE monitoring.anomaly_results.review_status END,  -- keep a human decision
+                    details = EXCLUDED.details"""), rows)
     return {"scored_dates": int(sel.sum()), "model_version": meta["model_version"] if meta else "NO_ACTIVE_MODEL",
             "rows_out": len(rows), "anomalies": anomalies}

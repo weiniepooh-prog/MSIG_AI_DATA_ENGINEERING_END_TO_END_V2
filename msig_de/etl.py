@@ -112,7 +112,9 @@ def source_availability() -> dict:
 
     Pengecekan awal sebelum extract, memakai role read-only msig_source_reader.
     Raise RuntimeError bila ada tabel di LOAD_ORDER yang tidak ada di schema source. Freshness dihitung
-    dari max(updated_at) source.claims, dalam jam (dibulatkan 2 desimal; 0 bila tabel kosong).
+    dari max(updated_at) source.claims, dalam jam (dibulatkan 2 desimal; 0 bila tabel kosong), lalu
+    dibandingkan dengan config pipeline.freshness_sla_hours. Pelanggaran SLA hanya DILAPORKAN
+    (`freshness_sla_breached`), tidak menggagalkan task: alert Prometheus FreshnessLag yang menindaklanjutinya.
     """
     with role_session("msig_source_reader") as conn:
         present = set(conn.execute(text(
@@ -122,8 +124,11 @@ def source_availability() -> dict:
         lag_h = conn.execute(text("SELECT EXTRACT(EPOCH FROM now() - max(updated_at))/3600 FROM source.claims")).scalar()
     if missing:
         raise RuntimeError(f"Source tables missing: {missing}")
+    sla_h = float(CFG["pipeline"]["freshness_sla_hours"])
+    fresh_h = round(float(lag_h or 0), 2)
     return {"tables_present": len(present), "latest_claim_update": str(latest),
-            "source_freshness_hours": round(float(lag_h or 0), 2)}
+            "source_freshness_hours": fresh_h, "freshness_sla_hours": sla_h,
+            "freshness_sla_breached": fresh_h > sla_h}
 
 
 # ------------------------------------------------------------------------------------------- raw staging

@@ -38,14 +38,14 @@
 
 | Cat. | 1 Insufficient | 3 Competent | 5 Excellent | Evidence required |
 |---|---|---|---|---|
-| **E1** Business relevance | Problem unclear or starts with tools | Clear insurance problem and objective; solution linked to it | Clear problem, expected outcome and why this architecture fits; states what success looks like | M7 worksheet section 1; slide 1 |
-| **E2** Data engineering | Flow wrong or unclear; layers mixed | Correct source → staging → warehouse flow; batch/incremental choice explained | Explains grain, dependencies, watermark/idempotency and trade-offs; marks implemented vs conceptual | Architecture diagram (M1); run history / reconciliation |
-| **E3** SQL & data quality | AI SQL used without checks; no DQ evidence | SQL verified on data; critical rules and gate behaviour explained | Grain and join correctness proven; reconciliation PASS shown; performance claims backed by EXPLAIN or benchmark (no credit for AI suggestions alone) | `m2_sql_dari_ai.sql` + `cek.py M2`; `data_quality_checklist.md`; `dq_results` |
-| **E4** AI integration | AI treated as always right; real and mock not distinguished | DETECT / ENRICH / DIAGNOSE distinguished; inputs, outputs and validation explained; mode stated | Explains when AI is *not* needed; shows an AI error and its control; decision policy separates AI output from action | `scenario_X.json` (`llm_diagnosis`, mode); anomaly / risk outputs; model version |
-| **E5** Reliability & monitoring | No failure handling shown | One failure scenario explained; metrics interpreted | Retry, safe rerun without duplicates, freshness and alerting explained with evidence | Scenario D / B evidence; Grafana / Prometheus; Airflow run status |
-| **E6** Governance & security | Not discussed or claims compliance | Key controls named (privacy, access, secrets, AI output validation, human review) | Controls with evidence **plus** honest remaining risks; no compliance claim | `m6_governance_checklist.md`; `cek.py M6`; governance report |
-| **E7** Prototype & evidence | Claims without evidence; untested shown as passed | Working scenario with expected vs actual and status | Normal and failure cases; group modification verified; limits documented honestly; failed tests analysed | `scenario_X.json`; `cek.py M7`; screenshots / logs labelled live vs recorded |
-| **E8** Communication | Over time; cannot answer questions | On time; clear storyline; answers most questions | Concise evidence-based story; precise answers; practical recommendations | Observation during session |
+| **E1** Business relevance | Problem unclear or starts with tools | Clear insurance problem and objective; solution linked to it | Clear problem, expected outcome and why this architecture fits; states what success looks like | M7 worksheet section 1; template Part 1 |
+| **E2** Data engineering | Flow wrong or unclear; layers mixed | Correct source → staging → warehouse flow; batch/incremental choice explained | Explains grain, dependencies, watermark/idempotency and trade-offs; marks implemented vs conceptual | Architecture diagram (M1); run history / reconciliation — template Parts 2–3 |
+| **E3** SQL & data quality | AI SQL used without checks; no DQ evidence | SQL verified on data; critical rules and gate behaviour explained | Grain and join correctness proven; reconciliation PASS shown; performance claims backed by EXPLAIN or benchmark (no credit for AI suggestions alone) | `m2_sql_dari_ai.sql` + `cek.py M2`; `data_quality_checklist.md`; `dq_results` — template Parts 4–5 |
+| **E4** AI integration | AI treated as always right; real and mock not distinguished | DETECT / ENRICH / DIAGNOSE distinguished; inputs, outputs and validation explained; mode stated | Explains when AI is *not* needed; shows an AI error and its control; decision policy separates AI output from action | `scenario_X.json` (`llm_diagnosis`, mode); anomaly / risk outputs; model version — template Part 6 |
+| **E5** Reliability & monitoring | No failure handling shown | One failure scenario explained; metrics interpreted | Retry, safe rerun without duplicates, freshness and alerting explained with evidence | Scenario D / B evidence; Grafana / Prometheus; Airflow run status — template Part 7 |
+| **E6** Governance & security | Not discussed or claims compliance | Key controls named (privacy, access, secrets, AI output validation, human review) | Controls with evidence **plus** honest remaining risks; no compliance claim | `m6_governance_checklist.md`; `cek.py M6`; governance report — template Part 8 |
+| **E7** Prototype & evidence | Claims without evidence; untested shown as passed | Working scenario with expected vs actual and status | Normal and failure cases; group modification verified; limits documented honestly; failed tests analysed | `scenario_X.json`; `cek.py M7`; screenshots / logs labelled live vs recorded — template Parts 9–11 |
+| **E8** Communication | Over time; cannot answer questions | On time; clear storyline; answers most questions | Concise evidence-based story; precise answers; practical recommendations | Observation during session; Part 12 recommendations labelled PROPOSED |
 
 Score 2 sits between 1 and 3, and score 4 sits between 3 and 5.
 
@@ -92,3 +92,17 @@ Score 2 sits between 1 and 3, and score 4 sits between 3 and 5.
 | Communication | 10% | E8 |
 
 The LAB rubric puts more weight on governance and evidence. The rubric proposed here spreads the technical weight across data engineering, SQL/DQ and reliability.
+
+## 7. Deductions that always apply (LAB.md M8.5)
+
+These apply under **either** rubric (E1–E8 or the LAB 6-criterion rubric). They are shown to participants on trainer deck slide 15.
+
+| Deduction (LAB.md M8.5) | Most affected category | What the group should do instead |
+|---|---|---|
+| Claiming a conceptual component (e.g. Cloud Composer) as already running | E2, E6, E7 | Label it CONCEPTUAL ONLY or PROPOSED |
+| Not stating the LLM mode | E4 | State `llm.mode` (REAL_API or OFFLINE_MOCK) from `scenario_<X>.json` |
+| Presenting numbers from the LAB or answer key as the group's own results | E7 | Cite the group's own `run_id` and evidence file; label LAB numbers as EXPECTED OUTPUT |
+
+## 8. Mapping to the 12-part template
+
+The participant template (`M8_Participant_Final_Presentation_Template.pptx`, 13 slides) follows the 12 parts on trainer slides 5–6: Part 1 → E1; Parts 2–3 → E2; Parts 4–5 → E3; Part 6 → E4; Part 7 → E5; Part 8 → E6; Parts 9–11 → E7; delivery and Part 12 → E8. The *EVIDENCE REQUIRED* chip on each slide names the evidence listed in §3.

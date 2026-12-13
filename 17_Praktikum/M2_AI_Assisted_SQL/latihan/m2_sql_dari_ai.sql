@@ -1,6 +1,16 @@
 -- Latihan M2.2 — SQL yang ditulis oleh asisten AI (Claude / ChatGPT / Copilot / Gemini, bebas).
 -- Pertanyaan bisnis: "Untuk klaim yang diajukan (submission) pada tahun 2026: jumlah klaim dan total claimed_amount
 --                     per product_line." Kolom output WAJIB bernama: product_line, claim_count, total_claimed
--- Ikuti LAB.md Langkah 2: beri AI HANYA metadata yang sudah disanitasi, lalu tempel SQL jawabannya di bawah.
--- TODO: hapus baris ini dan tempel SQL dari AI (satu statement SELECT).
+-- Ikuti LAB.md exercise M2.2: beri AI HANYA isi latihan/m2_prompt_siap_tempel.md (metadata yang sudah disanitasi).
+--
+-- TODO M2.2-01
+-- Tujuan: menempel SQL buatan AI dan membuktikannya benar dengan perhitungan independen.
+-- Input: jawaban AI atas prompt dari buat_prompt.py.
+-- Expected behavior: satu statement SELECT; schema warehouse saja; tanpa kolom PII.
+-- Expected output: 1 baris per product_line dengan kolom product_line, claim_count, total_claimed.
+-- Constraint: jangan menulis ulang jawaban AI dengan tangan sebelum dicek; bila cek.py FAIL, minta AI
+--             memperbaiki dengan menyebut pesan error/petunjuknya, lalu catat apa yang diperbaiki.
+-- Hint: tes tampilan hasil dengan  python 17_Praktikum/jalankan_sql.py <file ini> --tampil
+--       lalu validasi dengan       python 17_Praktikum/cek.py M2
+-- Ganti "SELECT 1;" di bawah dengan SQL dari AI, lalu hapus blok TODO ini.
 SELECT 1;

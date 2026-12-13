@@ -79,3 +79,61 @@ def test_confusion_metrics():
     """Memastikan perhitungan confusion matrix (tp, fp, fn, tn) dan F1 benar pada contoh kecil yang diketahui jawabannya."""
     m = confusion(pd.Series([True, True, False, False]), pd.Series([True, False, True, False]))
     assert (m["tp"], m["fp"], m["fn"], m["tn"]) == (1, 1, 1, 1) and m["f1"] == 0.5
+
+
+def test_offline_mock_reads_log_for_technical_failures(monkeypatch):
+    """Memastikan OFFLINE_MOCK membaca log excerpt tersanitasi: kegagalan izin (gate PASS) didiagnosis sebagai
+    grant drift, BUKAN masalah data quality. Versi lama selalu menyalahkan DQ karena log sudah dibuang
+    sebelum mock membaca dan kata 'fail' cocok dengan nama key evidence."""
+    monkeypatch.setenv("LLM_MODE", "OFFLINE_MOCK")
+    rec = diagnose({"run_id": "t", "failed_task": "warehouse_publish", "gate": {"decision": "PASS"},
+                    "failed_dq_rules": [], "log_excerpt": "permission denied for table warehouse.fact_claim"})
+    hyps = [c["hypothesis"] for c in rec["parsed_output"]["possible_root_causes"]]
+    assert any("privilege" in h for h in hyps)
+    assert not any("data-quality" in h for h in hyps)
+    assert rec["parsed_output"]["severity"] == "HIGH"
+
+
+def test_offline_mock_gate_fail_is_dq(monkeypatch):
+    """Memastikan gate FAIL tetap didiagnosis sebagai masalah data quality dengan severity CRITICAL."""
+    monkeypatch.setenv("LLM_MODE", "OFFLINE_MOCK")
+    rec = diagnose({"run_id": "t", "failed_task": "quality_gate",
+                    "gate": {"decision": "FAIL", "critical_rules": ["CLM_AMOUNT_POSITIVE"]}, "log_excerpt": ""})
+    hyps = [c["hypothesis"] for c in rec["parsed_output"]["possible_root_causes"]]
+    assert any("data-quality" in h for h in hyps)
+    assert rec["parsed_output"]["severity"] == "CRITICAL"
+
+
+def test_gate_respects_block_on(monkeypatch):
+    """Memastikan decide_gate memakai config data_quality.block_on (sebelumnya CRITICAL di-hardcode).
+    Tidak butuh DB: role_session dan pembacaan hasil GX di-monkeypatch."""
+    from contextlib import contextmanager
+
+    from msig_de import quality
+
+    @contextmanager
+    def fake_session(_role):
+        yield None
+    monkeypatch.setattr(quality, "role_session", fake_session)
+    monkeypatch.setattr(quality.pd, "read_sql", lambda *a, **k: pd.DataFrame(
+        columns=["rule_id", "severity", "passed", "failed_rows"]))
+    results = [{"rule_id": "R_ERR", "severity": "ERROR", "passed": False},
+               {"rule_id": "R_OK", "severity": "CRITICAL", "passed": True}]
+    assert quality.decide_gate("t", results, 1)["decision"] == "PASS_WITH_WARNINGS"
+    monkeypatch.setitem(quality.CFG["data_quality"], "block_on", ["CRITICAL", "ERROR"])
+    g = quality.decide_gate("t", results, 1)
+    assert g["decision"] == "FAIL" and g["critical_rules"] == ["R_ERR"] and g["error_rules_quarantined"] == []
+
+
+def test_anomaly_features_come_from_config():
+    """Memastikan fitur Isolation Forest dibaca dari config (anomaly.isolation_forest.features)."""
+    from msig_de.anomaly import IF_FEATURES
+    from msig_de.config import CFG
+    assert IF_FEATURES == CFG["anomaly"]["isolation_forest"]["features"]
+
+
+def test_review_decision_rejects_unknown_value():
+    """Memastikan apply_review_decision menolak keputusan selain APPROVED/REJECTED sebelum menyentuh DB."""
+    from msig_de.incidents import apply_review_decision
+    with pytest.raises(ValueError):
+        apply_review_decision(1, "MAYBE", "trainer")

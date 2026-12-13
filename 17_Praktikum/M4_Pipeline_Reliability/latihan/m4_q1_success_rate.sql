@@ -1,5 +1,14 @@
--- Latihan M4.2a — Reliability: success rate per jenis run (dijalankan sebagai msig_monitoring_viewer).
--- Output WAJIB: run_type, total_run, run_sukses, success_rate_pct (persen, 1 desimal). Urut berdasarkan run_type.
+-- Latihan M4.2a — Reliability: success rate per jenis run (dijalankan cek.py sebagai msig_monitoring_viewer, read-only).
+-- Pertanyaan on-call: "Seberapa sering run kita sukses, dipisah FULL vs INCREMENTAL?"
 -- Tabel: monitoring.pipeline_runs (kolom run_type, status: SUCCESS | FAILED | BLOCKED | RUNNING)
--- TODO: tulis query-nya di bawah (ganti SELECT 1). Hapus baris TODO ini.
+--
+-- TODO M4.2-01
+-- Tujuan: hitung jumlah run, jumlah run sukses, dan persentase sukses per run_type.
+-- Input: monitoring.pipeline_runs.
+-- Expected behavior: satu baris per run_type; success_rate_pct = 100 x run_sukses / total_run, dibulatkan 1 desimal.
+-- Expected output: kolom WAJIB (nama & urutan) run_type, total_run, run_sukses, success_rate_pct; urut run_type naik.
+-- Constraint: hanya SELECT (tidak boleh INSERT/UPDATE/DDL); pembagian tidak boleh error bila total 0;
+--             hati-hati pembagian bilangan bulat (integer division) menghasilkan 0.
+-- Hint: hitung subset baris SUCCESS di dalam agregasi yang sama (lihat LAB.md Hint 1–3).
+-- Ganti SELECT 1 di bawah dengan query Anda, lalu hapus seluruh blok TODO ini.
 SELECT 1;

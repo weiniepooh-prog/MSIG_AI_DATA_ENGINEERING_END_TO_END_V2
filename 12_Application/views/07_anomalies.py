@@ -54,7 +54,10 @@ reg = safe_df("SELECT model_name, model_version, status, trained_at, activated_a
 if reg is not None and not reg.empty:
     st.dataframe(reg, hide_index=True, width="stretch")
 ev = read_json("06_Data_Quality_Anomaly_Detection/outputs/anomaly/anomaly_model_evaluation.json")
-if ev:
+from learning.auth import is_trainer  # noqa: E402
+if ev and not is_trainer():
+    st.caption("🔒 Evaluasi detector vs ground truth (trainer_only) hanya di Trainer Mode.")
+if ev and is_trainer():
     rows = [{"detector": k, **{f"test_{m}": v["test_period"][m] for m in ("precision", "recall", "f1")},
              **{f"full_{m}": v["full_period"][m] for m in ("precision", "recall", "f1")},
              "drift_days_flagged": v.get("gradual_drift_days_flagged")}

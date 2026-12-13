@@ -1,0 +1,23 @@
+# pytest summary — dibuat ulang 2026-12-12 08:40 WIB (data sintetis; LLM_MODE dipaksa OFFLINE_MOCK oleh conftest.py)
+# Full suite (107 test, termasuk 50 test integration yang MENULIS data sintetis ke DB) TIDAK dijalankan ulang di sini.
+# Bukti full suite terakhir: pytest_full_after_praktikum.log (2026-12-03, 107 titik '.', rc=0 = 107 passed).
+
+$ .venv/bin/python -m pytest 14_Testing/tests --collect-only -q -p no:cacheprovider
+14_Testing/tests/test_airflow_dags.py: 2
+14_Testing/tests/test_app_pages.py: 27
+14_Testing/tests/test_docker_compose_static.py: 7
+14_Testing/tests/test_integration_pipeline.py: 8
+14_Testing/tests/test_sql_correctness.py: 16
+14_Testing/tests/test_sql_secure_metadata.py: 7
+14_Testing/tests/test_streaming_debezium_parser.py: 4
+14_Testing/tests/test_streaming_local_log.py: 6
+14_Testing/tests/test_unit_ai.py: 6
+14_Testing/tests/test_unit_praktikum_fixes.py: 12
+14_Testing/tests/test_unit_schema_dq.py: 4
+14_Testing/tests/test_unit_security.py: 4
+14_Testing/tests/test_unit_synthetic.py: 4
+TOTAL collected: 107
+
+$ .venv/bin/python -m pytest 14_Testing/tests -p no:warnings -p no:cacheprovider -m "not integration"
+.........................................................                [100%]
+57 passed, 50 deselected in 2.30s

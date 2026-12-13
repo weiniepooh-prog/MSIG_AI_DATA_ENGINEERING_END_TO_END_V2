@@ -1,4 +1,16 @@
-# KUNCI M4.3 — 26 jam = 26 * 3600 = 93600 detik. `for: 10m` mencegah alert "berkedip" (flapping).
+# KUNCI M4.3 — alert StaleWarehouseData.
+# Mengapa benar : metrik msig_watermark_age_seconds benar-benar diekspor msig_de/exporter.py (satu seri per tabel,
+#                 label `table`); 26 jam = 26 * 3600 = 93600 detik; severity warning; field alert/expr/for/labels/
+#                 annotations lengkap sehingga lolos `promtool check rules` dan pemeriksaan cek.py.
+# Cara kerja    : Prometheus mengevaluasi expr setiap evaluation_interval (15s). Seri yang > 93600 masuk status
+#                 PENDING; bila bertahan 10 menit (`for: 10m`) menjadi FIRING. `for` mencegah alert berkedip (flapping).
+# Alasan        : pipeline harian + toleransi 2 jam; warning (bukan critical) karena data masih ada, hanya terlambat,
+#                 dan alert critical PipelineRunFailed sudah menangkap kegagalan run itu sendiri.
+# Kesalahan umum: menulis "> 26" (dibaca sebagai 26 detik) atau "> 26h" (cek.py hanya membaca angka/perkalian); memakai
+#                 msig_watermark_source_lag_seconds (itu lag terhadap source, dipakai alert FreshnessLag yang sudah ada);
+#                 severity "Warning" huruf besar (cek.py hanya menerima warning|critical); menghapus `for`.
+# Alternatif    : expr: msig_watermark_age_seconds > 93600 (angka langsung) — sama valid.
+#                 max(msig_watermark_age_seconds) > 93600 juga mendeteksi kondisi, tetapi label `table` hilang dari alert.
 groups:
   - name: msig_praktikum
     rules:

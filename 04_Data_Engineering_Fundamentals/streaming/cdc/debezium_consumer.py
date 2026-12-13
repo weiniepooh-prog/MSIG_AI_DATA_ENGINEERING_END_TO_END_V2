@@ -106,7 +106,8 @@ def run_kafka() -> None:  # pragma: no cover — needs Kafka + Debezium (docker 
     Offset di-commit per pesan SETELAH apply (at-least-once). Butuh broker + Debezium; tidak dijalankan di sini.
     """
     from confluent_kafka import Consumer
-    c = Consumer({"bootstrap.servers": os.getenv("KAFKA_BOOTSTRAP", "localhost:9092"), "group.id": "msig-cdc-mirror",
+    # Default host: listener HOST compose di localhost:29092; di dalam jaringan docker pakai env KAFKA_BOOTSTRAP=kafka:9092.
+    c = Consumer({"bootstrap.servers": os.getenv("KAFKA_BOOTSTRAP", "localhost:29092"), "group.id": "msig-cdc-mirror",
                   "enable.auto.commit": False, "auto.offset.reset": "earliest"})
     c.subscribe(["msigcdc.source.claims"])
     mirror = {}

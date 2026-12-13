@@ -7,10 +7,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import json  # noqa: E402
 
 import streamlit as st  # noqa: E402
-from sqlalchemy import text  # noqa: E402
 
 from app_common import confirm_button, page_header, query, safe_df  # noqa: E402
-from msig_de.db import role_session  # noqa: E402
 
 page_header("Incident & Human Review", "Diagnosis LLM hanya berbasis evidence yang sudah disanitasi. "
             "Hipotesis ≠ fakta. Tidak ada remediasi otomatis.")
@@ -59,13 +57,13 @@ if hr is not None and not hr.empty:
         dec = st.radio("Keputusan", ["APPROVED", "REJECTED"], horizontal=True)
         reviewer = st.text_input("Reviewer", "trainer")
         notes = st.text_area("Catatan keputusan", "")
+        st.caption("Item INCIDENT: APPROVED menutup incident (RESOLVED), REJECTED membukanya kembali (OPEN). "
+                   "Item lain hanya mencatat keputusan + audit; remediation data tetap dilakukan manusia.")
         if confirm_button("Simpan keputusan", "hr_decide"):
-            with role_session("msig_governance_reviewer") as conn:
-                conn.execute(text("UPDATE governance.human_review SET status = :s, reviewer = :rv, decision_notes = :n, "
-                                  "decided_at = now() WHERE review_id = :i"),
-                             {"s": dec, "rv": reviewer, "n": notes, "i": int(rid)})
-                conn.execute(text("INSERT INTO governance.audit_log (actor, db_role, action, object_name, outcome, details) "
-                                  "VALUES (:a, current_user, 'HUMAN_REVIEW_DECISION', :o, 'ALLOWED', CAST(:d AS JSONB))"),
-                             {"a": reviewer, "o": f"human_review:{rid}", "d": json.dumps({"decision": dec})})
-            query.clear()
-            st.success("Keputusan tersimpan + audit log.")
+            from msig_de.incidents import apply_review_decision
+            try:
+                res = apply_review_decision(int(rid), dec, reviewer, notes)
+                query.clear()
+                st.success(f"Keputusan tersimpan + audit log. Status incident: {res['incident_status'] or '-'}")
+            except ValueError as exc:
+                st.error(str(exc))

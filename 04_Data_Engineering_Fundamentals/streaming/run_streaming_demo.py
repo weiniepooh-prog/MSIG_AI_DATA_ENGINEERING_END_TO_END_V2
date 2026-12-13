@@ -50,6 +50,25 @@ def reset(engine, topics: list[str]) -> None:
         c.execute(text("DELETE FROM staging.stream_outbox_relay_progress WHERE relay_name = 'outbox_to_stream'"))
 
 
+def drain(cons, max_records: int = 1000) -> dict:
+    """Panggil cons.poll() berulang sampai tidak ada record baru, lalu jumlahkan statistiknya.
+
+    Satu poll hanya membaca maks. `max_records` per partition. Outbox terus bertambah setiap kali simulator
+    menambah hari bisnis (ribuan event), jadi satu poll saja tidak cukup untuk sampai ke ujung log — record
+    invalid/poison di akhir log tidak akan pernah terbaca dan cek DLQ gagal. Consumer sungguhan juga bekerja
+    begini: poll terus dalam loop.
+    """
+    total = {"read": 0, "inserted": 0, "duplicates_skipped": 0, "dead_lettered": 0, "committed": {}, "polls": 0}
+    while True:
+        s = cons.poll(max_records)
+        total["polls"] += 1
+        for k in ("read", "inserted", "duplicates_skipped", "dead_lettered"):
+            total[k] += s[k]
+        total["committed"].update(s["committed"])
+        if s["read"] == 0:                       # sudah di ujung semua partition
+            return total
+
+
 def rows(engine, topic: str) -> int:
     """Hitung jumlah baris di staging.stream_claim_events untuk satu topic."""
     with engine.connect() as c:
@@ -163,11 +182,11 @@ def main() -> None:
     except SimulatedCrash as exc:
         res["crash"] = {"error": str(exc), "rows_after_crash": rows(engine, TOPIC),
                         "committed_offsets_after_crash": {p: cons.committed(p) for p in range(log.partitions)}}
-    restart = cons.poll(1000)
+    restart = drain(cons)                       # baca sampai habis (log bisa > 1000 record/partition)
     res["restart_after_crash"] = {**restart, "rows": rows(engine, TOPIC)}
     # 6) replay from earliest
     cons.seek("earliest")
-    replay = cons.poll(1000)
+    replay = drain(cons)
     res["replay_from_earliest"] = {**replay, "rows": rows(engine, TOPIC)}
     with engine.connect() as c:
         res["schema_versions_in_sink"] = dict(c.execute(text(

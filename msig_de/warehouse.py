@@ -206,8 +206,11 @@ RECON_TABLES = {"customers": ("dim_customer", "customer_id", None),
 
 
 def reconcile(run_id: str) -> dict:
-    """Per-run invariant: extracted = published + quarantined + duplicates (+ amount check).
+    """Per-run invariant (4 tables in RECON_TABLES): staged = distinct raw PKs, published = staged - quarantined
+    - duplicates, and published amount = valid staged amount.
 
+    Catatan: `source_count` (rows_extracted dari watermark_pending) disimpan untuk audit tetapi TIDAK ikut
+    dibandingkan; baris dengan PK NULL dibuang di transform sehingga tidak terhitung di sini.
     Per tabel di RECON_TABLES (role msig_publisher): PASS bila distinct PK di raw = jumlah staged, published
     (baris warehouse dengan loaded_run_id = run ini) = staged - quarantined - dups, dan selisih amount < 0.01.
     Hasil menggantikan baris run ini di monitoring.reconciliation; ada FAIL → RuntimeError (watermark tertahan).

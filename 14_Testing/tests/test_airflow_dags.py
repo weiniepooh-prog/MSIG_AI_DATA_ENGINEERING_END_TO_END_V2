@@ -61,3 +61,17 @@ def test_main_dag_structure(bag):
     assert d["rules"]["incident_on_failure"] == "one_failed"
     assert "all_done" not in {d["rules"][t] for t in ("finalize", "mark_run_failed", "mark_run_blocked")}
     assert {"profile", "great_expectations", "batch_metrics"} <= set(d["down"]["transform"])   # parallel branch
+
+
+def test_no_retry_sets_in_sync():
+    """Memastikan daftar task tanpa retry di DAG (msig_common.NO_RETRY_TASKS) sama dengan pipeline.NO_RETRY.
+    Dibaca sebagai teks agar tidak butuh venv Airflow; bila berbeda, Airflow bisa me-retry task yang mengubah
+    state penting (gate, publish, rekonsiliasi, watermark)."""
+    import ast
+    import re
+
+    from msig_de.pipeline import NO_RETRY
+    src = (Path(__file__).resolve().parents[2] / "09_Airflow_Orchestration" / "dags" / "msig_common.py").read_text()
+    m = re.search(r"^NO_RETRY_TASKS = (\{.*?\})$", src, re.M)
+    assert m, "NO_RETRY_TASKS tidak ditemukan di msig_common.py"
+    assert ast.literal_eval(m.group(1)) == NO_RETRY

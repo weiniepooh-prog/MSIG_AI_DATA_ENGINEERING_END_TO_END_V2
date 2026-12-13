@@ -1,100 +1,94 @@
 # M8 — Presentation Quality Assurance
 
-**QA date:** 3 December 2026
+**Tanggal QA:** 13 Desember 2026 (revisi; QA sebelumnya 3 Des 2026 untuk deck 15 + 8 slide).
 
-**Files checked**
-- `M8_Presentation_and_Discussion_MSIG.pptx` — 15 slides: 14 CORE + 1 optional references
-- `M8_Participant_Final_Presentation_Template.pptx` — 8 slides
-- `M8_Participant_Evaluation_Scorecard.xlsx`
+**File yang diperiksa**
 
-## 1. Count and duration
+| File | Slide | Keterangan |
+|---|---:|---|
+| `M8_Presentation_and_Discussion_MSIG.pptx` | 24 (dari 15) | Deck trainer; dibangun dari `build/baseline/` oleh `build/build_M8.py` |
+| `M8_Presentation_and_Discussion_MSIG_ID.pptx` | 24 | Versi Bahasa Indonesia (`build/id_translations.json`, 447 entri, 0 paragraf belum diterjemahkan) |
+| `M8_Participant_Final_Presentation_Template.pptx` | 13 (dari 8) | Template kelompok: 2 slide panduan + 11 slide untuk 12 bagian |
+| `M8_Participant_Final_Presentation_Template_ID.pptx` | 13 | Versi Bahasa Indonesia (`build/id_translations_template.json`, 173 entri, 0 belum diterjemahkan) |
+| `M8_Participant_Evaluation_Scorecard.xlsx` | — | Diperiksa read-only oleh `check_scorecard()`: kategori E1–E8 dan bobot identik dengan rubrik → **tidak diubah** |
 
-| Check | Result |
+Perintah build: `python3 18_M8_Presentation/build/build_M8.py`. Skrip hanya membaca baseline dan file sumber; tidak menulis DB.
+
+## 1. Jumlah slide dan durasi
+
+| Cek | Hasil |
 |---|---|
-| Trainer deck in the preferred 10–15 range, max 50 | ✓ 15 |
-| Participant template ≈ 6–8 slides | ✓ 8 |
-| 90-minute plan | ✓ Briefing 10 (slides 1–9) + presentations 40 + questions 20 (slide 10) + feedback 15 (slides 11–13) + close 5 (slide 14) = 90 |
-| Wrap-up session kept separate | ✓ Slides 3, 13 and 14 and the guide name 16.15–17.00 as a separate session |
-| Schedules for 4 / 5 / 6 / 7+ groups and a contingency plan | ✓ Slide 3 + guide §3, §5 |
+| Deck trainer ≤ 50 slide | ✓ 24 (23 CORE + 1 referensi opsional) |
+| Rencana 90 menit | ✓ Briefing 10 (slide 1–15) + presentasi kelompok 40 (template) + pertanyaan 20 (16–17) + feedback & produksi 15 (18–22) + penutup 5 (23) |
+| Jadwal per jumlah kelompok | ✓ Slide 4 mengikuti LAB.md M8.4 (4 kelompok 10+5; 5–6 kelompok 7+3–5; 7+ kelompok 5 menit) |
+| Wrap-up (16.15–17.00) terpisah | ✓ Slide 23 dan Trainer Guide |
 
-## 2. Curriculum alignment
+## 2. Isi wajib (spec §9 M8)
 
-- **Official syllabus:** "Share results and receive feedback". **Official output:** Final Presentation. Both are preserved on the cover, slide 3 and slide 14.
-- **Storyline order:**
-  1. Problem
-  2. Solution and architecture
-  3. Demonstration
-  4. AI
-  5. Evidence
-  6. Evaluation
-  7. Questions
-  8. Feedback
-  9. Production gap
-  10. Opportunities
-  11. Close and hand-over to Wrap-up
-- **Six activities covered:** EXPLAIN, DEMONSTRATE, VALIDATE, EVALUATE, DISCUSS, IMPROVE.
-- **No repeated lectures:** M1–M6 are not re-taught. Content is limited to evaluation and discussion.
-
-## 3. Assessment quality
-
-| Check | Result |
+| Persyaratan | Lokasi |
 |---|---|
-| Weights total 100% | ✓ The workbook checks this (`Weights!C14` shows "OK") |
-| Illustrative calculation | ✓ 0.40 + 0.60 + 0.75 + 0.80 + 0.40 + 0.40 + 0.75 + 0.20 = **4.30**. Matches the deck, the rubric document and the workbook "Guide" sheet (computed by formula) |
-| Workbook formulas | ✓ 52 formulas, 0 errors (LibreOffice recalculation) |
-| Final score shows only when all 8 scores exist | ✓ Tested on a copy: 8 scores → 4.30 "Meets target"; 7 scores → blank |
-| Score input validation | ✓ Whole numbers 1–5 with an error message; drop-down lists for execution status, category, priority and point type |
-| No fabricated participant scores | ✓ All scorecard inputs are blank; the illustrative example appears only on the Guide sheet, labelled ILLUSTRATIVE |
-| Reference vs participant achievement kept apart | ✓ Slide 2 warning; "TRAINER REFERENCE" badges on slide 5; fairness rules in the rubric §5 |
-| Rubric source stated honestly | ✓ Weights are labelled as the proposed instructional rubric from the master prompt, not an external framework |
-| Official rubric precedence | ⚠ `LAB.md` contains a 6-criterion rubric (15/25/20/20/10/10). The trainer must pick one before the session. Mapping is in rubric §6 |
-| ≥ 4.0 target | ⚠ Not found in the provided syllabus or project. Shown as "to be confirmed"; editable cell `Weights!C16` |
+| Struktur presentasi 12 bagian (business problem … production recommendations) | Trainer slide 5–6 (kolom: What to show, Evidence required, Kerangka); template T-3 sampai T-13 |
+| Prompt per bagian + chip *EVIDENCE REQUIRED* | Setiap slide template: chip EVIDENCE REQUIRED + chip ACTUAL EVIDENCE / EXPECTED OUTPUT / PROPOSED ONLY |
+| Pembedaan ACTUAL EVIDENCE vs EXPECTED OUTPUT, serta cara mengutip run_id / file evidence | Trainer slide 10; template T-2 (pola footer Source dengan run_id + path evidence); T-11 (prediksi vs aktual) |
+| Kriteria evaluasi konsisten dengan rubrik | Trainer slide 13–15 = `M8_Technical_Assessment_Rubric.md` §1, §3, §7; scorecard dicek otomatis |
+| Pertanyaan diskusi khusus peserta | Trainer slide 16–17 (12 pertanyaan). Arah jawaban hanya ada di Trainer Guide §6 dan Question Bank §10 (trainer only) |
+| Workshop vs production berbasis `known_limitations.md` | Trainer slide 19 (lima label §1) dan 20–21 (ID limitation per baris; kolom produksi berlabel PROPOSED) |
 
-## 4. Project consistency (facts and their sources)
+## 3. Kebocoran kunci jawaban
 
-| Fact | Source |
-|---|---|
-| 39/39 scenario expectations; 107 tests passed; praktikum 89/89 (macOS) | `PROJECT_STATUS.md` |
-| Scenario B 9/9; per-scenario timings | `scenario_summary.md` (B = 138.2 s with REAL_API LLM; LAB clean-environment run 1.4 s) |
-| IF F1 0.333 vs robust baseline 0.889; risk ROC-AUC ≈ 0.67; LLM latency 36–135 s; no HA, TLS or Alertmanager receiver | `known_limitations.md` |
-| REAL_API executed (B, D, Airflow); Anthropic provider not executed; mock labelled; Composer illustrative; Supabase blocked; Kafka/Docker blocked; Streamlit write actions not executed | `PROJECT_STATUS.md` |
-| 12 Streamlit pages; commands | `12_Application/README.md`, `M7 LAB.md` |
-| Screenshots | Real files from `15_Execution_Evidence`, labelled TRAINER REFERENCE; no secrets visible (checked visually) |
+- Speaker notes ikut paket peserta. Notes lama slide 6, 7, 10, 12 dan 13 berisi arah jawaban, sehingga dipindah ke Trainer Guide §6.
+- Notes baru hanya berisi tujuan, cara fasilitasi, durasi dan pertanyaan. Arah jawaban ada di file `*Trainer*` / `*Question_Bank*`, yang dikecualikan dari paket peserta.
+- File yang ikut paket (Storyboard, Rubric, Gap Analysis, Reference Register, Concept-to-Practicum Mapping) tidak berisi kunci jawaban.
 
-**Participant deliverables:** none were found in the project folders, so all participant materials are blank templates.
+## 4. Konsistensi fakta (deck vs sumber)
 
-## 5. Visual QA
+| Temuan | Sebelum | Sesudah | Sumber |
+|---|---|---|---|
+| Demo live | step20 dijalankan live | Hanya langkah read-only (cek.py M7, JSON skenario, satu halaman Streamlit) | LAB M8: "Semua exercise M8 tidak menulis ke database" |
+| Durasi per kelompok | 7 + 5 menit | Opsi M8.4 | LAB.md M8.4 |
+| Kerangka presentasi | "6-part outline" | Kerangka 17 bagian → 12 bagian | `m8_kerangka_presentasi.md` |
+| Latensi LLM | 36–135 s | 37–135 s | known_limitations LL-3 (D 37,970 ms; B 73,466 ms) |
+| Referensi limitation | #3 / #5 / #12 | ID (MP-1, MP-4, LL-1–LL-4, …) | known_limitations.md |
+| 107 tes | tanpa tanggal | "full suite, 3 Dec 2026" | ME-9: suite saat ini berisi 185 tes |
+| Scorecard vs rubrik | — | Konsisten; tidak diubah | `check_scorecard()` |
 
-All 23 slides (15 trainer + 8 template) were rendered and inspected.
+## 5. Lint statis (`18_Presentation_Tools/lint_deck.py`)
 
-| Slide | Issue | Fix |
-|---|---|---|
-| 5 | Screenshots overlapped their captions | Image height capped |
-| 8, 14 | Titles wrapped | Shortened |
-| 9 | ILLUSTRATIVE badge overlapped the table total row | Row height reduced |
-| 13 | Last filter step clipped | Spacing reduced |
-| Template | A line-colour error at build time | Fixed |
+| Deck | ERROR | WARN | INFO |
+|---|---:|---:|---:|
+| Trainer EN | 0 | 12 | 24 |
+| Trainer ID | 0 | 13 | 24 |
+| Template EN | 0 | 6 | 13 |
+| Template ID | 0 | 5 | 13 |
 
-**Fonts**
-- **Trainer deck:** body 13–16 pt; 41 of 321 text runs are below 13 pt (footer, source lines, badges, screenshot captions).
-- **Template:** placeholders are 14 pt.
-- **Remaining gap:** this is still below the master prompt's preferred 18–24 pt for body text, though larger than M6. Main cards and takeaways use 14–17 pt.
-- **Screenshots:** reduced in size, so their internal text is not projector-readable. They show what evidence looks like; the trainer should open the originals when detail matters.
+Semua WARN adalah heuristik "kemungkinan overflow" (judul panjang, sel tabel, blok kode). Pada render sebelum penghentian (lihat §6), slide yang ditandai tidak menunjukkan overflow.
 
-## 6. References
+## 6. Visual QA
 
-- ISO/IEC 25010:2023 verified on iso.org.
-- NIST AI 100-1, Breck et al. 2017, Sculley et al. 2015, OWASP LLM 2025 and Airflow docs carried over from the M5/M6 verification.
-- No business impact, productivity or performance claims are made.
+- **Render-based visual QA NOT DONE for the final version (disabled at user request); static lint only.**
+- Sebelum penghentian, keempat deck dirender lewat PowerPoint dan **semua** slide dilihat: EN trainer 24, EN template 13, ID trainer 24 dan ID template 13 (render ke-3).
+- Build final (13 Des 2026) dibandingkan dengan build yang dirender itu. Teks, posisi dan ukuran semua shape **identik**, tetapi deck final sendiri tidak dirender ulang.
+- Perbaikan dari render sebelumnya:
+  - nomor slide hilang di slide baru;
+  - "Source: Source:" di footer template;
+  - satu baris menjadi bold seluruhnya;
+  - label node flow wrap;
+  - chip "PROPOSED — NOT IMPLEMENTED" wrap, diganti "PROPOSED ONLY";
+  - header "Kerangka §" wrap;
+  - callout menempel tabel (tinggi baris diubah menjadi 0,62).
+- Catatan ID: label langkah slide 8 wrap menjadi 2 baris tetapi masih muat.
+- Insiden render: satu render menghasilkan PDF deck M1 dengan nama M8, karena presentasi aktif di PowerPoint salah. Deck sudah dirender ulang dan diverifikasi dengan `pdftotext` (bug `render_deck.py`).
+
+**Font:** slide baseline yang dipertahankan memakai body 13–15 pt, di bawah preferensi 18–24 pt. Slide baru memakai 14–16 pt untuk tabel padat. Ini gap yang tersisa.
 
 ## 7. Speaker notes
 
-- All 15 trainer slides have Bahasa Indonesia notes.
-- Each note covers: objective, explanation, facilitation, visual, participant responsibilities, evaluation guidance, discussion questions with answer direction, misconceptions, feedback, duration, transition.
-- Template slides carry short group guidance notes.
+- Semua 24 slide trainer dan 13 slide template punya notes Bahasa Indonesia (`TRAINER_NOTES` / `TEMPLATE_NOTES`).
+- Deck `_ID` membawa notes yang sama.
+- Notes trainer identik dengan Trainer Guide §10; notes template sama dengan §11.
 
-## 8. Known limitations
+## 8. Keterbatasan
 
-- No actual participant outputs were available. All evaluations stay blank until the session.
-- The M7 trainer deck (`18_M7_Presentation`) was not found on the device. M8 relies on the M7 LAB and project evidence instead.
-- Praktikum was verified on macOS only. Windows groups may need recorded evidence for Airflow.
+- Belum ada output peserta, jadi semua evaluasi tetap kosong sampai sesi.
+- Rubric, Question Bank dan Gap Analysis tetap berbahasa Inggris (hanya ditambal). Dokumen yang ditulis ulang memakai Bahasa Indonesia.
+- Bug toolkit: `Deck.new_slide` tidak menambahkan nomor slide. Tidak diperbaiki karena `msig_deck.py` tidak boleh diubah; diatasi lokal dengan `ensure_slide_numbers` di `build_M8.py`.

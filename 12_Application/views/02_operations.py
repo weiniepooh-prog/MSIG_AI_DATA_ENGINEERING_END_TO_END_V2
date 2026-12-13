@@ -8,10 +8,14 @@ from datetime import date  # noqa: E402
 
 import streamlit as st  # noqa: E402
 
-from app_common import confirm_button, page_header, safe_df  # noqa: E402
+from app_common import can_write, confirm_button, page_header, safe_df  # noqa: E402
 
 page_header("Operasi Asuransi (SIMULASI)", "Semua aksi di halaman ini menulis data SINTETIS ke schema source "
             "(+ transactional outbox) melalui msig_de.simulator. Pipeline akan memprosesnya pada incremental run.")
+WRITER = can_write()
+if not WRITER:
+    st.info("🔒 Form di halaman ini menulis database: hanya aktif di Trainer Mode (atau MSIG_ALLOW_PARTICIPANT_WRITES=1 "
+            "untuk DB lokal peserta sendiri).")
 clock = safe_df("SELECT business_date FROM source.simulation_clock", role="msig_source_reader")
 if clock is not None and not clock.empty:
     st.metric("Simulation clock (business date)", str(clock.iloc[0, 0]))
@@ -26,7 +30,7 @@ with t1:
         city = st.text_input("Kota", "Jakarta Selatan")
         email = st.text_input("Email (gunakan domain example.com)", "budi.sintetis@example.com")
         ok = st.checkbox("Konfirmasi: tulis customer sintetis ke source")
-        if st.form_submit_button("Register", disabled=False) and ok:
+        if st.form_submit_button("Register", disabled=not WRITER) and ok and WRITER:
             from msig_de.simulator import register_customer
             cid = register_customer(name, gender, dob, city, "DKI Jakarta", "JABODETABEK", email, "081200000000")
             st.success(f"Customer sintetis dibuat: customer_id={cid}")
@@ -38,7 +42,7 @@ with t2:
         sa = st.number_input("Sum assured (IDR)", min_value=10_000_000, value=200_000_000, step=10_000_000)
         freq = st.selectbox("Frekuensi", ["MONTHLY", "QUARTERLY", "SEMI_ANNUAL", "ANNUAL"])
         ok = st.checkbox("Konfirmasi: terbitkan polis sintetis")
-        if st.form_submit_button("Issue policy") and ok:
+        if st.form_submit_button("Issue policy") and ok and WRITER:
             from msig_de.simulator import issue_policy
             st.success(f"Polis dibuat: policy_id={issue_policy(int(cid), prod, float(sa), freq)}")
 with t3:
@@ -48,7 +52,7 @@ with t3:
                                             "ACCIDENT", "DISABILITY", "DEATH"])
         amt = st.number_input("Claimed amount (IDR)", min_value=0, value=7_500_000, step=500_000)
         ok = st.checkbox("Konfirmasi: ajukan klaim sintetis")
-        if st.form_submit_button("Submit claim") and ok:
+        if st.form_submit_button("Submit claim") and ok and WRITER:
             from msig_de.simulator import submit_claim
             st.success(f"Klaim dibuat: claim_id={submit_claim(int(pid), ctype, float(amt))}")
 with t4:
@@ -60,7 +64,7 @@ with t4:
         sid = st.number_input("schedule_id", min_value=1, value=int(due.iloc[0, 0]) if due is not None and not due.empty else 1)
         amount = st.number_input("Amount (IDR)", min_value=0.0, value=float(due.iloc[0, 3]) if due is not None and not due.empty else 100000.0)
         ok = st.checkbox("Konfirmasi: catat pembayaran sintetis")
-        if st.form_submit_button("Record payment") and ok:
+        if st.form_submit_button("Record payment") and ok and WRITER:
             from msig_de.simulator import record_payment
             st.success(f"Payment dibuat: payment_id={record_payment(int(sid), float(amount))}")
 with t5:

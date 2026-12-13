@@ -1,58 +1,70 @@
 # M7 — Reference Register
 
-Prinsip: fakta implementasi (perintah, tabel, kolom, DAG, angka) hanya dari artefak proyek. Dokumentasi resmi pihak ketiga hanya mendukung **mekanisme** (cara kerja trigger rule, alert, ekspektasi GX, dll.), bukan hasil.
+Berlaku untuk `M7_End_To_End_Project_Workshop_MSIG.pptx` (EN) **dan** `M7_End_To_End_Project_Workshop_MSIG_ID.pptx` (Bahasa Indonesia; dibangun dari deck EN oleh `build/build_M7.py` → `translate_deck.build_id` dengan kamus `build/id_translations.json`; nomor slide identik). Last verified: 2026-12-13.
 
-## A. Artefak proyek — prasyarat & praktik
+Prinsip: fakta implementasi (perintah, tabel, kolom, task, angka) hanya dari artefak proyek. Dokumentasi resmi pihak ketiga hanya mendukung **mekanisme**, bukan hasil. Tag di slide: **ACTUAL EVIDENCE** (angka dari bukti terekam / SQL read-only) vs **EXPECTED OUTPUT** (perilaku menurut kode/LAB).
+
+## A. Artefak proyek — praktik & panduan
 | ID | Artefak | Dipakai untuk | Slide |
 |---|---|---|---|
-| P-01 | `17_Praktikum/M7_Workshop/LAB.md` | durasi ±120 menit, kelompok 3–5, pembagian skenario, langkah prediksi, opsi modifikasi | 2, 3, 9, 20 |
-| P-02 | `17_Praktikum/M7_Workshop/latihan/m7_lembar_kerja_kelompok.md` | lembar kerja kelompok (6 bagian) | 22 |
-| P-03 | `17_Praktikum/00_Persiapan/cek_lingkungan.py`, `PERSIAPAN.md` | cek kesiapan, masalah umum | 8, 23 |
-| P-04 | `17_Praktikum/cek.py` | `cek.py semua`, `cek.py M7` | 8, 22 |
-| P-05 | `17_Praktikum/M1_Fundamentals/LAB.md` | angka referensi incremental (39/40, 16666 → 16705, rerun 0) dan full load | 10 |
-| P-06 | `PROJECT_STATUS.md` | status komponen (107 tes, praktikum 89/89, Supabase blocked, Docker/Kafka, Composer ilustratif) | 4, 6 |
+| P-01 | `17_Praktikum/M7_Workshop/LAB.md` | M7.1–M7.14, menit, dampak DB, pembagian skenario, troubleshooting | 2, 3, 4, 18, 19, 21–35, 44 |
+| P-02 | `17_Praktikum/M7_Workshop/latihan/m7_lembar_kerja_kelompok.md` | lembar kerja kelompok (bagian 1–14 = M7.1–M7.14) | 43 |
+| P-03 | `17_Praktikum/00_Persiapan/cek_lingkungan.py`, `PERSIAPAN.md` | cek kesiapan, masalah umum | 17, 44 |
+| P-04 | `17_Praktikum/cek.py` (`cek_m7`) | `cek.py semua`, `cek.py M7` (membaca semua `scenario_*.json`) | 17, 43 |
+| P-05 | `17_Praktikum/M1_Fundamentals/LAB.md` | acuan rerun idempoten (AC-REF) | 17, 42 |
+| P-06 | `17_Praktikum/M5_AI_Pipeline_Workflow/perbaiki_upstream.sql`, `17_Praktikum/jalankan_sql.py` | remediasi skenario B | 33 |
+| P-07 | `16_Technical_Documentation/WORKED_EXAMPLES.md` (A, B, E) | perjalanan claim 18127 (run A), BLOCKED + pemulihan (B), diagnosis LLM (E) | 11–15, 22, 24, 32, 34 |
+| P-08 | `16_Technical_Documentation/EXECUTION_LIFECYCLES.md` (Lifecycle F) | alur insiden → pemulihan | 4 |
+| P-09 | `16_Technical_Documentation/STREAMLIT_END_TO_END_TRACEABILITY.md` | pemetaan halaman | 40 |
+| P-10 | `PROJECT_STATUS.md` | status komponen (Supabase blocked, Composer ilustratif, dll.) | 6, 8 |
 
 ## B. Artefak proyek — kode & konfigurasi
 | ID | Artefak | Dipakai untuk | Slide |
 |---|---|---|---|
-| C-01 | `11_End_To_End_Workshop/step20_run_end_to_end.py`, `README.md` | runner skenario, exit 6, output JSON | 16, 20 |
-| C-02 | `04_Data_Engineering_Fundamentals/step04_full_load.py`, `step05_incremental_load.py` | ingest, `--simulate`, `--rerun`, `--inject-source dq_failure` | 10, 14, 15 |
-| C-03 | `04_Data_Engineering_Fundamentals/sql/refresh_data_marts.sql` | mart ELT | 11 |
-| C-04 | `05_AI_Assisted_SQL/step06_extract_metadata.py`, `step07b_profile_for_ai.py`, `step06b_validate_sql_pairs.py` | SQL dengan bantuan AI (metadata saja) | 11 |
-| C-05 | `06_Data_Quality_Anomaly_Detection/step08_profile_data.py`, `step10_validate_data_quality.py`, `step11_train_anomaly_model.py`, `step12_detect_anomaly.py` | DQ, gate, DETECT | 12, 13 |
-| C-06 | `08_AI_Integration/step13_train_claim_risk_model.py`, `step14_enrich_claim_data.py`, `step17_analyze_incident.py`, `step18_validate_ai_output.py`, `models/` | ENRICH, DIAGNOSE, registry | 14, 15 |
-| C-07 | `09_Airflow_Orchestration/dags/dag_04_main_ai_pipeline.py`, `airflow.sh`, `af_api.py`, `README.md` | DAG `msig_04_main_ai_pipeline` (task, branch, trigger rule, max_active_runs=1) | 5, 16 |
-| C-08 | `13_Infrastructure/native/observability.sh`, `07_Pipeline_Reliability/step15_collect_pipeline_metrics.py`, aturan Prometheus | 10 aturan alert, 5 dashboard Grafana, port | 17 |
-| C-09 | `10_AI_Governance_Security/step19_execute_governance_checks.py` | 36 cek governance | 18 |
-| C-10 | `12_Application/app.py`, `README.md` | 12 halaman, kontrol keamanan aplikasi | 19 |
-| C-11 | `03_Database_Setup/sql/` (mis. `05_monitoring_tables.sql`, `02_source_tables.sql`) | skema & kolom (`anomaly_results`, kolom risiko `fact_claim`) | 7, 13, 14 |
-| C-12 | `msig_de/` (`pipeline.py`, `quality.py`, `warehouse.py`, `llm.py`, `simulator.py`) | kebijakan gate, commit watermark, sanitasi LLM | 5, 10, 12, 15 |
+| C-01 | `msig_de/pipeline.py` (`MAIN_TASKS`, `FAILURE_TASKS`, `run_pipeline`, `gate_branch`, `maybe_inject`, `NO_RETRY`) | urutan 19 task, 3 status akhir, injeksi, retry | 5, 10, 14, 20, 29–30 |
+| C-02 | `msig_de/runtime.py` (`run_task`), `00_Project_Configuration/config.yaml` (`pipeline.retry`, `data_quality`, `anomaly`) | retry maks 3, backoff 1→8 s, eskalasi DQ, threshold | 23, 27, 29–30 |
+| C-03 | `msig_de/simulator.py` (dq_failure ±35 %, volume_spike ×4, missing_batch, duplicate_surge, late_batch 8–30 h) | pemicu skenario | 20, 23, 25, 27, 35 |
+| C-04 | `msig_de/quality.py` (`evaluate`), `msig_de/anomaly.py` (BATCH_SQL, is_late), `msig_de/anomaly_model.py` (`infer`) | gate, keterlambatan, detektor | 12, 23–28 |
+| C-05 | `msig_de/warehouse.py` (`commit_watermark`, `reconcile`), `msig_de/etl.py`, `msig_de/risk.py` | publish, rekonsiliasi, watermark, enrichment | 11–13, 33–34 |
+| C-06 | `msig_de/llm.py` (DiagnosisModel, `validate_output`), `msig_de/security.py`, `msig_de/incidents.py` | diagnosis, sanitasi, injeksi | 31–32 |
+| C-07 | `04_Data_Engineering_Fundamentals/step05_incremental_load.py` (`--simulate`, `--inject-source`, `--inject`, `--rerun`), `sql/refresh_data_marts.sql` | perintah skenario, mart | 21–35, 36 |
+| C-08 | `11_End_To_End_Workshop/step20_run_end_to_end.py`, `README.md` (skenario A–G, V3) | runner skenario | 20, 21 |
+| C-09 | `08_AI_Integration/step17_analyze_incident.py` | re-diagnosis opsional | 31 |
+| C-10 | `09_Airflow_Orchestration/dags/dag_04_main_ai_pipeline.py`, `airflow.sh`, `af_api.py` | lensa orkestrasi | 7, 10, 37 |
+| C-11 | `13_Infrastructure/native/observability.sh`, `13_Infrastructure/prometheus/alert_rules.yml`, `07_Pipeline_Reliability/` | lensa observability, alert | 27, 38 |
+| C-12 | `10_AI_Governance_Security/step19_execute_governance_checks.py` | 36 cek governance | 39 |
+| C-13 | `12_Application/app.py` (8 section, 22 halaman), `views/12_scenarios.py`, `views/16_pipeline_steps.py`, `views/20_run_trace.py` | halaman Streamlit | 15, 18, 40 |
+| C-14 | `03_Database_Setup/sql/` | schema & kolom | 9 |
+| C-15 | `05_AI_Assisted_SQL/`, `14_Testing/tests/test_sql_correctness.py` | lensa M2 | 36 |
 
 ## C. Bukti eksekusi (referensi trainer, bukan hasil peserta)
 | ID | Artefak | Isi | Slide |
 |---|---|---|---|
-| E-01 | `15_Execution_Evidence/11_scenarios/scenario_A.json` … `scenario_V3.json`, `scenario_summary.md` | 39/39 expectation, waktu run | 12–15, 20, 21 |
-| E-02 | `15_Execution_Evidence/screenshots/airflow_main_dag_graph.png`, `grafana_01_pipeline_overview.png`, `grafana_02_data_quality.png`, `grafana_05_ai_incidents.png` | Airflow & Grafana | 16 (notes), 17 |
-| E-03 | `15_Execution_Evidence/12_application/screenshots/` (`anomalies_baseline.png`, `ai_claims.png`, `governance_audit.png`, `overview_architecture.png`, `pipeline_reconciliation.png`) | Streamlit | 13, 18, 19 |
-| E-04 | `15_Execution_Evidence/12_application/` (log pytest) | 27 tes render app | 19 |
-| E-05 | `16_Technical_Documentation/troubleshooting.md`, `known_limitations.md` | troubleshooting, keterbatasan (mis. Isolation Forest) | 13, 23 |
+| E-01 | `15_Execution_Evidence/11_scenarios/scenario_A.json` | run `inc_20261211T072338_5d9da6`: 47/40/30, recon 87→87, fact_claim 17,594→17,641, 4/4 | 11–13, 22 |
+| E-02 | `scenario_B.json` | run `inc_20261211T072342_b14c06`: 13/72 = 18,06 %, 27 karantina, BLOCKED, LLM 73,5 s; pemulihan …24fa5c → 17,673; 9/9 | 24, 34 |
+| E-03 | `scenario_C.json` | spike 116 vs 36,0 (robust 13,333; IF −0,052); missing 0 vs 34,5 (5,874; 0,061); 8/8 | 28 |
+| E-04 | `scenario_D.json` | transient …e72dc5; fatal …d59574; LLM 37,98 s; rerun …be011c 17,820→17,862; 10/10 | 30, 32, 34 |
+| E-05 | `scenario_E.json`, `scenario_F.json`, `scenario_G.json`, `scenario_V3.json`, `scenario_summary.md` | E 2/2, F 3/3, G 2/2, V3 1/1 | 20 |
+| E-06 | SQL read-only (`msig_de.db.read_sql`) 2026-12-13 pada `monitoring.task_runs`, `watermark_pending`, `dq_results`, `batch_metrics`, `anomaly_results`, `staging.stg_claims`, `warehouse.fact_claim` | nilai claim 18127, klaim terlambat 18104/18116, 601/18,061 terlambat, threshold detektor | 11–13, 26, 28 |
+| E-07 | `15_Execution_Evidence/screenshots/airflow_main_dag_graph.png`, `grafana_01_pipeline_overview.png`, `grafana_05_ai_incidents.png` | Airflow & Grafana | 37, 38 |
+| E-08 | `15_Execution_Evidence/12_application/screenshots/governance_audit.png` | Streamlit governance | 39 |
 
 ## D. Dokumentasi resmi (mekanisme)
 | ID | Sumber | Mendukung |
 |---|---|---|
-| R-01 | Apache Airflow 2.10 documentation — DAGs, branching (BranchPythonOperator), trigger rules (`one_failed`), `max_active_runs` — airflow.apache.org/docs | jalur PASS / blocked / one_failed |
-| R-02 | PostgreSQL 16 documentation — roles & privileges (GRANT) — postgresql.org/docs | role tugas, penolakan akses |
-| R-03 | Great Expectations (GX Core) documentation — Expectations — docs.greatexpectations.io | ekspektasi GX di gate |
+| R-01 | Apache Airflow 2.10 documentation — DAGs, branching, trigger rules (`one_failed`), `max_active_runs` — airflow.apache.org/docs | lensa orkestrasi |
+| R-02 | PostgreSQL 16 documentation — roles & privileges — postgresql.org/docs | role, penolakan akses |
+| R-03 | Great Expectations (GX Core) documentation — docs.greatexpectations.io | ekspektasi GX di gate |
 | R-04 | YData Profiling documentation — docs.profiling.ydata.ai | profiling |
-| R-05 | scikit-learn documentation — IsolationForest, LogisticRegression, model persistence — scikit-learn.org | DETECT, ENRICH |
-| R-06 | Prometheus documentation — alerting rules — prometheus.io/docs; Grafana documentation — grafana.com/docs | alert & dashboard |
+| R-05 | scikit-learn documentation — IsolationForest (`decision_function`), LogisticRegression — scikit-learn.org | detektor, skor risiko |
+| R-06 | Prometheus documentation — alerting rules; Grafana documentation | alert & dashboard |
 | R-07 | Streamlit documentation — docs.streamlit.io | aplikasi |
 | R-08 | OpenRouter API documentation — openrouter.ai/docs | mode REAL_API |
-| R-09 | NIST AI 100-1, *AI Risk Management Framework 1.0* (2023) | human oversight, dokumentasi risiko |
-| R-10 | OWASP Top 10 for LLM Applications (2025) — prompt injection, sensitive information disclosure | sanitasi, injeksi di log (skenario D) |
+| R-09 | NIST AI 100-1, *AI RMF 1.0* (2023) | human oversight |
+| R-10 | OWASP Top 10 for LLM Applications (2025) — prompt injection | sanitasi log (skenario 5/6) |
 
 ## E. Tidak dipakai / sengaja dihindari
-- `17_Praktikum/M7_Workshop/kunci/` dan `02_Synthetic_Data/trainer_only/` — trainer-only, tidak dikutip di slide.
-- `.env` dan file kredensial — tidak dibuka.
+- `17_Praktikum/M7_Workshop/kunci/` dan `02_Synthetic_Data/trainer_only/` — trainer-only.
+- `.env` dan `13_Infrastructure/docker/secrets/*` — tidak dibuka.
 - `prometheus_alerts.png` — memuat path lokal dengan nama pengguna.
 - Klaim kepatuhan regulasi — workshop tidak membuktikan kepatuhan.

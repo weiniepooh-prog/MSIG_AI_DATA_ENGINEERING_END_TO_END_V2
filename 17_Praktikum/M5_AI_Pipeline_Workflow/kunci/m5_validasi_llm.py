@@ -1,4 +1,36 @@
-"""KUNCI Latihan M5.3 — guardrail output LLM (versi ringkas dari msig_de/llm.py › validate_output)."""
+"""KUNCI Latihan M5.3 — guardrail output LLM (versi ringkas dari msig_de/llm.py › validate_output).
+
+Mengapa benar
+  Ketujuh kasus di cek.py (KASUS_LLM) lulus: JSON valid dan JSON terbungkus ```json diterima, false pada
+  human_review_required dipaksa True + catatan, severity di luar domain / field hilang / bukan JSON / saran SQL
+  destruktif ditolak, dan fungsi tidak pernah raise.
+
+Cara kerja (4 tahap, setiap tahap bisa menolak dengan (None, [alasan]))
+  1. Ekstraksi: ambil teks dari '{' pertama sampai '}' terakhir, sehingga pagar ```json dan kalimat pengantar
+     terbuang. JSONDecodeError ditangkap.
+  2. Skema: Diagnosis.model_validate() memeriksa field wajib, tipe, Literal severity, dan list tidak kosong.
+  3. Kebijakan: regex SQL_DESTRUKTIF diuji pada teks MENTAH (bukan dict), karena saran berbahaya bisa muncul di
+     field mana pun, termasuk field tambahan yang tidak ada di skema.
+  4. Human-in-the-loop: human_review_required dipaksa True dan perubahan dicatat, supaya jejak audit jujur.
+
+Alasan pendekatan
+  Urutan murah → mahal dan "tolak sedini mungkin". Output LLM diperlakukan sebagai data tidak terpercaya,
+  bukan perintah. Fungsi tidak raise karena pipeline harus tetap jalan (pemanggil memakai fallback).
+
+Kesalahan umum peserta
+  - json.loads(raw) langsung → crash pada teks pengantar atau ```json.
+  - Hanya menangkap JSONDecodeError tetapi lupa ValidationError (atau sebaliknya).
+  - Mengecek SQL destruktif hanya di satu field (mis. suggested_remediation) → lolos lewat field lain.
+  - Memaksa True tanpa menambah catatan → kasus "human_review_required=false" gagal (cek butuh catatan).
+  - Mengembalikan objek pydantic, bukan dict.
+  - Lupa str(raw or "") sehingga None membuat .find() error.
+
+Alternatif yang valid
+  - Regex kurung kurawal terluar dengan flag re.DOTALL untuk ekstraksi; atau menghapus pagar ``` dulu seperti _extract_json di
+    msig_de/llm.py.
+  - Versi produksi (validate_output) TIDAK menolak saran destruktif: output disimpan dengan catatan policy agar
+    reviewer bisa membacanya, dan tidak pernah dieksekusi. Keduanya sah; latihan ini memilih menolak.
+"""
 import json
 import re
 from typing import Literal

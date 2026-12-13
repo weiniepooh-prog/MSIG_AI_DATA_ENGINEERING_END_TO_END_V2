@@ -1,4 +1,39 @@
-"""KUNCI Latihan M5.5 — DAG AI-enhanced (versi ringkas dari dag_04_main_ai_pipeline.py)."""
+"""KUNCI Latihan M5.5 — DAG AI-enhanced (versi ringkas dari dag_04_main_ai_pipeline.py).
+
+Mengapa benar (sesuai pemeriksaan cek_m5 di 17_Praktikum/cek.py)
+  A  _branch(): PASS dan PASS_WITH_WARNINGS → "claim_risk_classification"; FAIL dan None → "quarantine_batch".
+  B  batch_metrics → anomaly_inference, lalu profile + great_expectations + anomaly_inference → quality_gate
+     → gate_branch.
+  C  gate_branch → claim_risk_classification → enrich → warehouse_publish → refresh_data_marts → reconciliation
+     → commit_watermark → update_metrics → finalize.
+  D  incident_on_failure (trigger_rule one_failed) menerima semua task utama dan berujung ke mark_run_failed.
+
+Cara kerja
+  Setiap task hanya menjalankan `python -m msig_de.pipeline task <id> --run-id <run_id Airflow>` lewat
+  pipeline_task() di msig_common.py. Logika ada di msig_de; DAG hanya mengatur urutan, branch, retry, dan
+  trigger rule. gate_decision() membaca monitoring.pipeline_runs lewat Airflow Connection read-only.
+
+Alasan pendekatan
+  - Detect sebelum gate: skor anomali batch menjadi bukti tambahan saat gate diputuskan dan saat insiden
+    didiagnosis, tetapi tidak memblokir sendiri.
+  - Enrich setelah gate: hanya klaim valid yang diberi skor risiko; batch FAIL tidak membuang compute dan
+    tidak menghasilkan skor dari data rusak.
+  - commit_watermark setelah reconciliation: watermark hanya maju bila data benar-benar terpublikasi dan cocok,
+    sehingga run gagal otomatis mengulang batch yang sama (safe rerun).
+  - None → quarantine: keputusan yang tidak diketahui diperlakukan sebagai tidak aman (fail closed).
+  - mark_run_* sengaja exit 1 supaya DAG run yang ditangani tetap tampil FAILED, bukan "success" palsu.
+
+Kesalahan umum peserta
+  - _branch mengembalikan "quarantine_batch" hanya untuk "FAIL" → None ikut lanjut ke publish.
+  - Lupa anomaly_inference → quality_gate (hanya batch_metrics → anomaly_inference) → pemeriksaan B gagal.
+  - Memasang claim_risk_classification sebelum quality_gate (Enrich sebelum gate).
+  - Bagian D memakai trigger_rule ALL_FAILED / default ALL_SUCCESS, atau hanya menyambungkan sebagian task.
+  - Indentasi D keluar dari blok `with DAG(...)` → task tidak masuk DAG.
+
+Alternatif yang valid
+  - chain() dari airflow.models.baseoperator untuk rantai panjang.
+  - Menambah human_review_on_failure dan notify_on_failure seperti dag_04 (lebih lengkap dari versi ringkas ini).
+"""
 from datetime import datetime
 
 from airflow import DAG

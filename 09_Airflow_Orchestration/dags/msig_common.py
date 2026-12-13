@@ -26,12 +26,21 @@ DEFAULT_ARGS = {
 }
 
 
+# Mirror of msig_de.pipeline.NO_RETRY (Airflow runs in its own virtualenv, so msig_de is not imported here;
+# 14_Testing/tests/test_airflow_dags.py asserts both sets stay identical). These tasks change critical state
+# (gate decision, publish, reconciliation, watermark, schema contract) and must not be retried blindly.
+NO_RETRY_TASKS = {"quality_gate", "warehouse_publish", "reconciliation", "commit_watermark", "schema_validation"}
+
+
 def pipeline_task(task_id: str, extra: str = "", **kwargs) -> BashOperator:
     """Buat BashOperator yang menjalankan `python -m msig_de.pipeline task <task_id>` di venv proyek.
 
     run_id Airflow diteruskan via template Jinja; `extra` = argumen CLI tambahan; kwargs diteruskan ke BashOperator
-    (mis. trigger_rule, retries).
+    (mis. trigger_rule, retries). Task di NO_RETRY_TASKS otomatis mendapat retries=0 (kecuali kwargs mengisi
+    `retries` secara eksplisit), sehingga aturan "tanpa retry" berlaku sama di runner Python dan di Airflow.
     """
+    if task_id in NO_RETRY_TASKS:
+        kwargs.setdefault("retries", 0)
     cmd = f'cd "{PROJECT}" && "{PY}" -m msig_de.pipeline task {task_id} --run-id {RUN} {extra}'
     return BashOperator(task_id=task_id, bash_command=cmd, **kwargs)
 

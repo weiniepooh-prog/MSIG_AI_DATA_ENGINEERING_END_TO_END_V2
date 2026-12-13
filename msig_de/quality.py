@@ -163,18 +163,25 @@ def load_extra_rules() -> list[Rule]:
         return []
     from .config import PATHS
     file = Path(path) if Path(path).is_absolute() else PATHS.root / path
+    where = f"(MSIG_EXTRA_RULES={path})"
+    if not file.is_file():
+        raise FileNotFoundError(f"File rule tambahan tidak ditemukan: {file} {where}. Path relatif dihitung dari "
+                                "root proyek; kosongkan MSIG_EXTRA_RULES bila tidak dipakai.")
     spec = importlib.util.spec_from_file_location("msig_extra_rules", file)
     mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
+    try:
+        spec.loader.exec_module(mod)
+    except Exception as exc:  # noqa: BLE001 — participant file: report which file broke, keep original error
+        raise RuntimeError(f"Gagal memuat file rule tambahan {file} {where}: {type(exc).__name__}: {exc}") from exc
     extra = list(getattr(mod, "RULES_TAMBAHAN", []))
     known = {r.rule_id for r in RULES}
     for r in extra:
         if not isinstance(r, Rule):
-            raise TypeError(f"RULES_TAMBAHAN berisi objek bukan Rule: {r!r}")
+            raise TypeError(f"RULES_TAMBAHAN di {file} berisi objek bukan Rule: {r!r}")
         if r.severity not in {"INFO", "WARNING", "ERROR", "CRITICAL"} or r.table not in RULE_ORDER:
-            raise ValueError(f"Rule {r.rule_id}: severity/table tidak valid")
+            raise ValueError(f"Rule {r.rule_id} di {file}: severity/table tidak valid")
         if r.rule_id in known:
-            raise ValueError(f"Rule id {r.rule_id} sudah dipakai")
+            raise ValueError(f"Rule id {r.rule_id} di {file} sudah dipakai")
         known.add(r.rule_id)
     return extra
 
@@ -339,14 +346,19 @@ def decide_gate(run_id: str, custom_results: list[dict], quarantined: int) -> di
       * ada WARNING atau ERROR custom gagal                      -> PASS_WITH_WARNINGS (baris ERROR sudah dikarantina)
       * selain itu                                               -> PASS
     Kegagalan GX dengan severity WARNING tidak memengaruhi keputusan, hanya ikut dihitung di rules_evaluated.
+    "Rule CRITICAL" di atas berarti severity yang tercantum di config `data_quality.block_on` (default
+    [CRITICAL]); kunci hasil tetap bernama `critical_rules` agar kompatibel dengan incident/LLM/Airflow.
     """
     with role_session("msig_staging_processor") as conn:
         gx = pd.read_sql(text("SELECT rule_id, severity, passed, failed_rows FROM monitoring.dq_results "
                               "WHERE run_id = :r AND rule_engine = 'GX'"), conn, params={"r": run_id})
-    critical = [r["rule_id"] for r in custom_results if r["severity"] == "CRITICAL" and not r["passed"]]
-    critical += [f"GX:{x}" for x in gx[(gx["severity"] == "CRITICAL") & (~gx["passed"])]["rule_id"]]
-    warnings = [r["rule_id"] for r in custom_results if r["severity"] == "WARNING" and not r["passed"]]
-    errors = [r["rule_id"] for r in custom_results if r["severity"] == "ERROR" and not r["passed"]]
+    block_on = {str(s).upper() for s in (CFG["data_quality"].get("block_on") or ["CRITICAL"])}
+    critical = [r["rule_id"] for r in custom_results if r["severity"] in block_on and not r["passed"]]
+    critical += [f"GX:{x}" for x in gx[(gx["severity"].isin(block_on)) & (~gx["passed"])]["rule_id"]]
+    warnings = [r["rule_id"] for r in custom_results
+                if r["severity"] == "WARNING" and not r["passed"] and r["rule_id"] not in critical]
+    errors = [r["rule_id"] for r in custom_results
+              if r["severity"] == "ERROR" and not r["passed"] and r["rule_id"] not in critical]
     if critical:
         decision = "FAIL"
     elif warnings and not CFG["data_quality"]["allow_warnings"]:

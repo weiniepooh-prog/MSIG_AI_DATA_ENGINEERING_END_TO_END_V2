@@ -98,7 +98,11 @@ def scenario_B():
     with get_engine().begin() as c:
         fixed = c.execute(text("""UPDATE source.claims SET claimed_amount = abs(claimed_amount), claim_status = 'SUBMITTED',
                                   updated_at = updated_at + interval '2 hours'
-                                  WHERE claimed_amount < 0 OR claim_status = 'RECEIVED'""")).rowcount
+                                  WHERE (claimed_amount < 0 OR claim_status = 'RECEIVED')
+                                    -- only the uncommitted batch (above the watermark); historical rows untouched,
+                                    -- same rule as 17_Praktikum/M5_AI_Pipeline_Workflow/perbaiki_upstream.sql
+                                    AND updated_at > (SELECT last_updated_at FROM monitoring.watermarks
+                                                      WHERE table_name = 'claims')""")).rowcount
     rerun = run_pipeline("INCREMENTAL", scenario="B_recovery_rerun")
     after_wm, after = wm(), facts()
     return {"simulated": sim, "blocked_run": res, "gate": gate, "batch_held_records": held,

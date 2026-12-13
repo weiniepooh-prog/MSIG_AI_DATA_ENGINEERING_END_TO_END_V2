@@ -1,0 +1,102 @@
+# 2026-12-13 15:40:54 — Streamlit learning dashboard tests (read-only; DB lokal)
+## test_learning.py + test_app_pages.py (termasuk integration read-only)
+PASSED 14_Testing/tests/test_learning.py::test_status_vocabulary_is_the_seven_required
+PASSED 14_Testing/tests/test_learning.py::test_no_success_without_evidence
+PASSED 14_Testing/tests/test_learning.py::test_trainer_password_hash_roundtrip
+PASSED 14_Testing/tests/test_learning.py::test_trainer_mode_unavailable_by_default
+PASSED 14_Testing/tests/test_learning.py::test_local_trainer_mode_requires_loopback
+PASSED 14_Testing/tests/test_learning.py::test_allowlist_scripts_exist_and_no_shell
+PASSED 14_Testing/tests/test_learning.py::test_write_commands_are_trainer_only
+PASSED 14_Testing/tests/test_learning.py::test_build_argv_rejects_unlisted_values
+PASSED 14_Testing/tests/test_learning.py::test_lock_prevents_duplicate_execution
+PASSED 14_Testing/tests/test_learning.py::test_stale_lock_is_cleaned
+PASSED 14_Testing/tests/test_learning.py::test_sql_guard_rejects[RESET ROLE; SELECT 1]
+PASSED 14_Testing/tests/test_learning.py::test_sql_guard_rejects[SELECT 1; SELECT 2]
+PASSED 14_Testing/tests/test_learning.py::test_sql_guard_rejects[SET ROLE postgres]
+PASSED 14_Testing/tests/test_learning.py::test_sql_guard_rejects[DELETE FROM warehouse.fact_claim]
+PASSED 14_Testing/tests/test_learning.py::test_sql_guard_rejects[SELECT set_config('role','x',true)]
+PASSED 14_Testing/tests/test_learning.py::test_sql_guard_rejects[WITH x AS (DELETE FROM t RETURNING *) SELECT * FROM x]
+PASSED 14_Testing/tests/test_learning.py::test_sql_guard_rejects[SELECT pg_read_file('/etc/passwd')]
+PASSED 14_Testing/tests/test_learning.py::test_sql_guard_rejects[]
+PASSED 14_Testing/tests/test_learning.py::test_sql_guard_rejects[-- hanya komentar]
+PASSED 14_Testing/tests/test_learning.py::test_sql_guard_accepts_readonly[SELECT 1]
+PASSED 14_Testing/tests/test_learning.py::test_sql_guard_accepts_readonly[-- komentar\nWITH a AS (SELECT 1 AS x) SELECT x FROM a;]
+PASSED 14_Testing/tests/test_learning.py::test_sql_guard_accepts_readonly[SET LOCAL TIME ZONE 'Asia/Jakarta';\nSELECT now()]
+PASSED 14_Testing/tests/test_learning.py::test_sql_runner_refuses_owner_or_unknown_role
+PASSED 14_Testing/tests/test_learning.py::test_every_step_has_all_15_sections
+PASSED 14_Testing/tests/test_learning.py::test_catalog_source_references_resolve
+PASSED 14_Testing/tests/test_learning.py::test_lifecycle3_matches_pipeline_source
+PASSED 14_Testing/tests/test_learning.py::test_task_status_steps_reference_real_tasks
+PASSED 14_Testing/tests/test_learning.py::test_lab_md_parsed_for_all_modules
+PASSED 14_Testing/tests/test_learning.py::test_module_status_not_run_without_checker_output
+PASSED 14_Testing/tests/test_learning.py::test_cek_json_output_matches_checker
+PASSED 14_Testing/tests/test_learning.py::test_sql_runner_enforces_restricted_role
+PASSED 14_Testing/tests/test_learning.py::test_m2_reference_matches_answer_key
+PASSED 14_Testing/tests/test_learning.py::test_enhanced_validation_catches_swapped_groups
+PASSED 14_Testing/tests/test_learning.py::test_run_evidence_is_filtered_by_run_id
+PASSED 14_Testing/tests/test_learning.py::test_participant_mode_hides_answer_keys[17_workshop.py]
+PASSED 14_Testing/tests/test_learning.py::test_participant_mode_hides_answer_keys[18_m2_sql_validation.py]
+PASSED 14_Testing/tests/test_learning.py::test_participant_mode_hides_answer_keys[15_training.py]
+PASSED 14_Testing/tests/test_learning.py::test_trainer_mode_shows_answer_keys_when_authorized
+PASSED 14_Testing/tests/test_learning.py::test_no_sensitive_data_rendered[13_architecture.py]
+PASSED 14_Testing/tests/test_learning.py::test_no_sensitive_data_rendered[14_setup_steps.py]
+PASSED 14_Testing/tests/test_learning.py::test_no_sensitive_data_rendered[15_training.py]
+PASSED 14_Testing/tests/test_learning.py::test_no_sensitive_data_rendered[16_pipeline_steps.py]
+PASSED 14_Testing/tests/test_learning.py::test_no_sensitive_data_rendered[17_workshop.py]
+PASSED 14_Testing/tests/test_learning.py::test_no_sensitive_data_rendered[18_m2_sql_validation.py]
+PASSED 14_Testing/tests/test_learning.py::test_no_sensitive_data_rendered[19_monitoring_steps.py]
+PASSED 14_Testing/tests/test_learning.py::test_no_sensitive_data_rendered[20_run_trace.py]
+PASSED 14_Testing/tests/test_learning.py::test_no_sensitive_data_rendered[21_exec_control.py]
+PASSED 14_Testing/tests/test_learning.py::test_no_sensitive_data_rendered[22_walkthrough.py]
+PASSED 14_Testing/tests/test_learning.py::test_missing_infrastructure_shows_no_evidence_not_failure
+PASSED 14_Testing/tests/test_learning.py::test_empty_state_without_runs
+PASSED 14_Testing/tests/test_app_pages.py::test_page_renders_without_exception[01_overview]
+PASSED 14_Testing/tests/test_app_pages.py::test_page_renders_without_exception[02_operations]
+PASSED 14_Testing/tests/test_app_pages.py::test_page_renders_without_exception[03_db_explorer]
+PASSED 14_Testing/tests/test_app_pages.py::test_page_renders_without_exception[04_pipeline]
+PASSED 14_Testing/tests/test_app_pages.py::test_page_renders_without_exception[05_sql]
+PASSED 14_Testing/tests/test_app_pages.py::test_page_renders_without_exception[06_quality]
+PASSED 14_Testing/tests/test_app_pages.py::test_page_renders_without_exception[07_anomalies]
+PASSED 14_Testing/tests/test_app_pages.py::test_page_renders_without_exception[08_ai_claims]
+PASSED 14_Testing/tests/test_app_pages.py::test_page_renders_without_exception[09_incidents]
+PASSED 14_Testing/tests/test_app_pages.py::test_page_renders_without_exception[10_governance]
+PASSED 14_Testing/tests/test_app_pages.py::test_page_renders_without_exception[11_health]
+PASSED 14_Testing/tests/test_app_pages.py::test_page_renders_without_exception[12_scenarios]
+PASSED 14_Testing/tests/test_app_pages.py::test_page_renders_without_exception[13_architecture]
+PASSED 14_Testing/tests/test_app_pages.py::test_page_renders_without_exception[14_setup_steps]
+PASSED 14_Testing/tests/test_app_pages.py::test_page_renders_without_exception[15_training]
+PASSED 14_Testing/tests/test_app_pages.py::test_page_renders_without_exception[16_pipeline_steps]
+PASSED 14_Testing/tests/test_app_pages.py::test_page_renders_without_exception[17_workshop]
+PASSED 14_Testing/tests/test_app_pages.py::test_page_renders_without_exception[18_m2_sql_validation]
+PASSED 14_Testing/tests/test_app_pages.py::test_page_renders_without_exception[19_monitoring_steps]
+PASSED 14_Testing/tests/test_app_pages.py::test_page_renders_without_exception[20_run_trace]
+PASSED 14_Testing/tests/test_app_pages.py::test_page_renders_without_exception[21_exec_control]
+PASSED 14_Testing/tests/test_app_pages.py::test_page_renders_without_exception[22_walkthrough]
+PASSED 14_Testing/tests/test_app_pages.py::test_write_actions_are_disabled_until_confirmed[01_overview]
+PASSED 14_Testing/tests/test_app_pages.py::test_write_actions_are_disabled_until_confirmed[02_operations]
+PASSED 14_Testing/tests/test_app_pages.py::test_write_actions_are_disabled_until_confirmed[03_db_explorer]
+PASSED 14_Testing/tests/test_app_pages.py::test_write_actions_are_disabled_until_confirmed[04_pipeline]
+PASSED 14_Testing/tests/test_app_pages.py::test_write_actions_are_disabled_until_confirmed[05_sql]
+PASSED 14_Testing/tests/test_app_pages.py::test_write_actions_are_disabled_until_confirmed[06_quality]
+PASSED 14_Testing/tests/test_app_pages.py::test_write_actions_are_disabled_until_confirmed[07_anomalies]
+PASSED 14_Testing/tests/test_app_pages.py::test_write_actions_are_disabled_until_confirmed[08_ai_claims]
+PASSED 14_Testing/tests/test_app_pages.py::test_write_actions_are_disabled_until_confirmed[09_incidents]
+PASSED 14_Testing/tests/test_app_pages.py::test_write_actions_are_disabled_until_confirmed[10_governance]
+PASSED 14_Testing/tests/test_app_pages.py::test_write_actions_are_disabled_until_confirmed[11_health]
+PASSED 14_Testing/tests/test_app_pages.py::test_write_actions_are_disabled_until_confirmed[12_scenarios]
+PASSED 14_Testing/tests/test_app_pages.py::test_write_actions_are_disabled_until_confirmed[13_architecture]
+PASSED 14_Testing/tests/test_app_pages.py::test_write_actions_are_disabled_until_confirmed[14_setup_steps]
+PASSED 14_Testing/tests/test_app_pages.py::test_write_actions_are_disabled_until_confirmed[15_training]
+PASSED 14_Testing/tests/test_app_pages.py::test_write_actions_are_disabled_until_confirmed[16_pipeline_steps]
+PASSED 14_Testing/tests/test_app_pages.py::test_write_actions_are_disabled_until_confirmed[17_workshop]
+PASSED 14_Testing/tests/test_app_pages.py::test_write_actions_are_disabled_until_confirmed[18_m2_sql_validation]
+PASSED 14_Testing/tests/test_app_pages.py::test_write_actions_are_disabled_until_confirmed[19_monitoring_steps]
+PASSED 14_Testing/tests/test_app_pages.py::test_write_actions_are_disabled_until_confirmed[20_run_trace]
+PASSED 14_Testing/tests/test_app_pages.py::test_write_actions_are_disabled_until_confirmed[21_exec_control]
+PASSED 14_Testing/tests/test_app_pages.py::test_write_actions_are_disabled_until_confirmed[22_walkthrough]
+PASSED 14_Testing/tests/test_app_pages.py::test_no_free_text_sql_input
+PASSED 14_Testing/tests/test_app_pages.py::test_app_entrypoint_runs_with_navigation
+PASSED 14_Testing/tests/test_app_pages.py::test_app_entrypoint_lists_all_views
+97 passed in 2.07s
+## seluruh test non-integration
+95 passed, 90 deselected in 3.19s

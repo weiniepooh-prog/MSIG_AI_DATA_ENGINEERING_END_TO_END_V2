@@ -1,4 +1,13 @@
-# M4 — Monitoring Dashboard Concept (CONTOH JAWABAN)
+# M4 — Monitoring Dashboard Concept (CONTOH JAWABAN, Exercise M4.4)
+
+> **Catatan trainer — cara menilai.** Tidak ada satu jawaban benar. Jawaban dianggap baik bila: (1) setiap panel
+> memakai metrik yang benar-benar diekspor `msig_de/exporter.py` atau SQL ke `monitoring.*`; (2) angka terkini dari
+> Prometheus, riwayat/tabel detail dari SQL (datasource MonitoringDB); (3) ambang punya alasan bisnis; (4) jelas
+> siapa yang bertindak; (5) membedakan alert (perlu tindakan segera) dari dashboard (dilihat saat jam kerja).
+> Kesalahan umum peserta: mengarang nama metrik, memakai claim_id/nama nasabah sebagai label (kardinalitas tinggi
+> dan bocor privasi), menjadikan semua hal alert (alert fatigue), dan menganggap flag anomali sama dengan data salah.
+> Alternatif yang valid: panel riwayat `monitoring.pipeline_runs` (SQL), `msig:hours_since_last_success`
+> (recording rule), atau `msig_anomalies_pending_review` untuk antrean review.
 
 Nama / kelompok: Contoh trainer
 
@@ -29,4 +38,5 @@ perlu dicek di jam kerja dan tidak menghentikan publikasi.
 
 1. Quality gate memblok batch dengan rule CRITICAL sebelum publish, jadi data buruk tidak pernah masuk warehouse.
 2. Watermark hanya di-commit setelah publish + rekonsiliasi sukses, dan publish atomik. Kegagalan tidak meninggalkan
-   data setengah jadi, dan rerun mengambil ulang batch yang sama (terbukti di Langkah 5: 16.743 → FAILED tetap 16.743 → rerun 16.774).
+   data setengah jadi, dan rerun mengambil ulang batch yang sama (dibuktikan di Exercise M4.6: jumlah baris
+   `fact_claim` sama sebelum/sesudah run FAILED, lalu bertambah sekali saat rerun SUCCESS).

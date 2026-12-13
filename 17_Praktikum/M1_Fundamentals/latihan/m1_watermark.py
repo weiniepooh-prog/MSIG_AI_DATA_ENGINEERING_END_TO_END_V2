@@ -13,7 +13,10 @@ Tugas
   Parameter yang tersedia saat query dijalankan: :wm_ts (timestamp watermark), :wm_pk (primary key watermark),
   :upper (batas atas).
 
-Cek hasil:  python 17_Praktikum/cek.py M1
+Yang TIDAK boleh diubah: nama fungsi, parameter (table, pk), dan tipe kembalian (string SQL).
+Panduan lengkap + hint bertahap: 17_Praktikum/M1_Fundamentals/LAB.md, exercise M1.4.
+
+Cek hasil (dari root proyek):  python 17_Praktikum/cek.py M1
 """
 
 
@@ -23,8 +26,28 @@ def query_incremental(table: str, pk: str) -> str:
     Query harus memenuhi 4 syarat di bagian Tugas (tanpa baris hilang, tanpa dobel, tidak melewati :upper,
     urutan deterministik) dan hanya memakai parameter :wm_ts, :wm_pk, :upper.
     """
-    # TODO: query naif di bawah ini punya bug — baris dengan updated_at SAMA dengan watermark akan hilang,
-    #       dan tidak ada batas atas. Ganti dengan versi composite watermark (lihat LAB.md Langkah 4).
+    # TODO M1.4-01
+    # Tujuan: baris dengan updated_at SAMA dengan :wm_ts tetapi pk lebih besar dari :wm_pk tetap terambil,
+    #         dan baris yang sudah diambil run sebelumnya tidak terambil lagi.
+    # Input: parameter :wm_ts dan :wm_pk; nama kolom primary key ada di variabel `pk`.
+    # Expected behavior: kondisi WHERE membandingkan PASANGAN (updated_at, pk), bukan updated_at saja.
+    # Expected output: cek.py M1 menampilkan "tidak ada baris hilang (ties) — 0 baris hilang".
+    # Constraint: tetap satu SELECT dari source.{table}; jangan menulis nilai tanggal secara hardcode.
+    # Hint: PostgreSQL bisa membandingkan dua nilai sekaligus (row-value comparison).
+    #
+    # TODO M1.4-02
+    # Tujuan: snapshot konsisten — baris yang berubah setelah :upper ditunda ke run berikutnya.
+    # Input: parameter :upper.
+    # Expected output: cek.py M1 menampilkan "tidak melewati batas atas :upper — 0 baris di luar rentang".
+    # Constraint: batas atas inklusif (baris yang tepat sama dengan :upper ikut).
+    # Hint: tambahkan satu kondisi lagi di WHERE.
+    #
+    # TODO M1.4-03
+    # Tujuan: urutan hasil deterministik, supaya baris TERAKHIR bisa dipakai sebagai watermark baru.
+    # Expected output: cek.py M1 menampilkan "tidak ada duplikat & urutan stabil — urutan sama persis".
+    # Hint: urutkan dengan kolom yang sama dengan kolom watermark.
+    #
+    # Query naif di bawah ini masih punya bug ketiga TODO di atas. Ubah query-nya, lalu hapus komentar TODO.
     return f"""
         SELECT *
         FROM source.{table}

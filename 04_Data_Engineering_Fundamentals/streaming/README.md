@@ -8,6 +8,17 @@ dengan kode yang bisa dijalankan. Kafka dan Debezium **tidak ter-install** di me
 - **KAFKA mode** dan **Debezium CDC** — kode lengkap, tetapi `BLOCKED_BY_INFRASTRUCTURE`. Bisa dijalankan dengan
   `13_Infrastructure/docker` profile `streaming` / `cdc`.
 
+## Tujuan
+Memahami kapan cukup memakai batch (pipeline folder 04 + Airflow) dan kapan butuh streaming/CDC, serta konsep
+yang membuat streaming aman: transactional outbox, at-least-once + idempotent sink, replay, DLQ, dan schema evolution.
+
+## Prasyarat
+- PostgreSQL hidup, `.env` terisi, schema sudah dibuat (step02) dan `source` terisi (step03).
+- Untuk relay outbox: `source.outbox_events` berisi event — dibuat oleh simulator saat
+  `step05_incremental_load.py --simulate N` (atau `make incremental`).
+- Tabel `staging.stream_*` dibuat otomatis oleh consumer/demo (`ensure_tables`).
+- KAFKA/CDC mode: Docker + profile `streaming` / `cdc` (opsional, lihat di bawah) dan dependency `confluent-kafka`.
+
 ## Komponen
 
 | File | Isi |
@@ -89,10 +100,18 @@ akan menahan WAL, jadi slot harus di-drop setelah demo.
 .venv/bin/python -m pytest 14_Testing/tests/test_streaming_local_log.py 14_Testing/tests/test_streaming_debezium_parser.py -q
 # KAFKA / CDC (butuh Docker):
 docker compose --env-file .env -f 13_Infrastructure/docker/docker-compose.yml --profile streaming up -d
-KAFKA_BOOTSTRAP=localhost:29092 .venv/bin/python 04_Data_Engineering_Fundamentals/streaming/producer.py --mode kafka --source outbox
+export KAFKA_BOOTSTRAP=localhost:29092      # listener Kafka untuk host (lihat catatan di bawah)
+.venv/bin/python 04_Data_Engineering_Fundamentals/streaming/producer.py --mode kafka --source outbox
+.venv/bin/python 04_Data_Engineering_Fundamentals/streaming/consumer.py --mode kafka --group claims-sink
 docker compose --env-file .env -f 13_Infrastructure/docker/docker-compose.yml --profile cdc up -d
 bash 04_Data_Engineering_Fundamentals/streaming/cdc/register_connector.sh
 ```
+
+**Catatan `KAFKA_BOOTSTRAP`**: Docker Compose mengekspos Kafka ke host di `localhost:29092` (listener `HOST`);
+port `9092` hanya untuk container lain di network Docker (`kafka:9092`). Default di `kafka_client.py` dan
+`cdc/debezium_consumer.py` sudah `localhost:29092`, jadi dari host tidak wajib di-set; `export
+KAFKA_BOOTSTRAP=localhost:29092` di atas hanya membuatnya eksplisit (set di terminal producer maupun consumer).
+Dari dalam container docker, set `KAFKA_BOOTSTRAP=kafka:9092`.
 
 Output: `13_Infrastructure/runtime/stream_log/<topic>/partition-*.jsonl`, DLQ `<topic>.dlq.jsonl`, tabel
 `staging.stream_*`, evidence di `15_Execution_Evidence/04_streaming/`.
@@ -100,6 +119,18 @@ Output: `13_Infrastructure/runtime/stream_log/<topic>/partition-*.jsonl`, DLQ `<
 Common errors:
 - `relation staging.stream_claim_events does not exist` — jalankan consumer/demo sekali; `ensure_tables` membuat tabelnya.
 - `KAFKA mode needs confluent-kafka` — pakai `--mode local`, atau install dependency opsional dan jalankan broker.
+
+## Istilah penting
+- **Batch / micro-batch / streaming** — memproses data per jadwal besar / per interval kecil / per event secara kontinu.
+- **CDC (Change Data Capture)** — menangkap setiap perubahan (INSERT/UPDATE/DELETE) langsung dari WAL database.
+- **Dual-write problem** — menulis ke DB dan broker di dua langkah terpisah → bisa tidak konsisten saat crash.
+- **Transactional outbox** — event ditulis ke tabel outbox dalam transaksi yang sama dengan data bisnis, lalu di-relay.
+- **Topic / partition / offset** — saluran event / pembagian paralel (urutan dijamin per partition) / posisi baca.
+- **Consumer group** — sekelompok consumer yang berbagi offset (di sini `claims-sink`).
+- **At-least-once / effectively-once / exactly-once** — semantik pengiriman: bisa duplikat / duplikat dibuang oleh sink idempotent / benar-benar sekali.
+- **DLQ (Dead-Letter Queue)** — tempat event rusak/poison agar partition tidak macet.
+- **Replay** — membaca ulang event dari offset tertentu (mis. earliest).
+- **Schema evolution** — perubahan versi event (v1 → v2) yang tetap backward compatible.
 
 ## Status
 
@@ -113,3 +144,6 @@ Common errors:
 | Debezium connector config + register script | SYNTAX_CHECKED_ONLY — BLOCKED_BY_INFRASTRUCTURE |
 | Debezium envelope parser / apply (sample messages) | IMPLEMENTED_AND_TESTED (hand-written samples, bukan live connector) |
 | Docker Compose profiles | SYNTAX_CHECKED_ONLY (static tests) — BLOCKED_BY_INFRASTRUCTURE |
+
+## Selanjutnya → `05_AI_Assisted_SQL`
+Kembali ke [README folder 04](../README.md) untuk ringkasan batch pipeline, lalu lanjut ke `05_AI_Assisted_SQL`.

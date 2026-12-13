@@ -1,6 +1,15 @@
 -- Latihan M4.2c — Freshness: seberapa "basi" data di warehouse per tabel?
--- Output WAJIB: table_name, last_updated_at, umur_jam (jam sejak watermark terakhir di-commit = now() - committed_at,
---               dibulatkan 1 desimal). Urut table_name.
+-- Pertanyaan on-call: "Kapan terakhir pipeline berhasil memajukan watermark tiap tabel?"
 -- Tabel: monitoring.watermarks (kolom table_name, last_updated_at, committed_at)
--- TODO: tulis query-nya di bawah (ganti SELECT 1). Hapus baris TODO ini.
+--   last_updated_at = posisi watermark (updated_at terbesar dari source yang sudah diproses)
+--   committed_at    = waktu watermark di-commit (setelah publish + reconciliation sukses)
+--
+-- TODO M4.2-03
+-- Tujuan: tampilkan umur watermark per tabel dalam jam.
+-- Input: monitoring.watermarks.
+-- Expected behavior: umur_jam = jam sejak committed_at sampai now(), dibulatkan 1 desimal.
+-- Expected output: kolom WAJIB table_name, last_updated_at, umur_jam; urut table_name naik; satu baris per tabel.
+-- Constraint: hanya SELECT; umur dihitung dari committed_at, BUKAN dari last_updated_at.
+-- Hint: selisih dua timestamp adalah interval; ubah dulu ke detik, lalu ke jam (lihat LAB.md Hint 1–3).
+-- Ganti SELECT 1 di bawah dengan query Anda, lalu hapus seluruh blok TODO ini.
 SELECT 1;

@@ -348,13 +348,18 @@ def t_quarantine_batch(run_id):
     changes are re-extracted after the source/data issue is fixed (safe recovery).
 
     Task pertama failure path: tulis satu penanda '*batch*' (rule QUALITY_GATE_FAIL) ke staging.quarantine
-    dengan role msig_staging_processor; ON CONFLICT DO NOTHING membuatnya aman dijalankan ulang.
+    dengan role msig_staging_processor; guard NOT EXISTS membuatnya aman dijalankan ulang.
     """
     gate = load_json(run_id, "gate", {}) or {}
     with role_session("msig_staging_processor") as conn:
+        # record_pk is NULL for the batch marker and UNIQUE treats NULLs as distinct, so ON CONFLICT alone would
+        # not stop a duplicate marker on a manual re-run -> explicit NOT EXISTS guard.
         conn.execute(text("""INSERT INTO staging.quarantine (run_id, table_name, record_pk, rule_id, severity, reason,
                                                              record_payload)
-                             VALUES (:r, '*batch*', NULL, 'QUALITY_GATE_FAIL', 'CRITICAL', :reason, CAST(:p AS JSONB))
+                             SELECT :r, '*batch*', NULL, 'QUALITY_GATE_FAIL', 'CRITICAL', :reason, CAST(:p AS JSONB)
+                             WHERE NOT EXISTS (SELECT 1 FROM staging.quarantine
+                                               WHERE run_id = :r AND table_name = '*batch*'
+                                                 AND rule_id = 'QUALITY_GATE_FAIL')
                              ON CONFLICT DO NOTHING"""),
                      {"r": run_id, "reason": "Batch held: critical data-quality failure",
                       "p": json.dumps({"critical_rules": gate.get("critical_rules", [])})})
@@ -434,8 +439,12 @@ def run_pipeline(mode: str = "INCREMENTAL", scenario: str | None = None, inject:
         if gate_branch(run_id) == "quarantine_batch":
             status = "BLOCKED"
             for t in FAILURE_TASKS:
-                run_single_task(t, run_id)
-                executed.append(t)
+                try:
+                    run_single_task(t, run_id)
+                    executed.append(t)
+                except Exception as inner:  # noqa: BLE001 — a failing failure-path task must not start a 2nd
+                    # failure path (duplicate incident) nor turn the BLOCKED run into FAILED
+                    log_event(log, f"Failure-path task {t} failed: {inner}", level="ERROR", run_id=run_id)
             finish_run(run_id, "BLOCKED", "Quality gate FAIL — publication blocked", "FAIL")
     except QualityGateBlocked as exc:
         status = "BLOCKED"

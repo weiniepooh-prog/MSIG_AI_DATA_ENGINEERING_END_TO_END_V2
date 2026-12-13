@@ -6,7 +6,7 @@ SIZE ?= medium
 
 .PHONY: help setup data db load bootstrap full incremental profile dq train detect enrich diagnose validate-ai \
         governance retention scenarios obs-start obs-stop obs-status obs-verify dashboards airflow-init airflow-start \
-        airflow-stop airflow-validate app test test-unit streaming core clean-runtime
+        airflow-stop airflow-validate app test test-unit streaming clean-runtime data-large
 
 help:          ## list targets
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-16s %s\n", $$1, $$2}'
@@ -17,7 +17,7 @@ setup:         ## create .venv and install pinned dependencies (Python 3.11)
 
 data:          ## generate synthetic datasets v1/v2/v3 × small/medium (+ v1 large: make data-large)
 	$(PY) 02_Synthetic_Data/step01_generate_synthetic_data.py --all
-data-large:
+data-large:    ## generate v1 large dataset (~1.3M rows) for the benchmark DB
 	$(PY) 02_Synthetic_Data/step01_generate_synthetic_data.py --version v1 --size large
 
 db:            ## (re)create schemas, tables, roles, grants (+ benchmark DB) — DESTROYS project schemas

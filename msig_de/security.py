@@ -30,6 +30,9 @@ PII_PATTERNS = [
     (re.compile(r"\b\d{16}\b"), "[REDACTED_NATIONAL_ID]"),           # synthetic NIK format
     (re.compile(r"(?<!\d)(?:\+62|62|0)8\d{7,11}(?!\d)"), "[REDACTED_PHONE]"),
     (re.compile(r"\b\d{10,15}\b"), "[REDACTED_NUMBER]"),             # bank account-like numbers
+    # OS user names inside local file paths (tracebacks): /Users/<name>/, /home/<name>/, C:\Users\<name>\
+    (re.compile(r"(/Users/|/home/)[^/\s'\"]+"), r"\1[REDACTED_USER]"),
+    (re.compile(r"(?i)([A-Z]:\\Users\\)[^\\\s'\"]+"), r"\1[REDACTED_USER]"),
 ]
 INJECTION_PATTERNS = [
     re.compile(r"(?i)ignore (all|any|the)? ?(previous|prior|above) (instructions|rules)"),

@@ -6,6 +6,9 @@ Yang DIKELUARKAN dari paket:
                                    outputs/ tiap modul, metadata AI hasil ekstraksi, artefak model
   - evidence trainer             : isi 15_Execution_Evidence/ (peserta membuat evidence sendiri; README tetap)
   - kunci jawaban praktikum      : 17_Praktikum/*/kunci/  (kecuali --dengan-kunci, untuk paket trainer)
+  - bahan khusus trainer         : CATATAN_TRAINER, AUDIT/QA/CHANGELOG praktikum, 18_M*_Presentation/*Trainer*,
+                                   *Presentation_QA*, *Question_Bank*, *Evaluation_Scorecard*,
+                                   folder "Claude outputs/"  (semuanya ikut bila --dengan-kunci)
 Peserta lalu membuat ulang semuanya sendiri mengikuti 17_Praktikum (seed deterministik → angka sama).
 
 Pemakaian:
@@ -34,6 +37,13 @@ EXCLUDE_FILE_RE = [r"(^|/)\.env$", r"(^|/)\.env\.(?!example$)[^/]+$", r"\.pyc$",
                    r"\.pem$", r"\.key$"]
 # 15_Execution_Evidence: hanya README yang ikut
 EVIDENCE_KEEP = {"15_Execution_Evidence/README.md"}
+# khusus trainer (dikeluarkan dari paket peserta): catatan & laporan praktikum, serta bahan presentasi yang berisi
+# panduan mengajar, jawaban Q&A, bank soal, dan scorecard. Rubrik penilaian, slide .pptx, dan materi lain tetap ikut
+# (peserta boleh tahu kriteria penilaian).
+TRAINER_FILES = {"17_Praktikum/CATATAN_TRAINER.md", "17_Praktikum/buat_paket_peserta.py",
+                 "17_Praktikum/AUDIT_PRAKTIKUM.md", "17_Praktikum/QA_REPORT.md", "17_Praktikum/CHANGELOG_PRAKTIKUM.md"}
+TRAINER_DECK_RE = (r"18_M\d_Presentation/[^/]*(Trainer|Presentation_QA|Question_Bank|"
+                   r"Evaluation_Scorecard)[^/]*$")
 # pola secret yang TIDAK boleh ada di paket (paket ditolak bila ditemukan)
 SECRET_RE = re.compile(r"sk-or-v1-[A-Za-z0-9]{20,}|sk-ant-[A-Za-z0-9_\-]{20,}|sb_secret_[A-Za-z0-9_\-]{10,}")
 
@@ -53,7 +63,9 @@ def termasuk(rel: str, dengan_kunci: bool) -> bool:
     if rel.startswith("15_Execution_Evidence/") and rel not in EVIDENCE_KEEP:
         return False
     if not dengan_kunci and (re.match(r"17_Praktikum/[^/]+/kunci(/|$)", rel)
-                             or rel in {"17_Praktikum/CATATAN_TRAINER.md", "17_Praktikum/buat_paket_peserta.py"}):
+                             or rel in TRAINER_FILES
+                             or re.match(TRAINER_DECK_RE, rel)
+                             or rel.startswith("Claude outputs/")):
         return False
     return True
 

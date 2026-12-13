@@ -127,8 +127,8 @@ Failed counts come from run `dag1_basic_etl__143409`, in which 17,633 claim rows
 
 | Control | Monitoring metric | Grain | Historical baseline | Detection method | Model version | Threshold | Alert condition | Review | Evidence |
 |---|---|---|---|---|---|---|---|---|---|
-| Robust seasonal (primary) | claim_count; median claimed amount; missing / duplicate / invalid rates | one row per arrival day (`monitoring.batch_metrics`) | same-weekday median of previous 4 weeks (volume); 28-day median (amount) | robust z = (x − baseline) / max(1.4826·MAD, √baseline); quality-rate guard > 10%; zero-volume day | `rules-v1` | \|z\| > 3.5 | flag → `monitoring.anomaly_results` | PENDING_REVIEW (human) | scenario C: 116 vs 22 → 20.04; 0 vs 17 → 4.12 |
-| Isolation Forest (secondary) | 6 features: log_count_ratio, log_median_ratio, missing_rate, duplicate_rate, invalid_rate, late_arrival_rate | per arrival day | trained on days < 2026-03-01 | IsolationForest (n_estimators 300, max_samples auto, contamination auto, random_state 42); score = −decision_function | evidence `v20261202064039` (latest output `v20261202074956`) | 95th percentile of training scores (0.0475; latest 0.0485) | score > threshold | PENDING_REVIEW (human) | V1 test F1 0.333 vs robust 0.889 (`step11_train_anomaly.json`) |
+| Robust seasonal (primary) | claim_count; median claimed amount; missing / duplicate / invalid rates | one row per arrival day (`monitoring.batch_metrics`) | same-weekday median of previous 4 weeks (volume); 28-day median (amount) | robust z = (x − baseline) / max(1.4826·MAD, √baseline); quality-rate guard > 10%; zero-volume day | `rules-v1` | \|z\| > 3.5 | flag → `monitoring.anomaly_results` | PENDING_REVIEW (human) | scenario C (11 Dec 2026): 27 Jul 116 vs 36 → 13.333; 28 Jul 0 vs 34.5 → 5.874 (both flagged) |
+| Isolation Forest (secondary) | 6 features: log_count_ratio, log_median_ratio, missing_rate, duplicate_rate, invalid_rate, late_arrival_rate | per arrival day | trained on days < 2026-03-01 | IsolationForest (n_estimators 300, max_samples auto, contamination auto, random_state 42); score = −decision_function | ACTIVE `v20261202064039` (= evidence `step11_train_anomaly.json`) | 95th percentile of training scores (0.047546) | score > threshold | PENDING_REVIEW (human) | V1 test F1 0.333 vs robust 0.889 (`step11_train_anomaly.json`); scenario C: 27 Jul −0.052 not flagged, 28 Jul 0.061 flagged |
 | Moving-average Z-score / rolling IQR / global Z (comparison) | claim_count | per arrival day | previous 28 days (MA, SD, Q1, Q3); training period (global) | z-score / Tukey fences | — | \|z\| > 3.0; k = 1.5 | evaluation only | — | full-window F1 0.600 / 0.636 / 0.444 |
 
 ### B4. Operational controls
@@ -146,8 +146,6 @@ Failed counts come from run `dag1_basic_etl__143409`, in which 17,633 claim rows
 | Evidence | `monitoring.dq_results`, `staging.quarantine`, `monitoring.reconciliation`, `monitoring.anomaly_results`, `outputs/dq/dq_report_<run>.json`, `15_Execution_Evidence/` |
 | Review frequency | to be agreed with the data owner (example: monthly rule review, threshold review after each incident) |
 
-### B5. Three rules to present (LAB "Output modul" task) — example answer
+### B5. Three rules to present (LAB "Output modul" task)
 
-1. **`CLM_POLICY_EXISTS` (ERROR, quarantine).** A claim on an unknown policy breaks product and policy reporting, and the financial reconciliation. Quarantining the claim keeps the evidence while the source is fixed.
-2. **`CLM_DUPLICATE_CLAIM_NUMBER` (WARNING, dedup).** Re-sent claims inflate claim counts and amounts. Deduplication at the business key protects totals. The removed rows stay in quarantine for audit.
-3. **`CLM_AMOUNT_POSITIVE` (ERROR, escalates to CRITICAL).** A few bad rows are isolated cases. Above 5% of rows the problem is systemic, so the whole batch is blocked (scenario B).
+Pick the three rules that matter most to the business and justify each severity and failure action in your own words (rule ID → business impact → why this severity → what happens to the row and the batch). Discussion examples are held by the trainer.

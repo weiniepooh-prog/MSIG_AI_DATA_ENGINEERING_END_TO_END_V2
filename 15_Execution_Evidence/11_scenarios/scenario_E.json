@@ -1,75 +1,75 @@
 {
-  "run_id": "inc_20261202T072909_7e464b",
+  "run_id": "inc_20261211T072539_be011c",
   "distribution": [
     {
       "claim_risk_category": "HIGH",
-      "n": "10",
-      "avg_score": "0.412",
+      "n": "8",
+      "avg_score": "0.368",
       "model_version": "v20261202064042"
     },
     {
       "claim_risk_category": "LOW",
-      "n": "50",
-      "avg_score": "0.071",
+      "n": "47",
+      "avg_score": "0.076",
       "model_version": "v20261202064042"
     },
     {
       "claim_risk_category": "MEDIUM",
-      "n": "20",
-      "avg_score": "0.221",
+      "n": "27",
+      "avg_score": "0.215",
       "model_version": "v20261202064042"
     }
   ],
   "top_scored_claims_pseudonymized": [
     {
-      "claim_number": "CLM-20260615-016584",
-      "customer_pseudo_id": "PER_1e0008f002671264",
-      "claim_type": "HOSPITALIZATION",
-      "claimed_amount": "42876000.0",
-      "claim_risk_score": "0.5621",
-      "claim_risk_category": "HIGH",
-      "risk_model_version": "v20261202064042",
-      "risk_inference_timestamp": "2026-12-02 07:29:10.077320+00:00"
-    },
-    {
-      "claim_number": "CLM-20260629-016960",
-      "customer_pseudo_id": "PER_758d880c21676421",
-      "claim_type": "SURGERY",
-      "claimed_amount": "351549000.0",
-      "claim_risk_score": "0.5138",
-      "claim_risk_category": "HIGH",
-      "risk_model_version": "v20261202064042",
-      "risk_inference_timestamp": "2026-12-02 07:29:10.077320+00:00"
-    },
-    {
-      "claim_number": "CLM-20260526-015993",
-      "customer_pseudo_id": "PER_20ca88dc8837e2e8",
-      "claim_type": "HOSPITALIZATION",
-      "claimed_amount": "6802000.0",
-      "claim_risk_score": "0.4414",
-      "claim_risk_category": "HIGH",
-      "risk_model_version": "v20261202064042",
-      "risk_inference_timestamp": "2026-12-02 07:29:10.077320+00:00"
-    },
-    {
-      "claim_number": "CLM-20260708-017513",
+      "claim_number": "CLM-20260730-018346",
       "customer_pseudo_id": "PER_3dd5aa954eac4b71",
       "claim_type": "CRITICAL_ILLNESS",
       "claimed_amount": "3027712000.0",
-      "claim_risk_score": "0.4209",
+      "claim_risk_score": "0.4566",
       "claim_risk_category": "HIGH",
       "risk_model_version": "v20261202064042",
-      "risk_inference_timestamp": "2026-12-02 07:29:10.077320+00:00"
+      "risk_inference_timestamp": "2026-12-11 07:25:40.350868+00:00"
     },
     {
-      "claim_number": "CLM-20260618-017486",
+      "claim_number": "CLM-20260710-018319",
       "customer_pseudo_id": "PER_30203d9614e166ac",
       "claim_type": "HOSPITALIZATION",
       "claimed_amount": "18351000.0",
-      "claim_risk_score": "0.4097",
+      "claim_risk_score": "0.4468",
       "claim_risk_category": "HIGH",
       "risk_model_version": "v20261202064042",
-      "risk_inference_timestamp": "2026-12-02 07:29:10.077320+00:00"
+      "risk_inference_timestamp": "2026-12-11 07:25:40.350868+00:00"
+    },
+    {
+      "claim_number": "CLM-20260618-016675",
+      "customer_pseudo_id": "PER_fcc583d825c0b189",
+      "claim_type": "HOSPITALIZATION",
+      "claimed_amount": "20619000.0",
+      "claim_risk_score": "0.4078",
+      "claim_risk_category": "HIGH",
+      "risk_model_version": "v20261202064042",
+      "risk_inference_timestamp": "2026-12-11 07:25:40.350868+00:00"
+    },
+    {
+      "claim_number": "CLM-20260625-016876",
+      "customer_pseudo_id": "PER_037bd10f998c3d3f",
+      "claim_type": "HOSPITALIZATION",
+      "claimed_amount": "14801000.0",
+      "claim_risk_score": "0.3394",
+      "claim_risk_category": "HIGH",
+      "risk_model_version": "v20261202064042",
+      "risk_inference_timestamp": "2026-12-11 07:25:40.350868+00:00"
+    },
+    {
+      "claim_number": "CLM-20260620-016743",
+      "customer_pseudo_id": "PER_44953e160e8206c6",
+      "claim_type": "HOSPITALIZATION",
+      "claimed_amount": "21661000.0",
+      "claim_risk_score": "0.3354",
+      "claim_risk_category": "HIGH",
+      "risk_model_version": "v20261202064042",
+      "risk_inference_timestamp": "2026-12-11 07:25:40.350868+00:00"
     }
   ],
   "active_model": [
@@ -86,20 +86,20 @@
       "actual": [
         {
           "claim_risk_category": "HIGH",
-          "n": 10,
-          "avg_score": 0.412,
+          "n": 8,
+          "avg_score": 0.368,
           "model_version": "v20261202064042"
         },
         {
           "claim_risk_category": "LOW",
-          "n": 50,
-          "avg_score": 0.071,
+          "n": 47,
+          "avg_score": 0.076,
           "model_version": "v20261202064042"
         },
         {
           "claim_risk_category": "MEDIUM",
-          "n": 20,
-          "avg_score": 0.221,
+          "n": 27,
+          "avg_score": 0.215,
           "model_version": "v20261202064042"
         }
       ]

@@ -1,33 +1,66 @@
-# M8 — Kerangka Presentasi Kelompok (7 menit + 5 menit diskusi)
+# M8 — Kerangka Presentasi Kelompok (17 bagian, ±10 menit + diskusi)
 
-Kelompok: TODO · Skenario: TODO
+Kelompok: TODO · Skenario M7: TODO · Durasi yang diberikan trainer: TODO menit · Mode LLM yang dipakai: TODO
 
-> Isi tiap bagian dengan **bukti nyata** dari praktikum (angka, screenshot, path file). Satu bagian ≈ satu slide.
-> Hapus semua kata TODO setelah diisi. Cek: `python 17_Praktikum/cek.py M8`
+> Isi tiap bagian dengan **bukti nyata** milik kelompok (angka, path file, screenshot, output command).
+> Pola per bagian: klaim → bukti → makna bagi bisnis → batasan. Satu bagian tidak harus satu slide.
+> Tandai setiap komponen: **[implemented]**, **[konseptual]**, atau **[mock]**. Beri label screenshot: live / rekaman.
+> Ganti semua penanda tugas (placeholder) dengan isian Anda. Cek: `python 17_Praktikum/cek.py M8`
 
-## Slide 1 — Masalah bisnis (30 detik)
-TODO (salin dari M7 bagian 1)
+## 1. Business problem (30 dtk)
+TODO (salin dan ringkas dari lembar kerja M7 bagian 1)
 
-## Slide 2 — Arsitektur pipeline (1 menit)
-TODO (diagram dari M1 `m1_arsitektur.md`; tandai di mana 3 peran AI berada)
+## 2. Tujuan & kriteria keberhasilan (20 dtk)
+TODO (apa yang dianggap berhasil, dan bagaimana mengukurnya)
 
-## Slide 3 — Apa yang terjadi saat demo (2 menit)
-TODO (prediksi vs aktual dari M7 bagian 2–3; 1 screenshot Grafana / Streamlit / Airflow)
+## 3. Arsitektur end-to-end (45 dtk)
+TODO (diagram dari M1 `m1_arsitektur.md`; tandai implemented vs konseptual; tandai posisi Detect / Enrich / Diagnose)
 
-## Slide 4 — Peran AI dan batasannya (1 menit)
-| Peran AI | Contoh di skenario kami | Kapan TIDAK boleh dipercaya begitu saja |
+## 4. Data & model data (20 dtk)
+TODO (dataset sintetis yang dipakai; source → staging → warehouse)
+
+## 5. Ingestion: full, incremental, watermark, idempotency (40 dtk)
+TODO (bukti rerun 0 baris; watermark sebelum/sesudah)
+
+## 6. AI-assisted SQL (30 dtk)
+TODO (SQL dari AI + cara verifikasi; satu kesalahan AI yang tertangkap)
+
+## 7. Data quality & quality gate (40 dtk)
+TODO (rule gagal, severity, keputusan gate dari M7 bagian 5)
+
+## 8. Anomaly detection (30 dtk)
+TODO (skor, threshold, flag dari M7 bagian 6; mengapa anomali tidak memblokir)
+
+## 9. Orkestrasi (30 dtk)
+TODO (task yang gagal / di-retry dari M7 bagian 7; DAG bila ada)
+
+## 10. Observability (30 dtk)
+TODO (panel / alert / tabel monitoring dari M7 bagian 8)
+
+## 11. AI integration: risk enrichment & diagnosis LLM (45 dtk)
+| Peran AI | Contoh di proyek kami | Kapan TIDAK boleh dipercaya begitu saja |
 |---|---|---|
 | AI-assisted (copilot SQL) | TODO | TODO |
 | AI-enabled pipeline (detect / enrich) | TODO | TODO |
 | AI-powered DataOps (diagnose) | TODO | TODO |
 
-## Slide 5 — Governance & keamanan (1 menit)
+## 12. Governance & security (40 dtk)
 TODO (3 kontrol terpenting dari checklist M6 + 1 celah yang masih ada)
 
-## Slide 6 — Pelajaran & langkah berikutnya (1 menit)
-- Yang berhasil: TODO
-- Yang belum / risiko: TODO
-- Jika diterapkan di tim kami, langkah pertama: TODO
+## 13. Demo skenario M7: prediksi vs aktual, remediation, safe rerun (90 dtk)
+TODO (prediksi vs aktual; keputusan review diterima/ditolak; enam pemeriksaan safe rerun; `scenario_<X>.json`)
+
+## 14. Testing & validasi (20 dtk)
+TODO (output `cek.py`, ekspektasi step20 yang lulus/gagal)
+
+## 15. Lessons learned & keterbatasan (30 dtk)
+TODO
+
+## 16. Future improvements (20 dtk)
+TODO (minimal dua item yang belum diimplementasikan, diprioritaskan)
+
+## 17. Production deployment considerations (40 dtk)
+TODO (gap ke produksi; Cloud Composer hanya sebagai rencana adaptasi; siapa yang harus menyetujui)
 
 ## Catatan feedback dari peserta lain (diisi saat diskusi)
 - Pertanyaan 1: TODO

@@ -1,13 +1,16 @@
 # 00 — Persiapan Laptop (lakukan SEBELUM hari pertama)
+[← Panduan utama](../README.md) · [Modul berikutnya →](../M1_Fundamentals/LAB.md)
 
-Target: dalam ±45 menit laptop siap menjalankan **Jalur Inti**. Jalur Lengkap opsional.
+> **Estimasi waktu:** ±45 menit · **Hasil akhir:** laptop siap menjalankan **Jalur Inti**. Jalur Lengkap opsional.
 
 | Kebutuhan | Versi | Catatan |
 |---|---|---|
 | Python | **3.11.x** | versi lain belum diuji |
 | PostgreSQL | **16** (14+ boleh) | lokal, user yang boleh `CREATE ROLE` (mis. `postgres`) |
 | Ruang disk | ≥ 3 GB | library ±1,5 GB + data sintetis |
-| Internet | saat install saja | praktikum berjalan offline. Tanpa API key, LLM memakai mode `OFFLINE_MOCK` |
+| VS Code | terbaru | editor + terminal; lihat Langkah 6 |
+| Akun AI | claude.ai (gratis cukup) | untuk Lab M2; Claude Code di VS Code opsional (berbayar) |
+| Internet | saat install, dan saat memakai asisten AI | pipeline berjalan offline. Tanpa API key, LLM memakai mode `OFFLINE_MOCK` |
 
 ---
 
@@ -96,7 +99,7 @@ Buka `.env` di editor, lalu isi:
 | `GRAFANA_PG_PASSWORD`, `GRAFANA_ADMIN_PASSWORD`, `AIRFLOW_ADMIN_PASSWORD` | password lokal bebas, mis. hasil `token_hex(12)` |
 | `LLM_MODE` | biarkan `OFFLINE_MOCK`. Ubah ke `REAL_API` hanya jika trainer membagikan key latihan |
 
-`.env` berisi rahasia. **Jangan** dikirim ke chat, email, atau repository.
+> **Perhatian:** `.env` berisi rahasia. **Jangan** dikirim ke chat, email, atau repository.
 
 ## Langkah 5 — Cek kesiapan
 
@@ -104,8 +107,9 @@ Buka `.env` di editor, lalu isi:
 python 17_Praktikum/00_Persiapan/cek_lingkungan.py
 ```
 
-Output yang diharapkan (contoh dari uji coba di macOS):
-```
+> **Expected output:** contoh dari uji coba di macOS (versi dan ruang disk Anda akan berbeda):
+
+```text
 == Wajib (Jalur Inti) ==
 ✅ Python 3.11.x — 3.11.15
 ✅ Menjalankan dari virtualenv proyek — …/.venv
@@ -120,8 +124,66 @@ Output yang diharapkan (contoh dari uji coba di macOS):
 🎉 Laptop siap untuk Jalur Inti. Lanjut ke 17_Praktikum/M1_Fundamentals/LAB.md
 ```
 
-Pesan seperti `DeprecationWarning`, `Upgrade to ydata-sdk`, atau `[PostHog] api_key is empty` **normal**. Itu
-berasal dari library dan tidak memengaruhi hasil.
+> **Catatan:** pesan seperti `DeprecationWarning`, `Upgrade to ydata-sdk`, atau `[PostHog] api_key is empty`
+> **normal**. Itu berasal dari library dan tidak memengaruhi hasil.
+
+## Langkah 6 — VS Code dan asisten AI (untuk Lab M2)
+
+1. Download dan install **VS Code** (gratis) dari **https://code.visualstudio.com/download**:
+
+   <details><summary><b>Windows</b></summary>
+
+   Pilih **Windows → User Installer (x64)**. Saat install centang **"Add to PATH"** dan
+   **"Add 'Open with Code' action"**. Buka terminal baru setelahnya.
+   </details>
+
+   <details><summary><b>macOS</b></summary>
+
+   Pilih **Mac → Universal**, ekstrak, lalu seret **Visual Studio Code.app** ke folder **Applications**
+   (atau `brew install --cask visual-studio-code`). Agar perintah `code` bisa dipakai di terminal: buka VS Code →
+   `Cmd+Shift+P` → **Shell Command: Install 'code' command in PATH**.
+   </details>
+
+   <details><summary><b>Linux / WSL2</b></summary>
+
+   Ubuntu: unduh paket **.deb** lalu `sudo apt install ./code_*.deb`. **WSL2:** install VS Code di **Windows**, lalu
+   install extension **WSL** (Microsoft). Dari terminal Ubuntu, `code .` membuka proyek di VS Code Windows.
+   </details>
+
+   Cek: `code --version` di terminal menampilkan nomor versi.
+2. Install extension **Python** (Microsoft): panel **Extensions** (`Cmd/Ctrl+Shift+X`) → cari "Python" → **Install**.
+3. Buka proyek: **File → Open Folder…** → pilih folder `MSIG_AI_DATA_ENGINEERING_END_TO_END_V2`.
+4. Pilih interpreter: `Cmd/Ctrl+Shift+P` → **Python: Select Interpreter** → pilih yang ada `.venv`.
+
+Untuk asisten AI, pilih **salah satu**:
+
+| Opsi | Biaya | Cukup untuk |
+|---|---|---|
+| **A. claude.ai di browser** (atau AI chat lain) | paket gratis cukup | seluruh praktikum M2 (alurnya salin-tempel prompt) |
+| **B. Claude Code di VS Code** | butuh paket Claude berbayar atau API key Anthropic | opsional: AI bekerja langsung di folder proyek |
+
+**Opsi A** tidak perlu disiapkan apa-apa. Cukup login ke claude.ai sebelum kelas.
+
+**Opsi B — memasang Claude Code:**
+1. Di VS Code buka panel **Extensions** (`Cmd/Ctrl+Shift+X`), cari **Claude Code** dengan publisher **Anthropic**, klik **Install**.
+2. Buka panel Claude dari ikon Claude di editor/sidebar, lalu **login** dengan akun Claude Anda dan ikuti petunjuk di browser.
+3. **Untuk Lab M2, buka folder AI yang terisolasi di window baru**, bukan root proyek:
+   **File → Open Folder…** → `05_AI_Assisted_SQL/ai_workspace`, atau dari terminal:
+   ```bash
+   code 05_AI_Assisted_SQL/ai_workspace
+   ```
+   Claude Code memakai folder yang dibuka sebagai batas kerja dan membaca aturan dari
+   `ai_workspace/.claude/settings.json`: dilarang membaca `.env`, `outputs/`, dan data sintetis, serta dilarang menjalankan
+   `psql`/`python`/`curl`.
+
+   > **Catatan:** aturan itu hanya berlaku bila folder `ai_workspace` yang dibuka sebagai working folder. Folder
+   > kerja saja bukan security sandbox; pengaman utamanya adalah metadata tanpa data, tidak ada credential di folder
+   > itu, dan GRANT database (dijelaskan di Lab M2).
+4. Cek aturan aktif: di panel Claude ketik `/permissions`, lalu pastikan daftar *deny* muncul.
+
+> **Perhatian:** untuk kedua opsi, jangan pernah menempel isi `.env`, password, atau hasil `SELECT *` data ke AI. Yang boleh
+> ditempel hanya prompt dari `buat_prompt.py` (struktur tabel, sudah dicek bebas PII). SQL dari AI **selalu** diperiksa
+> dengan `python 17_Praktikum/cek.py M2` sebelum dipercaya.
 
 ---
 
@@ -137,7 +199,7 @@ Airflow dipasang di venv terpisah `.venv-airflow` (dependensinya sendiri), lalu:
 ```bash
 bash 09_Airflow_Orchestration/airflow.sh init     # buat DB metadata airflow_meta + user admin
 ```
-Airflow **tidak berjalan native di Windows**. Peserta Windows memakai WSL2 atau mengikuti demo trainer.
+> **Catatan:** Airflow **tidak berjalan native di Windows**. Peserta Windows memakai WSL2 atau mengikuti demo trainer.
 
 ## Masalah umum
 
@@ -148,4 +210,8 @@ Airflow **tidak berjalan native di Windows**. Peserta Windows memakai WSL2 atau 
 | `connection refused` port 5432 | PostgreSQL belum jalan: macOS `brew services start postgresql@16`, Linux `sudo service postgresql start`, Windows: Services → postgresql-x64-16 → Start |
 | `UnicodeDecodeError` / `charmap` (Windows) | `setx PYTHONUTF8 1` lalu buka terminal baru |
 | `ModuleNotFoundError: msig_de` | venv belum aktif, atau `pip install -e .` belum dijalankan |
-| `User DB boleh membuat role` ❌ | pakai user superuser lokal (`postgres`) di `.env` |
+| `User DB boleh membuat role` gagal | pakai user superuser lokal (`postgres`) di `.env` |
+
+---
+
+Setelah `cek_lingkungan.py` menampilkan "Laptop siap", lanjut ke [M1 — Data Engineering Fundamentals →](../M1_Fundamentals/LAB.md).

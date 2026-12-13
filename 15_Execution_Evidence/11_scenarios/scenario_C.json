@@ -1,7 +1,7 @@
 {
   "volume_spike": {
     "simulated": {
-      "business_date": "2026-07-04",
+      "business_date": "2026-07-27",
       "inject": "volume_spike",
       "new_claims": 116,
       "claim_updates": 40,
@@ -9,7 +9,7 @@
       "outbox_events": 186
     },
     "run": {
-      "run_id": "inc_20261202T072621_30b723",
+      "run_id": "inc_20261211T072457_73ef9b",
       "status": "SUCCESS",
       "tasks": [
         "initialize",
@@ -36,24 +36,24 @@
     "batch_metrics": [
       {
         "claim_count": 116,
-        "baseline": "22.0"
+        "baseline": "36.0"
       }
     ],
     "anomaly_results": [
       {
-        "detector": "isolation_forest",
-        "score": 0.0,
-        "is_anomaly": false,
-        "review_status": "NOT_REQUIRED"
-      },
-      {
         "detector": "robust_seasonal",
-        "score": 20.041,
+        "score": 13.333,
         "is_anomaly": true,
         "review_status": "PENDING_REVIEW"
+      },
+      {
+        "detector": "isolation_forest",
+        "score": -0.052,
+        "is_anomaly": false,
+        "review_status": "NOT_REQUIRED"
       }
     ],
-    "alerts": 6,
+    "alerts": 20,
     "checks": [
       {
         "expectation": "run not blocked by anomaly (investigation, not rejection)",
@@ -65,16 +65,16 @@
         "passed": true,
         "actual": [
           {
-            "detector": "isolation_forest",
-            "score": 0.0,
-            "is_anomaly": false,
-            "review_status": "NOT_REQUIRED"
-          },
-          {
             "detector": "robust_seasonal",
-            "score": 20.041,
+            "score": 13.333,
             "is_anomaly": true,
             "review_status": "PENDING_REVIEW"
+          },
+          {
+            "detector": "isolation_forest",
+            "score": -0.052,
+            "is_anomaly": false,
+            "review_status": "NOT_REQUIRED"
           }
         ]
       },
@@ -83,29 +83,29 @@
         "passed": true,
         "actual": [
           {
-            "detector": "isolation_forest",
-            "score": 0.0,
-            "is_anomaly": false,
-            "review_status": "NOT_REQUIRED"
-          },
-          {
             "detector": "robust_seasonal",
-            "score": 20.041,
+            "score": 13.333,
             "is_anomaly": true,
             "review_status": "PENDING_REVIEW"
+          },
+          {
+            "detector": "isolation_forest",
+            "score": -0.052,
+            "is_anomaly": false,
+            "review_status": "NOT_REQUIRED"
           }
         ]
       },
       {
         "expectation": "application alert raised",
         "passed": true,
-        "actual": 6
+        "actual": 20
       }
     ]
   },
   "missing_batch": {
     "simulated": {
-      "business_date": "2026-07-05",
+      "business_date": "2026-07-28",
       "inject": "missing_batch",
       "new_claims": 0,
       "claim_updates": 40,
@@ -113,7 +113,7 @@
       "outbox_events": 70
     },
     "run": {
-      "run_id": "inc_20261202T072622_ae72ca",
+      "run_id": "inc_20261211T072457_a91ff0",
       "status": "SUCCESS",
       "tasks": [
         "initialize",
@@ -140,24 +140,24 @@
     "batch_metrics": [
       {
         "claim_count": 0,
-        "baseline": "17.0"
+        "baseline": "34.5"
       }
     ],
     "anomaly_results": [
       {
-        "detector": "isolation_forest",
-        "score": 0.031,
-        "is_anomaly": false,
-        "review_status": "NOT_REQUIRED"
+        "detector": "robust_seasonal",
+        "score": 5.874,
+        "is_anomaly": true,
+        "review_status": "PENDING_REVIEW"
       },
       {
-        "detector": "robust_seasonal",
-        "score": 4.123,
+        "detector": "isolation_forest",
+        "score": 0.061,
         "is_anomaly": true,
         "review_status": "PENDING_REVIEW"
       }
     ],
-    "alerts": 7,
+    "alerts": 14,
     "checks": [
       {
         "expectation": "run not blocked by anomaly (investigation, not rejection)",
@@ -169,14 +169,14 @@
         "passed": true,
         "actual": [
           {
-            "detector": "isolation_forest",
-            "score": 0.031,
-            "is_anomaly": false,
-            "review_status": "NOT_REQUIRED"
+            "detector": "robust_seasonal",
+            "score": 5.874,
+            "is_anomaly": true,
+            "review_status": "PENDING_REVIEW"
           },
           {
-            "detector": "robust_seasonal",
-            "score": 4.123,
+            "detector": "isolation_forest",
+            "score": 0.061,
             "is_anomaly": true,
             "review_status": "PENDING_REVIEW"
           }
@@ -187,14 +187,14 @@
         "passed": true,
         "actual": [
           {
-            "detector": "isolation_forest",
-            "score": 0.031,
-            "is_anomaly": false,
-            "review_status": "NOT_REQUIRED"
+            "detector": "robust_seasonal",
+            "score": 5.874,
+            "is_anomaly": true,
+            "review_status": "PENDING_REVIEW"
           },
           {
-            "detector": "robust_seasonal",
-            "score": 4.123,
+            "detector": "isolation_forest",
+            "score": 0.061,
             "is_anomaly": true,
             "review_status": "PENDING_REVIEW"
           }
@@ -203,7 +203,7 @@
       {
         "expectation": "application alert raised",
         "passed": true,
-        "actual": 7
+        "actual": 14
       }
     ]
   },
@@ -218,16 +218,16 @@
       "passed": true,
       "actual": [
         {
-          "detector": "isolation_forest",
-          "score": 0.0,
-          "is_anomaly": false,
-          "review_status": "NOT_REQUIRED"
-        },
-        {
           "detector": "robust_seasonal",
-          "score": 20.041,
+          "score": 13.333,
           "is_anomaly": true,
           "review_status": "PENDING_REVIEW"
+        },
+        {
+          "detector": "isolation_forest",
+          "score": -0.052,
+          "is_anomaly": false,
+          "review_status": "NOT_REQUIRED"
         }
       ]
     },
@@ -236,23 +236,23 @@
       "passed": true,
       "actual": [
         {
-          "detector": "isolation_forest",
-          "score": 0.0,
-          "is_anomaly": false,
-          "review_status": "NOT_REQUIRED"
-        },
-        {
           "detector": "robust_seasonal",
-          "score": 20.041,
+          "score": 13.333,
           "is_anomaly": true,
           "review_status": "PENDING_REVIEW"
+        },
+        {
+          "detector": "isolation_forest",
+          "score": -0.052,
+          "is_anomaly": false,
+          "review_status": "NOT_REQUIRED"
         }
       ]
     },
     {
       "expectation": "application alert raised",
       "passed": true,
-      "actual": 6
+      "actual": 20
     },
     {
       "expectation": "run not blocked by anomaly (investigation, not rejection)",
@@ -264,14 +264,14 @@
       "passed": true,
       "actual": [
         {
-          "detector": "isolation_forest",
-          "score": 0.031,
-          "is_anomaly": false,
-          "review_status": "NOT_REQUIRED"
+          "detector": "robust_seasonal",
+          "score": 5.874,
+          "is_anomaly": true,
+          "review_status": "PENDING_REVIEW"
         },
         {
-          "detector": "robust_seasonal",
-          "score": 4.123,
+          "detector": "isolation_forest",
+          "score": 0.061,
           "is_anomaly": true,
           "review_status": "PENDING_REVIEW"
         }
@@ -282,14 +282,14 @@
       "passed": true,
       "actual": [
         {
-          "detector": "isolation_forest",
-          "score": 0.031,
-          "is_anomaly": false,
-          "review_status": "NOT_REQUIRED"
+          "detector": "robust_seasonal",
+          "score": 5.874,
+          "is_anomaly": true,
+          "review_status": "PENDING_REVIEW"
         },
         {
-          "detector": "robust_seasonal",
-          "score": 4.123,
+          "detector": "isolation_forest",
+          "score": 0.061,
           "is_anomaly": true,
           "review_status": "PENDING_REVIEW"
         }
@@ -298,8 +298,8 @@
     {
       "expectation": "application alert raised",
       "passed": true,
-      "actual": 7
+      "actual": 14
     }
   ],
-  "seconds": 1.7
+  "seconds": 1.6
 }

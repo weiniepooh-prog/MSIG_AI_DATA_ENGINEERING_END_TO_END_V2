@@ -2,7 +2,26 @@
 # Pipeline berjalan harian. Jika watermark tabel mana pun tidak maju lebih dari 26 jam (24 jam + toleransi 2 jam),
 # tim harus diberi tahu SEBELUM user bisnis melihat laporan basi (incident prevention).
 # Metrik yang tersedia dari exporter: msig_watermark_age_seconds{table="..."} (detik sejak watermark di-commit)
-# TODO: isi expr, severity (warning|critical) dan summary. Hapus semua kata TODO setelah selesai.
+#
+# TODO M4.3-01
+# Tujuan: isi expr dengan kondisi PromQL "umur watermark lebih dari 26 jam".
+# Input: metrik msig_watermark_age_seconds (satuan DETIK, satu seri per tabel).
+# Expected behavior: kondisi bernilai benar untuk setiap tabel yang umurnya > 26 jam.
+# Expected output: cek.py M4 → "metrik di expr benar-benar ada di exporter" dan "ambang = 26 jam — 93600 detik".
+# Constraint: satuan metrik detik, bukan jam; ambang boleh ditulis sebagai angka atau perkalian.
+# Hint: bentuknya <nama_metrik> > <ambang dalam detik>.
+#
+# TODO M4.3-02
+# Tujuan: isi labels.severity. Nilai yang diterima: warning atau critical.
+# Hint: apakah data basi 26 jam harus membangunkan orang jam 2 pagi? Bandingkan dengan PipelineRunFailed
+#       di 13_Infrastructure/prometheus/alert_rules.yml.
+#
+# TODO M4.3-03
+# Tujuan: isi annotations.summary: kalimat singkat untuk on-call (apa yang terjadi + apa yang dicek dulu).
+# Hint: {{ $labels.table }} akan diganti nama tabel saat alert aktif.
+#
+# Jangan ubah nama alert (StaleWarehouseData) dan "for: 10m". Ganti ketiga nilai "TODO" di bawah; blok komentar
+# ini boleh dihapus atau dibiarkan (YAML mengabaikan komentar, cek.py hanya memeriksa isi rule).
 groups:
   - name: msig_praktikum
     rules:

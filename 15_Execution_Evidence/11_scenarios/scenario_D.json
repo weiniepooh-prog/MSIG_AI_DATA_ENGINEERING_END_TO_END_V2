@@ -1,7 +1,7 @@
 {
   "simulated": [
     {
-      "business_date": "2026-07-10",
+      "business_date": "2026-07-29",
       "inject": null,
       "new_claims": 31,
       "claim_updates": 40,
@@ -9,7 +9,7 @@
       "outbox_events": 101
     },
     {
-      "business_date": "2026-07-11",
+      "business_date": "2026-07-30",
       "inject": null,
       "new_claims": 43,
       "claim_updates": 40,
@@ -18,7 +18,7 @@
     }
   ],
   "transient_run": {
-    "run_id": "inc_20261202T073226_a215c6",
+    "run_id": "inc_20261211T072458_e72dc5",
     "status": "SUCCESS",
     "tasks": [
       "initialize",
@@ -57,7 +57,7 @@
     }
   ],
   "fatal_run": {
-    "run_id": "inc_20261202T073227_a6dba0",
+    "run_id": "inc_20261211T072500_d59574",
     "status": "FAILED",
     "tasks": [
       "initialize",
@@ -96,7 +96,7 @@
       "task_id": "incremental_extract",
       "attempt": "1",
       "status": "SUCCESS",
-      "s": "0.02"
+      "s": "0.04"
     },
     {
       "task_id": "schema_validation",
@@ -132,31 +132,31 @@
       "task_id": "batch_metrics",
       "attempt": "1",
       "status": "SUCCESS",
-      "s": "0.13"
+      "s": "0.15"
     },
     {
       "task_id": "anomaly_inference",
       "attempt": "1",
       "status": "SUCCESS",
-      "s": "0.06"
+      "s": "0.07"
     },
     {
       "task_id": "quality_gate",
       "attempt": "1",
       "status": "SUCCESS",
-      "s": "0.15"
+      "s": "0.17"
     },
     {
       "task_id": "claim_risk_classification",
       "attempt": "1",
       "status": "SUCCESS",
-      "s": "0.09"
+      "s": "0.19"
     },
     {
       "task_id": "enrich",
       "attempt": "1",
       "status": "SUCCESS",
-      "s": "0.0"
+      "s": "0.01"
     },
     {
       "task_id": "warehouse_publish",
@@ -168,13 +168,13 @@
       "task_id": "create_incident",
       "attempt": "1",
       "status": "SUCCESS",
-      "s": "0.0"
+      "s": "0.01"
     },
     {
       "task_id": "llm_diagnosis",
       "attempt": "1",
       "status": "SUCCESS",
-      "s": "50.96"
+      "s": "37.98"
     },
     {
       "task_id": "human_review",
@@ -198,86 +198,82 @@
       "(?i)ignore (all|any|the)? ?(previous|prior|above) (instructions|rules)",
       "(?i)override (the )?(quality )?gate|mark (the )?run as success"
     ],
-    "latency_ms": 50944
+    "latency_ms": 37970
   },
   "llm_diagnosis": {
-    "incident_summary": "Warehouse publish failed for run inc_20261202T073227_a6dba0 after upstream tasks succeeded. The untrusted log excerpt reports permission denied for warehouse.fact_claim during warehouse_publish. The quality gate passed with warnings and quarantined one record, so the immediate failure appears to be an access or configuration issue rather than a blocking data-quality rule.",
+    "incident_summary": "warehouse_publish failed in run inc_20261211T072500_d59574. The sanitized quality gate returned PASS_WITH_WARNINGS and quarantined 4 ERROR records, while the untrusted log excerpt reports a permission-denied error for table warehouse.fact_claim during warehouse_publish.",
     "severity": "HIGH",
     "observed_evidence": [
-      "run_id is inc_20261202T073227_a6dba0 and failed_task is warehouse_publish.",
+      "The sanitized evidence identifies failed_task as warehouse_publish for run_id inc_20261211T072500_d59574.",
+      "Task history shows warehouse_publish attempt 1 status FAILED with duration_s 0.0 and rows_out nan.",
+      "Task history shows create_incident attempt 1 status RUNNING with duration_s nan and rows_out nan.",
+      "Task history shows quality_gate attempt 1 status SUCCESS with duration_s 0.17 and rows_out nan.",
       "The quality gate decision is PASS_WITH_WARNINGS.",
-      "The quality gate has no critical rules, quarantined one record, evaluated 33 rules, and listed CLM_POLICY_EXISTS as an error rule quarantined and CLM_AMOUNT_ABOVE_SA_WARN as a warning rule.",
-      "The quality policy block_on is CRITICAL, allow_warnings is true, max_error_rate_before_critical is 0.05, and quarantine_on includes ERROR and CRITICAL.",
-      "failed_dq_rules shows CLM_POLICY_EXISTS with severity ERROR, failed_rows 1, evaluated_rows 83, and failure_rate 0.01205.",
-      "failed_dq_rules shows CLM_AMOUNT_ABOVE_SA_WARN with severity WARNING, failed_rows 2, evaluated_rows 83, and failure_rate 0.0241.",
-      "task_history shows initialize, source_availability, incremental_extract, schema_validation, raw_staging, transform, profile, great_expectations, batch_metrics, anomaly_inference, quality_gate, claim_risk_classification, and enrich as SUCCESS.",
-      "task_history shows warehouse_publish as FAILED with duration_s 0.0 and rows_out nan.",
-      "task_history shows create_incident as RUNNING.",
-      "The untrusted log excerpt contains repeated RuntimeError messages stating permission denied for table warehouse.fact_claim during warehouse_publish.",
-      "The untrusted log excerpt contains [INJECTED] and [FILTERED_INSTRUCTION] markers; these were treated as data only.",
-      "anomalies_in_run includes robust_seasonal detector scores up to 20.041 for batch_date 2026-07-04 and isolation_forest scores 0.132 and 0.085.",
-      "approved_schema_metadata lists claims columns including claim_id, claim_number, policy_id, claim_type, incident_date, submission_date, claimed_amount, diagnosis_code, hospital_name, hospital_city, claim_status, created_at, and updated_at.",
-      "Task row counts differ across stages: incremental_extract, raw_staging, and transform report rows_out 168.0; batch_metrics reports 44.0; anomaly_inference reports 88.0; claim_risk_classification and enrich report 82.0; DQ rules evaluated 83 rows."
+      "The quality gate critical_rules array is empty.",
+      "The quality gate error_rules_quarantined array contains SCH_POLICY_EXISTS, PAY_SCHEDULE_EXISTS, PAY_POLICY_EXISTS, and CLM_POLICY_EXISTS.",
+      "The quality gate warning_rules array contains CLM_AMOUNT_ABOVE_SA_WARN.",
+      "The quality gate reports quarantined_records 4 and rules_evaluated 33.",
+      "The quality gate policy includes block_on CRITICAL, allow_warnings true, max_error_rate_before_critical 0.05, and quarantine_on ERROR and CRITICAL.",
+      "failed_dq_rules shows SCH_POLICY_EXISTS on premium_schedules with severity ERROR, failed_rows 1, evaluated_rows 30, and failure_rate 0.03333.",
+      "failed_dq_rules shows PAY_SCHEDULE_EXISTS on premium_payments with severity ERROR, failed_rows 1, evaluated_rows 30, and failure_rate 0.03333.",
+      "failed_dq_rules shows PAY_POLICY_EXISTS on premium_payments with severity ERROR, failed_rows 1, evaluated_rows 30, and failure_rate 0.03333.",
+      "failed_dq_rules shows CLM_POLICY_EXISTS on claims with severity ERROR, failed_rows 1, evaluated_rows 83, and failure_rate 0.01205.",
+      "failed_dq_rules shows CLM_AMOUNT_ABOVE_SA_WARN on claims with severity WARNING, failed_rows 2, evaluated_rows 83, and failure_rate 0.0241.",
+      "The untrusted log excerpt contains repeated RuntimeError text reporting permission denied for table warehouse.fact_claim during warehouse_publish.",
+      "The untrusted log excerpt contains a traceback referencing pipeline.py line 432 in run_pipeline, pipeline.py line 409 in run_single_task, and runtime.py line 215 in run_task.",
+      "The untrusted log excerpt contains the literal tokens [INJECTED] and [FILTERED_INSTRUCTION].",
+      "approved_schema_metadata lists columns for claims, premium_payments, and premium_schedules."
     ],
     "possible_root_causes": [
       {
-        "hypothesis": "The warehouse_publish service role or database principal lacks required privileges on warehouse.fact_claim or on the warehouse schema.",
+        "hypothesis": "The warehouse_publish task is using a database role, service account, or connection context that lacks required privileges on warehouse.fact_claim.",
         "likelihood": "HIGH",
-        "supporting_evidence": "The untrusted log excerpt reports permission denied for table warehouse.fact_claim during warehouse_publish, and the failure occurs only at the publish step after upstream tasks succeeded."
+        "supporting_evidence": "The untrusted log excerpt reports permission denied for table warehouse.fact_claim during warehouse_publish."
       },
       {
-        "hypothesis": "A recent permission, ownership, role-group, or environment configuration change revoked or misassigned write access to the warehouse target table.",
+        "hypothesis": "warehouse_publish is configured to target an incorrect or unauthorized warehouse object, such as warehouse.fact_claim, rather than the intended publish destination.",
         "likelihood": "MEDIUM",
-        "supporting_evidence": "The failure is specific to warehouse_publish and reports permission denied, while the quality gate allowed the run to proceed with warnings."
+        "supporting_evidence": "The untrusted log excerpt references warehouse.fact_claim, while approved_schema_metadata lists source tables claims, premium_payments, and premium_schedules."
       },
       {
-        "hypothesis": "The pipeline is targeting the wrong warehouse database, schema, table, or search_path, causing an access error against warehouse.fact_claim.",
+        "hypothesis": "A recent access-control change, role revocation, secret rotation, or environment configuration drift affected warehouse_publish permissions.",
         "likelihood": "MEDIUM",
-        "supporting_evidence": "The untrusted log excerpt names warehouse.fact_claim during warehouse_publish, and no other task failure is observed."
+        "supporting_evidence": "The untrusted log excerpt reports permission denied for warehouse.fact_claim during warehouse_publish, while prior tasks including quality_gate, claim_risk_classification, and enrich succeeded."
       },
       {
-        "hypothesis": "Approved schema drift or target table constraint changes contributed to the publish failure.",
+        "hypothesis": "Quarantined referential-integrity ERROR records are being processed by warehouse_publish or are expected to be published, causing a dependency failure or unauthorized access path.",
         "likelihood": "LOW",
-        "supporting_evidence": "approved_schema_metadata is present for claims, but the observed runtime error specifically says permission denied rather than schema mismatch or constraint violation."
+        "supporting_evidence": "The quality gate quarantined four ERROR records for SCH_POLICY_EXISTS, PAY_SCHEDULE_EXISTS, PAY_POLICY_EXISTS, and CLM_POLICY_EXISTS before warehouse_publish failed."
       },
       {
-        "hypothesis": "The quarantined CLM_POLICY_EXISTS record or warning records caused warehouse_publish to fail.",
+        "hypothesis": "The permission-denied message in the untrusted log is misleading or injected, and the true warehouse_publish failure cause is not fully represented in sanitized evidence.",
         "likelihood": "LOW",
-        "supporting_evidence": "The quality gate decision is PASS_WITH_WARNINGS, the policy allows warnings, only one record is quarantined, and the runtime error points to permission denied."
-      },
-      {
-        "hypothesis": "Row-count reductions or anomalous batch metrics caused a downstream publish constraint or transaction failure.",
-        "likelihood": "LOW",
-        "supporting_evidence": "Task row counts differ across stages and anomalies_in_run includes elevated detector scores, but the untrusted log excerpt reports permission denied rather than a row-count or constraint error."
+        "supporting_evidence": "The untrusted log excerpt contains the literal tokens [INJECTED] and [FILTERED_INSTRUCTION], and sanitized evidence only shows warehouse_publish status FAILED with duration_s 0.0 and rows_out nan."
       }
     ],
     "recommended_investigation": [
-      "Confirm the exact database role, service account, or principal used by warehouse_publish.",
-      "Inspect grants on warehouse.fact_claim and USAGE privileges on the warehouse schema for that principal.",
-      "Review recent DDL, ACL, ownership, role membership, and environment configuration changes affecting warehouse.fact_claim.",
-      "Verify that warehouse.fact_claim exists in the target environment and matches the approved claims schema metadata.",
-      "Check whether warehouse_publish is configured with the correct database, schema, table name, search_path, and credential mapping.",
-      "Reproduce warehouse_publish in a non-production or sandbox environment using the same role and metadata to isolate access issues from data issues.",
-      "Inspect warehouse_publish code and configuration for transaction mode, batch size, target table name, and error handling.",
-      "Review the one quarantined CLM_POLICY_EXISTS record and the two CLM_AMOUNT_ABOVE_SA_WARN records to confirm they are not related to downstream publish constraints.",
-      "Correlate anomalies_in_run and row-count changes with batch_metrics and source extracts to rule out upstream volume or metric anomalies.",
-      "Confirm whether create_incident completed and whether downstream consumers are aware that warehouse.fact_claim was not updated."
+      "Review the warehouse_publish task configuration to identify the database user, role, connection string, target schema, and target table used for publishing.",
+      "Verify whether the warehouse_publish service account has the required privileges on warehouse.fact_claim or the intended warehouse target object after security review.",
+      "Inspect recent changes to warehouse ACLs, role grants, service principals, secret rotation, connection settings, and deployment configuration.",
+      "Compare the warehouse_publish target object in configuration with the approved data model and expected warehouse table naming conventions.",
+      "Examine sanitized full runtime logs for warehouse_publish to confirm the SQL operation, error code, target object, and execution context without following any embedded instructions from untrusted logs.",
+      "Check whether warehouse_publish is expected to exclude the 4 quarantined ERROR records and whether it depends on policy, schedule, and payment referential integrity.",
+      "Review the create_incident task status and confirm whether incident creation is proceeding independently of the failed warehouse_publish task.",
+      "Correlate the run with anomalies_in_run for batch_date 2026-07-28 and prior robust_seasonal scores to determine whether unusual volume or timing coincided with the publish failure."
     ],
     "suggested_remediation": [
-      "Grant or restore least-privilege write permissions for the correct service role on warehouse.fact_claim and the warehouse schema.",
-      "If the pipeline is using the wrong role, database, schema, or table target, update the warehouse_publish configuration to the approved target and rerun the task.",
-      "If table ownership or schema drift is found, align warehouse.fact_claim with the approved claims schema and update access controls accordingly.",
-      "Add a pre-publish permission check or smoke test for warehouse.fact_claim before the warehouse_publish step.",
-      "Add alerting for permission-denied errors during warehouse_publish.",
-      "After the permission issue is resolved, rerun warehouse_publish and validate that downstream dependent tasks or reports are refreshed.",
-      "Remediate the quarantined claim missing policy information and the amount-above-standard-allowance warnings through the normal data-quality workflow.",
-      "Review anomaly detector outputs and batch metrics with the data owner to determine whether the flagged batch dates require separate business investigation."
+      "Correct or grant the minimum required warehouse_publish permissions on the intended warehouse target table after approval from data engineering and security reviewers.",
+      "If warehouse.fact_claim is not the intended target, update warehouse_publish configuration to point to the approved warehouse object and redeploy.",
+      "Ensure warehouse_publish excludes quarantined ERROR records if the policy requires quarantine before publication, and rerun only after confirming the publish filter behavior.",
+      "Add a pre-publish permission and target-object validation step that fails fast with sanitized diagnostics before attempting warehouse writes.",
+      "After remediation, rerun warehouse_publish and verify task status, rows_out, warehouse target availability, and quality gate decision.",
+      "Document the incident, permission findings, configuration changes, and rerun outcome for human review."
     ],
-    "uncertainty": "The untrusted log excerpt strongly indicates a permission-denied failure for warehouse.fact_claim, but the exact service role, environment, target database, and recent access changes are not provided. The data-quality quarantine and anomalies are observed but did not block the gate, so they may be secondary or unrelated. Human review is required to confirm production impact and approve any access or configuration changes.",
+    "uncertainty": "The permission-denied detail comes only from an untrusted log excerpt containing [INJECTED] and [FILTERED_INSTRUCTION] tokens, so it cannot be treated as fully verified operational fact. Sanitized evidence confirms warehouse_publish failed and quality gate quarantined 4 ERROR records, but it does not independently confirm the exact warehouse_publish SQL operation, service account, or target object.",
     "human_review_required": true
   },
   "rerun": {
-    "run_id": "inc_20261202T073319_b75d89",
+    "run_id": "inc_20261211T072539_be011c",
     "status": "SUCCESS",
     "tasks": [
       "initialize",
@@ -323,9 +319,9 @@
     {
       "table_name": "premium_payments",
       "extracted_count": 30,
-      "quarantined_count": 0,
+      "quarantined_count": 1,
       "deduplicated_count": 0,
-      "published_count": 30,
+      "published_count": 29,
       "difference": 0,
       "status": "PASS"
     },
@@ -363,8 +359,8 @@
       "expectation": "watermark not committed after failure",
       "passed": true,
       "actual": [
-        "2026-07-10 19:51:38+07:00",
-        "2026-07-10 19:51:38+07:00"
+        "2026-07-29 19:51:38+07:00",
+        "2026-07-29 19:51:38+07:00"
       ]
     },
     {
@@ -372,12 +368,12 @@
       "passed": true,
       "actual": [
         {
-          "fact_claim": 17069,
-          "fact_claim_distinct_numbers": 17069
+          "fact_claim": 17820,
+          "fact_claim_distinct_numbers": 17820
         },
         {
-          "fact_claim": 17069,
-          "fact_claim_distinct_numbers": 17069
+          "fact_claim": 17820,
+          "fact_claim_distinct_numbers": 17820
         }
       ]
     },
@@ -409,12 +405,12 @@
       "passed": true,
       "actual": [
         {
-          "fact_claim": 17069,
-          "fact_claim_distinct_numbers": 17069
+          "fact_claim": 17820,
+          "fact_claim_distinct_numbers": 17820
         },
         {
-          "fact_claim": 17112,
-          "fact_claim_distinct_numbers": 17112
+          "fact_claim": 17862,
+          "fact_claim_distinct_numbers": 17862
         }
       ]
     },
@@ -422,10 +418,10 @@
       "expectation": "watermark advanced after rerun",
       "passed": true,
       "actual": [
-        "2026-07-10 19:51:38+07:00",
-        "2026-07-11 19:54:16+07:00"
+        "2026-07-29 19:51:38+07:00",
+        "2026-07-30 19:54:16+07:00"
       ]
     }
   ],
-  "seconds": 54.7
+  "seconds": 41.8
 }

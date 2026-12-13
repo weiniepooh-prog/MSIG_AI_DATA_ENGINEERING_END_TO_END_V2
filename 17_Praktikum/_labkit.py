@@ -34,6 +34,9 @@ MODUL = {
 }
 
 
+SEMUA_LAPORAN: list["Laporan"] = []   # semua Laporan di proses ini (dipakai cek.py --json)
+
+
 class Laporan:
     """Kumpulkan hasil pemeriksaan: LULUS / GAGAL / LEWATI (tidak berlaku untuk jalur ini)."""
 
@@ -41,7 +44,14 @@ class Laporan:
         """Mulai laporan baru dengan judul `judul` dan cetak header-nya."""
         self.judul = judul
         self.items: list[tuple[str, str, str, str]] = []
+        SEMUA_LAPORAN.append(self)
         print(f"\n=== {judul} ===")
+
+    def ke_dict(self) -> dict:
+        """Bentuk terstruktur laporan (untuk cek.py --json / Streamlit): judul, item, dan ringkasan."""
+        items = [{"status": s, "nama": n, "detail": d, "petunjuk": p} for s, n, d, p in self.items]
+        hitung = {k: sum(1 for i in items if i["status"] == k) for k in ("LULUS", "GAGAL", "LEWATI")}
+        return {"judul": self.judul, "items": items, "ringkasan": hitung}
 
     def cek(self, nama: str, kondisi: bool, detail: str = "", petunjuk: str = "") -> bool:
         """Catat satu pemeriksaan LULUS/GAGAL sesuai `kondisi`, cetak hasilnya, dan kembalikan `kondisi`.

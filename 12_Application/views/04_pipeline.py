@@ -15,12 +15,21 @@ with c1:
     mode = st.radio("Mode", ["INCREMENTAL", "FULL"], horizontal=True)
 with c2:
     if confirm_button(f"Run {mode} pipeline", "run_pipe", "Menulis ke staging/warehouse/monitoring"):
+        from learning.exec_control import exclusive, pipeline_running_in_db
         from msig_de.pipeline import run_pipeline
-        with st.spinner("Pipeline berjalan…"):
-            res = run_pipeline(mode, scenario="streamlit_ui")
-        query.clear()
-        (st.success if res["status"] == "SUCCESS" else st.error)(f"{res['run_id']}: {res['status']}")
-        st.json(res)
+        busy = pipeline_running_in_db()
+        if busy:
+            st.error(f"Pipeline lain masih RUNNING ({busy}) — duplicate execution dicegah.")
+        else:
+            with exclusive("pipeline", f"UI run {mode}") as got:
+                if not got:
+                    st.error("Pipeline sedang dijalankan dari sesi lain — duplicate execution dicegah.")
+                else:
+                    with st.spinner("Pipeline berjalan…"):
+                        res = run_pipeline(mode, scenario="streamlit_ui")
+                    query.clear()
+                    (st.success if res["status"] == "SUCCESS" else st.error)(f"{res['run_id']}: {res['status']}")
+                    st.json(res)
 
 runs = safe_df("SELECT run_id, run_type, orchestrator, scenario, status, gate_decision, started_at, "
                "round(duration_seconds, 1) AS duration_s FROM monitoring.pipeline_runs ORDER BY started_at DESC LIMIT 30")

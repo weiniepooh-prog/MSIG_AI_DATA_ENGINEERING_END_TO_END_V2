@@ -1,4 +1,4 @@
--- perbaiki_upstream.sql — simulasi tim operasional MEMPERBAIKI feed klaim di sistem sumber (Lab M5 Langkah 4).
+-- perbaiki_upstream.sql — simulasi tim operasional MEMPERBAIKI feed klaim di sistem sumber (exercise M5.4, Langkah 4c).
 -- Masalah yang disuntikkan (--inject-source dq_failure): claimed_amount negatif dan claim_status 'RECEIVED'
 -- (di luar domain). Perbaikan dilakukan di SUMBER, bukan di warehouse, lalu updated_at dimajukan agar perubahan
 -- terambil incremental berikutnya. Di dunia nyata: hanya setelah keputusan human review.

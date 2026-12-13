@@ -8,6 +8,11 @@ Hanya tabel yang relevan yang disertakan (data minimization).
 Pemakaian:
     python 17_Praktikum/M2_AI_Assisted_SQL/buat_prompt.py
     → menulis 17_Praktikum/M2_AI_Assisted_SQL/latihan/m2_prompt_siap_tempel.md  (salin seluruh isinya ke asisten AI)
+
+Catatan:
+  - Skrip ini TIDAK memanggil AI dan tidak membuka koneksi database; ia hanya membaca dua file di atas.
+  - m2_prompt_siap_tempel.md di-generate ulang (ditimpa) setiap kali skrip dijalankan — jangan diedit manual.
+  - Prasyarat: step06_extract_metadata.py sudah dijalankan (exercise M2.1 di LAB.md).
 """
 from __future__ import annotations
 
