@@ -163,6 +163,8 @@ def merge(srcs, **over):
     """Gabungkan notes beberapa slide versi 59 (notes_src.json) menjadi satu set notes; override per key."""
     out = {}
     for k in ORDER:
+        if k == "CARA MEMBACA VISUAL":      # visual lama tidak berlaku lagi (slide dibangun ulang)
+            continue
         vals = [NOTES_SRC[f"v59_{n:02d}"]["notes"].get(k) for n in srcs]
         vals = [v for v in vals if v]
         if not vals:
@@ -804,8 +806,8 @@ reg(s, "prevention", 3.5, merge([44, 45]), dict(objective="Contrast leading and 
 
 # ---------------------------------------------------------------- 27 backoff
 s = new("Retry backoff with real values: 3 attempts", "H. Incident Prevention & Recovery",
-        "msig_de/runtime.py (run_task, _is_transient, time_limit); config.yaml › pipeline.retry; "
-        "15_Execution_Evidence/11_scenarios_run1.log (inc_20261202T072747_326287); msig_common.py (DEFAULT_ARGS)")
+        "msig_de/runtime.py (run_task, _is_transient); config.yaml › pipeline.retry; "
+        "15_Execution_Evidence/11_scenarios_run1.log; msig_common.py (DEFAULT_ARGS)")
 chips(s, ["VS CODE", "ACTUAL EVIDENCE"])
 add_code(s, X0, 1.35, 6.6, 3.3, "\n".join([
     "for i in range(1, max_attempts + 1):  # 3",
@@ -840,8 +842,8 @@ reg(s, "backoff", 2.5, merge([47], KONSEP=NOTES_SRC["v59_47"]["notes"].get("KONS
 
 # ---------------------------------------------------------------- 28 NO_RETRY
 s = new("NO_RETRY: five tasks get exactly one attempt", "H. Incident Prevention & Recovery",
-        "msig_de/pipeline.py (NO_RETRY, run_single_task); 09_Airflow_Orchestration/dags/msig_common.py "
-        "(NO_RETRY_TASKS → retries=0); 14_Testing/tests/test_airflow_dags.py::test_no_retry_sets_in_sync")
+        "msig_de/pipeline.py (NO_RETRY); 09_Airflow_Orchestration/dags/msig_common.py (NO_RETRY_TASKS); "
+        "14_Testing/tests/test_airflow_dags.py::test_no_retry_sets_in_sync")
 chips(s, ["VS CODE"])
 add_code(s, X0, 1.35, CONTENT_W, 1.3, "\n".join([
     'NO_RETRY = {"quality_gate", "warehouse_publish", "reconciliation",',
@@ -861,8 +863,8 @@ reg(s, "no_retry", 2, merge([48]), dict(objective="Explain which tasks never ret
 
 # ---------------------------------------------------------------- 29 retry vs rerun (+ idempotency)
 s = new("Retry vs rerun: same run vs a new run after a fix", "H. Incident Prevention & Recovery",
-        "15_Execution_Evidence/11_scenarios/scenario_D.json (transient_run, fatal_run, rerun); msig_de/runtime.py; "
-        "warehouse.py (commit_watermark); 04_Data_Engineering_Fundamentals/step05_incremental_load.py")
+        "15_Execution_Evidence/11_scenarios/scenario_D.json (transient_run, fatal_run, rerun); "
+        "msig_de/warehouse.py; 04_Data_Engineering_Fundamentals/step05_incremental_load.py")
 chips(s, ["TERMINAL / CLI", "ACTUAL EVIDENCE"])
 add_table(s, X0, 1.35, CONTENT_W, [
     ["", "RETRY (automatic)", "RERUN (person or schedule)"],
@@ -1113,8 +1115,13 @@ for i, (sl, *_rest) in enumerate(SLIDES):
 assert len(d.slides) == len(SLIDES) <= 40, len(d.slides)
 
 # notes: hapus rujukan nomor slide lama / 'slide berikutnya' yang tidak lagi tepat
-FIX = [(r"di slide berikutnya", "di slide tentang rumus reconcile()"),
-       (r"Rumus persis dari warehouse\.reconcile\(\) ada di slide berikutnya", "Rumus persis ada di slide ini"),
+FIX = [(r"sebelum dipakai di slide berikutnya", "sebelum dipakai di slide-slide berikutnya"),
+       (r"ada di slide berikutnya", "ada di slide ini"),
+       (r"di slide 'Logging in code'", "di slide 'One structured log line'"),
+       (r"\(kotak hijau di slide\)", "(lihat tabel rule di slide)"),
+       (r" agar diagram tidak membingungkan", ""),
+       (r"Demo 2–4 sudah ditunjukkan di slide masing-masing, sehingga menit 14–20 dipakai peserta untuk M4\.5 "
+        r"\(memuat rule\)\.", "Demo 2–4 sudah ditunjukkan di bagian teori; menit 12–16 dipakai untuk M4.5 (memuat rule)."),
        (r"blok praktik 32 menit = 26 menit di slide ini \+ Demo 2–4 yang sudah dibawakan di slide 30, 32, 37\.",
         "26 menit di slide praktik (Demo 2–4 sudah dibawakan di bagian teori).")]
 total = 0

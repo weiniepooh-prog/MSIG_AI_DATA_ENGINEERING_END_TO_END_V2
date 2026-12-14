@@ -29,6 +29,7 @@ from pathlib import Path
 
 from pptx import Presentation
 
+META_KEYS = {"_readme", "_unused"}  # kunci metadata JSON (bukan teks slide)
 MONO = {"menlo", "consolas", "courier new", "monaco", "source code pro"}
 SKIP_RE = re.compile(r"^[\s\d.,:;%/×x+\-–—→←↑↓|()#*'\"<>=_\[\]{}≥≤±·•▶]*$")
 
@@ -130,7 +131,7 @@ def extract(deck: Path, js: Path) -> dict:
     prs = Presentation(str(deck))
     old = json.loads(js.read_text(encoding="utf-8")) if js.exists() else {}
     unused_old = old.pop("_unused", {}) if isinstance(old.get("_unused"), dict) else {}
-    pool = {**unused_old, **{k: v for k, v in old.items() if not k.startswith("_")}}
+    pool = {**unused_old, **{k: v for k, v in old.items() if k not in META_KEYS}}
     found = []
     for _, p in _paragraphs(prs):
         e = encode(p)
@@ -153,7 +154,7 @@ def extract(deck: Path, js: Path) -> dict:
 def build_id(deck: str | Path, js: str | Path, out: str | Path, allow_missing: bool = False) -> int:
     """Terapkan kamus ke deck English dan simpan versi ID. Kembalikan jumlah paragraf yang belum diterjemahkan."""
     deck, js, out = Path(deck), Path(js), Path(out)
-    tr = {k: v for k, v in json.loads(js.read_text(encoding="utf-8")).items() if not k.startswith("_")}
+    tr = {k: v for k, v in json.loads(js.read_text(encoding="utf-8")).items() if k not in META_KEYS}
     prs = Presentation(str(deck))
     missing = {}
     for sno, p in _paragraphs(prs):

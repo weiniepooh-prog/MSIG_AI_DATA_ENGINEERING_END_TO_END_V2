@@ -98,21 +98,21 @@
 | Which components need higher availability? | Warehouse database, orchestrator and its metadata DB, monitoring/alerting. The LLM is advisory and is not on the critical path. |
 | How would model performance be monitored after deployment? | Prediction and feature distributions, drift, outcome-based metrics once labels arrive, segment and fairness indicators, and the alert review outcomes *(general; not implemented in the project)*. |
 
-## 10. Mapping of the deck questions (slides 16–17) to this bank
+## 10. Mapping of the deck questions (slides 15–16) to this bank
 
 The trainer deck shows the questions only; speaker notes carry no answers, because notes ship with the participant package. Fuller answer guidance for each deck question is in `M8_Trainer_Facilitation_Guide.md` §6.
 
 | Slide | Deck question (short) | Section here | Key evidence |
 |---|---|---|---|
-| 16 | Rerun did not duplicate data? | §1 (reprocessing) | Scenario A `inc_20261211T072338_5d9da6`; scenario B rerun `inc_20261211T072456_24fa5c` |
-| 16 | Watermark committed after reconciliation? | §1 | `commit_watermark` is a NO_RETRY task after `reconciliation` |
-| 16 | Verifying AI-generated SQL grain and joins | §2 | `cek.py M2`; known_limitations SQ-1 (checker compares totals only) |
-| 16 | Anomaly flagged but batch still published | §3 / §4 | known_limitations AD-3 (anomaly flag does not block the gate) |
-| 16 | Negative Isolation Forest score | §4 | known_limitations AD-1, AD-4 (scenario C: IF −0.052 vs robust 13.333) |
-| 16 | Rejected LLM suggestion; LLM mode | §5 | `scenario_B.json` `llm.mode` REAL_API; known_limitations LL-1, LL-4 |
-| 17 | Retried vs stopping task | §6 | NO_RETRY: quality_gate, warehouse_publish, reconciliation, commit_watermark, schema_validation; scenario D |
-| 17 | What must never reach an LLM prompt | §5 / §8 | known_limitations SE-3, LL-5 |
-| 17 | Hardest governance control | §8 | Open question; judge the reasoning, not a fixed answer |
-| 17 | 100× larger or near-real-time | §9 | known_limitations SC-1, SC-2, IN-2, LL-3 |
-| 17 | Moving DAGs to Cloud Composer | §6 / §9 | known_limitations IN-10 (ILLUSTRATIVE_ONLY), IN-6, IN-9 |
-| 17 | What needs high availability first | §9 | known_limitations IN-1 |
+| 15 | Rerun did not duplicate data? | §1 (reprocessing) | Scenario A `inc_20261211T072338_5d9da6`; scenario B rerun `inc_20261211T072456_24fa5c` |
+| 15 | Watermark committed after reconciliation? | §1 | `commit_watermark` is a NO_RETRY task after `reconciliation` |
+| 15 | Verifying AI-generated SQL grain and joins | §2 | `cek.py M2`; known_limitations SQ-1 (checker compares totals only) |
+| 15 | Anomaly flagged but batch still published | §3 / §4 | known_limitations AD-3 (anomaly flag does not block the gate) |
+| 15 | Negative Isolation Forest score | §4 | known_limitations AD-1, AD-4 (scenario C: IF −0.052 vs robust 13.333) |
+| 15 | Rejected LLM suggestion; LLM mode | §5 | `scenario_B.json` `llm.mode` REAL_API; known_limitations LL-1, LL-4 |
+| 16 | Retried vs stopping task | §6 | NO_RETRY: quality_gate, warehouse_publish, reconciliation, commit_watermark, schema_validation; scenario D |
+| 16 | What must never reach an LLM prompt | §5 / §8 | known_limitations SE-3, LL-5 |
+| 16 | Hardest governance control | §8 | Open question; judge the reasoning, not a fixed answer |
+| 16 | 100× larger or near-real-time | §9 | known_limitations SC-1, SC-2, IN-2, LL-3 |
+| 16 | Moving DAGs to Cloud Composer | §6 / §9 | known_limitations IN-10 (ILLUSTRATIVE_ONLY), IN-6, IN-9 |
+| 16 | What needs high availability first | §9 | known_limitations IN-1 |

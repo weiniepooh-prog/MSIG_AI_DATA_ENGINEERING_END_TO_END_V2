@@ -7,9 +7,12 @@ Input (tidak pernah diubah):
     18_M8_Presentation/build/baseline/M8_Presentation_and_Discussion_MSIG.pptx        (15 slide)
     18_M8_Presentation/build/baseline/M8_Participant_Final_Presentation_Template.pptx (8 slide)
 Output (path resmi):
-    18_M8_Presentation/M8_Presentation_and_Discussion_MSIG.pptx        (deck trainer, 24 slide)
+    18_M8_Presentation/M8_Presentation_and_Discussion_MSIG.pptx        (deck trainer, 23 slide)
     18_M8_Presentation/M8_Participant_Final_Presentation_Template.pptx (template kelompok, 13 slide)
     + versi Bahasa Indonesia *_ID.pptx untuk keduanya (translate_deck.build_id, kamus build/id_translations*.json)
+
+Tipografi (GUIDE_PPT ADDENDUM 3): judul 30 pt satu baris, body 18–20 pt, tabel/kode ≥ 16 pt; hanya chip/label/
+footer ≤ 12 pt. fit_check() di akhir build menggagalkan build bila ada perkiraan overflow (render dinonaktifkan).
 
 Juga memeriksa (read-only) bahwa M8_Participant_Evaluation_Scorecard.xlsx konsisten dengan
 M8_Technical_Assessment_Rubric.md (kategori E1–E8 + bobot). Scorecard TIDAK diubah bila konsisten; bila tidak

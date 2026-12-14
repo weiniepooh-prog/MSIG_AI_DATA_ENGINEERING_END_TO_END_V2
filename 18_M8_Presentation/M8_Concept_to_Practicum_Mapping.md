@@ -13,11 +13,11 @@
 | 7–8 | Demo berbasis perilaku; resep demo read-only 7 langkah | M8.3 | Siapkan satu klaim + run_id; demo LIVE atau RECORDED (diberi label) |
 | 9 | Peran AI dan kapan AI tidak diperlukan | Kerangka §6, §8, §11 | Sebut mode LLM; tunjukkan satu kontrol terhadap output AI |
 | 10–11 | Label evidence; self-check 6 poin | M8.2 + Validasi (`cek.py M8`) | Beri label setiap angka; jalankan `python 17_Praktikum/cek.py M8` |
-| 12–15 | Klaim → test → bukti; rubrik E1–E8; pengurang nilai | M8.5 | Cocokkan setiap bagian dengan kategori rubrik |
-| 16–17 | Pertanyaan diskusi | M8.4 (sesi tanya jawab) | Siapkan bukti untuk menjawab "show me the evidence" |
-| 18 | Feedback spesifik dan diprioritaskan | M8.5 + `M8_Project_Feedback_Template.md` | Beri dan terima feedback dengan format template |
-| 19–21 | Lima label limitation; workshop vs production | Kerangka §16–17 | Tandai usulan sebagai PROPOSED; kutip ID `known_limitations.md` |
-| 22–23 | Peluang dan penutup | — | Satu peluang yang dimulai dari masalah bisnis |
+| 12–14 | Klaim → test → bukti; rubrik E1–E8 dan bobot; pengurang nilai | M8.5 | Cocokkan setiap bagian dengan kategori rubrik |
+| 15–16 | Pertanyaan diskusi | M8.4 (sesi tanya jawab) | Siapkan bukti untuk menjawab "show me the evidence" |
+| 17 | Feedback spesifik dan diprioritaskan | M8.5 + `M8_Project_Feedback_Template.md` | Beri dan terima feedback dengan format template |
+| 18–20 | Lima label limitation; workshop vs production | Kerangka §16–17 | Tandai usulan sebagai PROPOSED; kutip ID `known_limitations.md` |
+| 21–22 | Peluang dan penutup | — | Satu peluang yang dimulai dari masalah bisnis |
 
 ## 2. Bagian template → sumber bukti
 

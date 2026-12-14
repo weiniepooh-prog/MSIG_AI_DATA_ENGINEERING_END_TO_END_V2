@@ -95,7 +95,7 @@ The LAB rubric puts more weight on governance and evidence. The rubric proposed 
 
 ## 7. Deductions that always apply (LAB.md M8.5)
 
-These apply under **either** rubric (E1–E8 or the LAB 6-criterion rubric). They are shown to participants on trainer deck slide 15.
+These apply under **either** rubric (E1–E8 or the LAB 6-criterion rubric). They are shown to participants on trainer deck slide 14.
 
 | Deduction (LAB.md M8.5) | Most affected category | What the group should do instead |
 |---|---|---|

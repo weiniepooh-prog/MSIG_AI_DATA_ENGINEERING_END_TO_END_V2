@@ -47,13 +47,13 @@ nomor halaman **lama** yang masih dipakai di `17_Praktikum/M7_Workshop/LAB.md`. 
 
 | Skenario (slide) | Urutan halaman | Yang ditunjukkan |
 |---|---|---|
-| 1 Successful run (21–22) | D Step 5–13 → D Pipeline & Rekonsiliasi → D Klaim Ter-enrich AI | 19 task SUCCESS, rekonsiliasi PASS, watermark maju, skor risiko |
-| 2 DQ failure (23–24) | F Profiling & DQ → D Pipeline & Rekonsiliasi → F Incident & Human Review | rule CRITICAL, run BLOCKED, diagnosis berlabel + 3 item review |
-| 3 Late-arriving (25–26) | F Anomali & Baseline → B Database Explorer | late_arrival_rate per batch; is_late_arrival di fact_claim |
-| 4 Batch anomaly (27–28) | F Anomali & Baseline → D Pipeline & Rekonsiliasi | flag detektor, review PENDING, run tetap SUCCESS |
-| 5 Technical failure (29–30) | D Pipeline & Rekonsiliasi (task timeline) → F Step 14–15 | attempt RETRY/SUCCESS; warehouse_publish FAILED; failure path |
-| 6 LLM diagnosis (31–32) | F Incident & Human Review → G Governance & Audit | fakta vs hipotesis, injection flags, llm_interactions |
-| 7 Safe rerun (33–34) | D Pipeline & Rekonsiliasi → H Run ID Traceability | run pemulihan SUCCESS, watermark committed_run_id baru |
+| 1 Successful run (14–15) | D Step 5–13 → D Pipeline & Rekonsiliasi → D Klaim Ter-enrich AI | 19 task SUCCESS, rekonsiliasi PASS, watermark maju, skor risiko |
+| 2 DQ failure (16–17) | F Profiling & DQ → D Pipeline & Rekonsiliasi → F Incident & Human Review | rule CRITICAL, run BLOCKED, diagnosis berlabel + 3 item review |
+| 3 Late-arriving (18–19) | F Anomali & Baseline → B Database Explorer | late_arrival_rate per batch; is_late_arrival di fact_claim |
+| 4 Batch anomaly (20–21) | F Anomali & Baseline → D Pipeline & Rekonsiliasi | flag detektor, review PENDING, run tetap SUCCESS |
+| 5 Technical failure (22–23) | D Pipeline & Rekonsiliasi (task timeline) → F Step 14–15 | attempt RETRY/SUCCESS; warehouse_publish FAILED; failure path |
+| 6 LLM diagnosis (24–25) | F Incident & Human Review → G Governance & Audit | fakta vs hipotesis, injection flags, llm_interactions |
+| 7 Safe rerun (26–27) | D Pipeline & Rekonsiliasi → H Run ID Traceability | run pemulihan SUCCESS, watermark committed_run_id baru |
 
 ## 4. Kontrol keamanan aplikasi (dari README)
 - Tidak ada input SQL bebas; halaman 5 hanya menjalankan katalog SQL yang sudah direview dengan guard read-only.
@@ -68,7 +68,7 @@ nomor halaman **lama** yang masih dipakai di `17_Praktikum/M7_Workshop/LAB.md`. 
 | Render halaman (AppTest read-only) | lihat `14_Testing/tests/test_app_pages.py` (jumlah tes berubah sejak 12 → 22 halaman; jalankan ulang untuk angka terkini) | `14_Testing/tests/test_app_pages.py`, `15_Execution_Evidence/12_application/` |
 | Screenshot halaman | tersedia (referensi trainer) | `15_Execution_Evidence/12_application/screenshots/` |
 | Aksi tulis (simulasi bisnis, injeksi skenario, approve/reject) | **Terimplementasi, tidak dieksekusi dalam pengujian** | — |
-| Halaman 1 | screenshot referensi menampilkan "Dokumen 01_Architecture belum tersedia" (keterbatasan kecil) | `overview_architecture.png` |
+| A → Overview & Arsitektur (LAB hal. 1) | screenshot referensi menampilkan "Dokumen 01_Architecture belum tersedia" (keterbatasan kecil) | `overview_architecture.png` |
 
 ## 6. Masalah umum
 | Gejala | Penanganan |

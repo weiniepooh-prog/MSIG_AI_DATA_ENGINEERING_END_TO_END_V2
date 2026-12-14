@@ -63,6 +63,9 @@ data atau arsitektur produksi MSIG.
 | [DOCUMENTATION_AUDIT_REPORT.md](DOCUMENTATION_AUDIT_REPORT.md) | Hasil audit dokumentasi per dokumen |
 | [DOCUMENTATION_TRACEABILITY_MATRIX.md](DOCUMENTATION_TRACEABILITY_MATRIX.md) | Proses ↔ dokumen ↔ source ↔ tabel ↔ Streamlit ↔ lab |
 | [DOCUMENTATION_CHANGELOG.md](DOCUMENTATION_CHANGELOG.md) | Perubahan dokumentasi |
+| [PRESENTATION_AUDIT_REPORT.md](PRESENTATION_AUDIT_REPORT.md) | Hasil audit & enhancement deck M1–M8 (EN + `_ID`) |
+| [PRESENTATION_TRACEABILITY_MATRIX.md](PRESENTATION_TRACEABILITY_MATRIX.md) | Slide ↔ source ↔ dokumen ↔ lab ↔ Streamlit ↔ evidence |
+| [PRESENTATION_CHANGELOG.md](PRESENTATION_CHANGELOG.md) | Perubahan materi presentasi |
 
 Dokumen terkait di luar folder ini: `01_Architecture/` (diagram arsitektur), `12_Application/README.md` (Streamlit),
 `13_Infrastructure/docker/README.md` (mode Docker), `04_Data_Engineering_Fundamentals/streaming/README.md`

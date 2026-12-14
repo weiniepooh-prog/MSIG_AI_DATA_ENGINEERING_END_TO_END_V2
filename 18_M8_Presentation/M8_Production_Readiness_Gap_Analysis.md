@@ -2,7 +2,7 @@
 
 > **Not a certification.** This is a discussion tool, not a formal production readiness certification. What production actually needs depends on business criticality, regulatory obligations, risk, scale and organisational standards.
 >
-> **Part A** lists actual gaps in the **trainer reference project**, taken from `PROJECT_STATUS.md`, `16_Technical_Documentation/known_limitations.md` (IDs in brackets, e.g. `[IN-5]`) and the M6 Governance Checklist. The same gaps appear on trainer deck slides 19–21 (*Workshop vs production*). Every "Recommended action" is **PROPOSED**: none of it is implemented in the repository.
+> **Part A** lists actual gaps in the **trainer reference project**, taken from `PROJECT_STATUS.md`, `16_Technical_Documentation/known_limitations.md` (IDs in brackets, e.g. `[IN-5]`) and the M6 Governance Checklist. The same gaps appear on trainer deck slides 18–20 (*Workshop vs production*). Every "Recommended action" is **PROPOSED**: none of it is implemented in the repository.
 > **Part B** is an empty template for each group.
 
 ## Part A — Reference project (trainer implementation)

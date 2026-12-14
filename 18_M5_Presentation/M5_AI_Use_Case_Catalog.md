@@ -7,7 +7,7 @@
 
 ---
 
-## Ringkasan 9 atribut per use case (sesuai use-case card di deck: slide 11, 15, 28)
+## Ringkasan 9 atribut per use case (sesuai use-case card di deck: slide 6, 9, 17)
 
 | Atribut | UC-1 DETECT | UC-2 ENRICH | UC-3 DIAGNOSE |
 |---|---|---|---|
@@ -93,4 +93,4 @@ Deck bahasa Indonesia `M5_AI_in_Data_Pipeline_and_Workflow_MSIG_ID.pptx` memakai
 | Monitoring | `msig_llm_requests_total{mode,status}`, `msig_llm_last_duration_seconds{mode}`, `msig_incidents`, `msig_human_reviews`. Grafana dashboard 5. Token cost dashboard [CONCEPT]. |
 | Implementation status | IMPLEMENTED_AND_EXECUTED (REAL_API and mock). |
 | Validation evidence | `15_Execution_Evidence/11_scenarios/scenario_D.json` (REAL_API, VALID, 37.97 s ≈ 38.0 s, tokens 2,936/4,152, 2 injection patterns neutralized; interaction 18 = Worked Example E) · Airflow run `dag4_quality_gate_blocked__143725/llm_diagnosis__try1.log` (REAL_API, VALID, 45.1 s) · `15_Execution_Evidence/08_ai/step18_validate_ai_output.json` (7 output cases + injection/redaction check + stored interactions with REAL_API, OFFLINE_MOCK, OFFLINE_MOCK_FALLBACK). |
-| Known limitation | In the LAB M5.4 trial with the real API the model produced 6 hypotheses; two shown on slide 33 were confidently wrong ('only 72 of 149 rows evaluated'; 'gate marked SUCCESS despite FAIL'). step18 re-validation of 14 stored interactions: 13 OK, #8 json_parse error. This is why review is mandatory. |
+| Known limitation | In the LAB M5.4 trial with the real API the model produced 6 hypotheses; two of them (listed in the slide 20 speaker notes) were confidently wrong ('only 72 of 149 rows evaluated'; 'gate marked SUCCESS despite FAIL'). step18 re-validation of 14 stored interactions: 13 OK, #8 json_parse error. This is why review is mandatory. |

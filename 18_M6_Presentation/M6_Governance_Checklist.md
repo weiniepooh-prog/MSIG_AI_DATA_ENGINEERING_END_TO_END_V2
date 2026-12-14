@@ -230,3 +230,17 @@ Use one row per item that applies.
 - No vendor or data-transfer approval for an external LLM.
 - No formal risk assessment.
 - No independent assessment of any control.
+
+
+## Pembaruan 13 Des 2026 (edisi deck 37 slide)
+
+Angka diverifikasi dengan query read-only dan pembacaan kode (lihat `M6_Reference_Register.md` bagian G). Rujukan slide mengikuti deck 37 slide.
+
+| Temuan / keterbatasan | Dampak | Kontrol saat ini | Status | Slide |
+|---|---|---|---|---|
+| Pipeline & aplikasi login sebagai owner DB (superuser), dipersempit `SET LOCAL ROLE` | Bug atau `get_engine()` langsung membaca semua PII | `role_session()` + allow-list role; uji step19 hanya menguji role tugas | PARTIAL — jalur owner tidak diuji | 15, 29 |
+| 3 tabel `staging.stream_*` tanpa grant | Fitur streaming tidak terbaca role tugas (deny by default); grant baru perlu dijalankan ulang | — | Celah konfigurasi | 13 |
+| Nomor telepon berspasi tidak diredaksi `sanitize_text()` | PII bisa masuk payload LLM | Minimasi konteks; redaksi regex | PARTIAL | 11 |
+| 50 human review PENDING, 0 diputuskan; HUMAN_REVIEW_DECISION = 0 di audit_log | Oversight manusia belum berjalan | Antrean human_review; reviewer tidak bisa menulis ulang ringkasan LLM | EXECUTED tanpa SLA | 26, 27 |
+| Validasi output step18: JSON rusak, field hilang, severity tidak valid ditolak; human_review_required=false dipaksa true; saran DROP TABLE ditandai | Format terjaga, isi belum terverifikasi | `validate_output()` + review manusia | TESTED (format) | 23 |
+| audit_log & model_registry di DB yang sama | Bukti dapat diubah owner | — | NOT IMPLEMENTED (tamper protection) | 27, 29 |

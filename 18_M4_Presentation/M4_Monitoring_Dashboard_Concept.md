@@ -1,173 +1,176 @@
-# M4 — Monitoring Dashboard Concept (official module output)
+# M4 — Monitoring Dashboard Concept (output resmi modul)
 
-Template + completed example for `claims_ai_pipeline` in the synthetic training project.
+Template + contoh terisi untuk `claims_ai_pipeline` di proyek pelatihan sintetis. Dibahas di slide 36 (`M4_Pipeline_Reliability_MSIG.pptx` / `_ID.pptx`); latihannya Latihan M4.4.
 
-> **Status labels in this document**
-> - **[IMPLEMENTED]** exists in the project.
-> - **[EXECUTED]** has execution evidence.
-> - **[PROPOSED]** is a design recommendation, not built.
-> - **[ILLUSTRATIVE]** uses invented numbers for teaching.
+> **Label status di dokumen ini**
+> - **[IMPLEMENTED]** ada di proyek.
+> - **[EXECUTED]** punya bukti eksekusi.
+> - **[PROPOSED]** rekomendasi desain, belum dibangun.
+> - **[ILLUSTRATIVE]** angka contoh untuk pengajaran.
 >
-> Thresholds come from training configuration (`config.yaml`, `alert_rules.yml`) and are not MSIG SLAs. This is not MSIG Life's production monitoring design.
+> Ambang berasal dari konfigurasi pelatihan (`config.yaml`, `alert_rules.yml`), bukan SLA MSIG. Ini bukan desain monitoring produksi MSIG Life.
 
-Participants adapt this to their own pipelines. The Lab worksheet is `17_Praktikum/M4_Pipeline_Reliability/latihan/m4_dashboard_konsep.md` (checked by `python 17_Praktikum/cek.py M4`).
+Peserta mengadaptasi ini ke pipeline mereka sendiri. Lembar kerja: `17_Praktikum/M4_Pipeline_Reliability/latihan/m4_dashboard_konsep.md` (dicek `python 17_Praktikum/cek.py M4`).
 
 ---
 
-## 1. Dashboard objectives
+## 1. Tujuan dashboard
 
-| Item | Template question | Completed example |
+| Item | Pertanyaan template | Contoh terisi |
 |---|---|---|
-| Users | Who looks at it, and when? | On-call data engineering team (daily, before the business opens the claims mart). Data/feed owner and governance reviewer for drill-down. |
-| Monitored pipeline | Which pipeline and output? | `claims_ai_pipeline` (Airflow DAG `msig_04_main_ai_pipeline` or the Python runner) → warehouse `fact_claim` and data marts. |
-| Operational questions | What must be answerable in under 30 s? | Healthy? When was the last success? Is the data fresh? How much was processed? Did any task fail or retry? Is quality degrading? Any anomaly? Is action required? |
-| Decisions supported | What does the viewer decide? | Rerun or not. Escalate to the feed owner. Hold the watermark. Release or keep a blocked batch (governance). |
-| Non-goals | What is out of scope? | Business KPIs (claim amounts by product). Customer-level detail. Model quality evaluation (M3). |
+| Pengguna | Siapa yang melihat, dan kapan? | Tim on-call data engineering (harian, sebelum bisnis membuka claims mart). Pemilik data/feed dan governance reviewer untuk drill-down. |
+| Pipeline yang dimonitor | Pipeline dan output apa? | `claims_ai_pipeline` (Airflow DAG `msig_04_main_ai_pipeline` atau Python runner) → warehouse `fact_claim` dan data mart. |
+| Pertanyaan operasional | Apa yang harus terjawab < 30 detik? | Sehat? Kapan sukses terakhir? Data segar? Berapa yang diproses? Ada task gagal atau retry? Kualitas turun? Ada anomali? Perlu tindakan? |
+| Keputusan yang didukung | Apa yang diputuskan pembaca? | Rerun atau tidak. Eskalasi ke pemilik feed. Tahan watermark. Rilis atau tahan batch yang BLOCKED (governance). |
+| Di luar cakupan | Apa yang tidak dicakup? | KPI bisnis (nilai klaim per produk). Detail level nasabah. Evaluasi kualitas model (M3). |
 
-## 2. Monitoring architecture
+## 2. Arsitektur monitoring
 
 ```
-Airflow DAG / Python runner
+Airflow DAG / Python runner                         (Lifecycle D — per batch, lalu selesai)
    └─ run_task / update_metrics  ──►  PostgreSQL monitoring.* (task_runs, pipeline_runs, metrics, batch_metrics,
                                        dq_results, reconciliation, watermarks, anomaly_results, incidents, alerts)
-                                            │  read-only role msig_monitoring_viewer
+                                            │  role read-only msig_monitoring_viewer (SELECT tiap scrape)
                                             ▼
-                         persistent exporter  python -m msig_de.exporter  (127.0.0.1:9108/metrics)
-                                            │  scrape every 15 s (pull)
+                         exporter persisten  python -m msig_de.exporter  (127.0.0.1:9108/metrics)
+                                            │  scrape tiap 15 s (pull)
                                             ▼
-                         Prometheus 3.16 — TSDB · recording rules (4) · alerting rules (10)
+                         Prometheus 3.16 — TSDB · recording rules (4) · alerting rules (10), evaluasi tiap 15 s
                                             │                                   │
                                             ▼                                   ▼
-             Grafana 13.3 — 5 dashboards (Prometheus + MonitoringDB)    /alerts UI + API  [no Alertmanager]
+             Grafana 13.3 — 5 dashboard, refresh 30 s                   UI /alerts + API  [tanpa Alertmanager]
                                                                                 │
-                      monitoring.alerts → incident → LLM diagnosis → human review → local notification file
+                      monitoring.alerts → insiden → diagnosis LLM → human review → file notifikasi lokal
 ```
 
-| Component | Status |
+Exporter, Prometheus, dan Grafana adalah **persistent service** (`16_Technical_Documentation/EXECUTION_LIFECYCLES.md` §E): dinyalakan sekali dengan `bash 13_Infrastructure/native/observability.sh start` dan terus berjalan; restart hanya setelah perubahan config (Prometheus `/-/reload`). Pipeline adalah proses per batch (Lifecycle D). Jangan me-restart stack monitoring per batch — ia harus sudah mengawasi saat run gagal.
+
+| Komponen | Status |
 |---|---|
-| Exporter, Prometheus, rules, Grafana dashboards | [IMPLEMENTED] [EXECUTED] — 2/2 targets UP, 14/14 rules healthy, all 40 Prometheus panels returned data |
-| Alertmanager, Grafana Alerting, email/Teams/Slack/paging | [PROPOSED] — not deployed |
-| Host metrics (CPU/memory/disk), tracing/OpenTelemetry | [PROPOSED] |
+| Exporter, Prometheus, rules, dashboard Grafana | [IMPLEMENTED] [EXECUTED] — 2/2 target UP, 14/14 rule sehat, 40 panel Prometheus berisi data |
+| Alertmanager, Grafana Alerting, email/Teams/Slack/paging | [PROPOSED] — tidak di-deploy |
+| Metrik host (CPU/memori/disk), tracing/OpenTelemetry | [PROPOSED] |
 
-Why an exporter and not direct scraping: pipeline tasks are short-lived. Prometheus pulls, so a task that has already exited cannot be scraped. Tasks write state to PostgreSQL, and the long-running exporter serves the latest state. The Pushgateway is not used.
+Mengapa exporter, bukan scrape langsung: task pipeline berumur pendek; Prometheus bekerja dengan model pull, sehingga task yang sudah selesai tidak bisa di-scrape. Task menulis status ke PostgreSQL dan exporter yang selalu hidup menyajikan status terbaru. Pushgateway tidak dipakai.
 
-## 3. Metric categories and definitions
+**Kapan perubahan terlihat (batas atas):** status run berubah → scrape ≤ 15 s → evaluasi rule ≤ 15 s → alert tanpa `for` firing ≈ 30 s; panel Grafana (refresh 30 s) ≈ 45 s.
 
-The full definitions are in `M4_Monitoring_Metric_Catalog.md`. The dashboard uses only metric names that exist in the exporter.
+## 3. Kategori metrik
 
-| Category | Key metrics | Unit |
+Definisi lengkap ada di `M4_Monitoring_Metric_Catalog.md`. Dashboard hanya memakai nama metrik yang benar-benar ada di exporter.
+
+| Kategori | Metrik utama | Unit |
 |---|---|---|
-| Execution | `msig_pipeline_last_run_success`, `msig:pipeline_runs:success_ratio`, `msig_pipeline_last_run_duration_seconds`, `msig_pipeline_running_runs`, `msig_task_last_duration_seconds`, `msig_task_retries_total`, `msig_task_failures_total` | 0/1, ratio, s, runs, attempts |
-| Volume | `msig_run_metric{metric=rows_extracted_total\|rows_published_total\|rows_quarantined_total\|duplicates_removed_total}`, `msig_batch_metric{metric="claim_count"}` | rows, claims |
-| Quality | `msig_run_metric{metric="quality_score"}`, `msig_dq_failed_rows_last_run`, `msig_quality_gate_last_decision`, `msig_reconciliation_last_status` | ratio, rows, 0/1 |
-| Freshness | `msig_watermark_source_lag_seconds`, `msig_watermark_age_seconds`, `msig:hours_since_last_success` | s, h |
-| Anomaly (AI) | `msig_anomaly_latest_flag`, `msig_anomaly_latest_score`, `msig_anomalies_pending_review` | 0/1, score, batches |
-| Incidents & health | `msig_incidents`, `msig_human_reviews`, `msig_exporter_db_up` | count, 0/1 |
+| Eksekusi | `msig_pipeline_last_run_success`, `msig:pipeline_runs:success_ratio`, `msig_pipeline_last_run_duration_seconds`, `msig_pipeline_running_runs`, `msig_task_last_duration_seconds`, `msig_task_retries_total`, `msig_task_failures_total` | 0/1, rasio, s, run, attempt |
+| Volume | `msig_run_metric{metric=rows_extracted_total\|rows_published_total\|rows_quarantined_total\|duplicates_removed_total}`, `msig_batch_metric{metric="claim_count"}` | baris, klaim |
+| Kualitas | `msig_run_metric{metric="quality_score"}`, `msig_dq_failed_rows_last_run`, `msig_quality_gate_last_decision`, `msig_reconciliation_last_status` | rasio, baris, 0/1 |
+| Freshness | `msig_watermark_source_lag_seconds`, `msig_watermark_age_seconds`, `msig:hours_since_last_success` | s, jam |
+| Anomali (AI) | `msig_anomaly_latest_flag`, `msig_anomaly_latest_score`, `msig_anomalies_pending_review` | 0/1, skor, batch |
+| Insiden & kesehatan | `msig_incidents`, `msig_human_reviews`, `msig_exporter_db_up` | jumlah, 0/1 |
 
-## 4. Dashboard layout (five areas, top to bottom = urgency)
+## 4. Tata letak dashboard (lima area, atas ke bawah = urgensi)
 
-| Area | Panel | Visualization | Query (PromQL unless stated) | Normal | Abnormal → action |
+| Area | Panel | Visualisasi | Query (PromQL kecuali disebut lain) | Normal | Abnormal → tindakan |
 |---|---|---|---|---|---|
-| **1 Health** | Last run success | stat (red < 1, green ≥ 1) | `msig_pipeline_last_run_success{pipeline="claims_ai_pipeline"}` | 1 | 0 → task_runs + logs, fix, rerun |
-| | Hours since last success | stat (h; amber ≥ 20, red ≥ 26 [PROPOSED]) | `msig:hours_since_last_success` | < 24 | rising → check the scheduler and source |
-| | Success ratio (7 d) [PROPOSED change] | stat (%) | `sum(increase(msig_pipeline_runs_total{status="SUCCESS"}[7d])) / sum(increase(msig_pipeline_runs_total[7d]))` | per SLO | below target → review failure causes |
-| | Duration SLA violated | stat | `msig_pipeline_duration_sla_violation` | 0 | 1 → check the slowest task |
-| **2 Performance** | Run duration trend [PROPOSED] | time series (s) | `msig_pipeline_last_run_duration_seconds` | stable | upward trend → investigate before the limit |
-| | Task duration — latest | bar gauge (s) | `msig_task_last_duration_seconds` | — | one task dominates → bottleneck |
-| | Retries by task | bar gauge | `msig_task_retries_total` | ~0 | rising → source instability |
-| **3 Processing & quality** | Rows extracted / published / quarantined | stat ×3 | `msig_run_metric{metric="rows_extracted_total"}` … | per batch | quarantined spike → feed owner |
-| | Quality score | stat (%) | `msig_run_metric{metric="quality_score"}` | stable (evidence 0.9091) | decline → DQ report |
-| | Failed rows by table / severity | bar gauge | `msig_dq_failed_rows_last_run` | no CRITICAL | CRITICAL → run BLOCKED |
-| | Reconciliation | stat | `min(msig_reconciliation_last_status)` | 1 | 0 → hold watermark |
-| **4 Freshness & anomalies** | Watermark lag vs source | bar gauge (s; red > 93600) | `msig_watermark_source_lag_seconds` | 0 | > 26 h → FreshnessLag |
-| | Time since watermark commit | bar gauge (**add threshold**, e.g. amber > 20 h) | `msig_watermark_age_seconds` | recent | stale → investigate schedule |
-| | Claim count vs same-weekday baseline | time series (SQL) | MonitoringDB: `monitoring.batch_metrics` + baseline | within band | spike/drop → AbnormalBatchVolume |
-| | Anomaly flags / pending review | stat | `msig_anomaly_latest_flag`, `msig_anomalies_pending_review` | 0 / small | backlog → review capacity |
-| **5 Alerts & incidents** | Firing alerts | table (Prometheus `ALERTS{alertstate="firing"}`) [PROPOSED panel] | `ALERTS{alertstate="firing"}` | none | follow the runbook |
-| | Open / in-review incidents | stat | `sum(msig_incidents{status=~"OPEN\|IN_REVIEW"})` | 0 | > 0 → triage |
-| | Human review queue | bar gauge | `msig_human_reviews` | low | backlog → governance |
-| | Incidents (sanitized) | table (SQL) | MonitoringDB: `monitoring.incidents` | — | drill-down |
+| **1 Kesehatan** | Last run success | stat (merah < 1, hijau ≥ 1) | `msig_pipeline_last_run_success{pipeline="claims_ai_pipeline"}` | 1 | 0 → task_runs + log, perbaiki, rerun |
+| | Hours since last success | stat (jam; amber ≥ 20, merah ≥ 26 [PROPOSED]) | `msig:hours_since_last_success` | < 24 | naik → cek scheduler dan sumber |
+| | Success ratio (7 hari) [PROPOSED] | stat (%) | `sum(increase(msig_pipeline_runs_total{status="SUCCESS"}[7d])) / sum(increase(msig_pipeline_runs_total[7d]))` | sesuai SLO | di bawah target → tinjau penyebab gagal |
+| | Duration SLA violated | stat | `msig_pipeline_duration_sla_violation` | 0 | 1 → cek task paling lambat |
+| **2 Performa** | Tren durasi run [PROPOSED] | time series (s) | `msig_pipeline_last_run_duration_seconds` | stabil | tren naik → investigasi sebelum batas |
+| | Durasi task terakhir | bar gauge (s) | `msig_task_last_duration_seconds` | — | satu task dominan → bottleneck |
+| | Retry per task | bar gauge | `msig_task_retries_total` | ~0 | naik → sumber tidak stabil |
+| **3 Proses & kualitas** | Baris extracted / published / quarantined | stat ×3 | `msig_run_metric{metric="rows_extracted_total"}` … | per batch | lonjakan karantina → pemilik feed |
+| | Quality score | stat (%) | `msig_run_metric{metric="quality_score"}` | stabil (evidence 0.9091) | turun → laporan DQ |
+| | Baris gagal per tabel / severity | bar gauge | `msig_dq_failed_rows_last_run` | tanpa CRITICAL | CRITICAL → run BLOCKED |
+| | Reconciliation | stat | `min(msig_reconciliation_last_status)` | 1 | 0 → tahan watermark |
+| **4 Freshness & anomali** | Watermark lag vs sumber | bar gauge (s; merah > 93600) | `msig_watermark_source_lag_seconds` | 0 | > 26 h → FreshnessLag |
+| | Waktu sejak watermark dikomit | bar gauge (**tambahkan threshold**, mis. amber > 20 h) | `msig_watermark_age_seconds` | baru | basi → investigasi jadwal |
+| | claim_count vs baseline hari sama | time series (SQL) | MonitoringDB: `monitoring.batch_metrics` + baseline | dalam band | lonjakan/turun → AbnormalBatchVolume |
+| | Flag anomali / pending review | stat | `msig_anomaly_latest_flag`, `msig_anomalies_pending_review` | 0 / kecil | backlog → kapasitas review |
+| **5 Alert & insiden** | Alert firing [PROPOSED] | tabel | `ALERTS{alertstate="firing"}` | tidak ada | ikuti runbook |
+| | Insiden open / in-review | stat | `sum(msig_incidents{status=~"OPEN\|IN_REVIEW"})` | 0 | > 0 → triage |
+| | Antrean human review | bar gauge | `msig_human_reviews` | rendah | backlog → governance |
+| | Insiden (tersanitasi) | tabel (SQL) | MonitoringDB: `monitoring.incidents` | — | drill-down |
 
-Design principles: status first, detail below. Always show units. Default time range 6 h for operations and 7 d for trends. Every colour has a threshold with meaning. Use PostgreSQL tables for drill-down. Each panel maps to an action.
+Prinsip desain: status dulu, detail di bawah. Selalu tampilkan unit. Rentang waktu default 6 jam untuk operasi dan 7 hari untuk tren. Setiap warna punya threshold yang bermakna. Pakai tabel PostgreSQL untuk drill-down. Setiap panel terhubung ke satu tindakan.
 
 ### Wireframe
 
 ```
-┌──────────────────────────── 1 HEALTH ─────────────────────────────┐
+┌──────────────────────────── 1 KESEHATAN ──────────────────────────┐
 │ Last run ✔ │ Hours since success │ Success ratio 7d │ Duration SLA │
-├──────── 2 PERFORMANCE ────────┬──── 3 PROCESSING & QUALITY ───────┤
-│ duration trend · task bars ·  │ rows ext/pub/quar · quality score │
-│ retries by task               │ failed rows by severity · recon   │
-├──── 4 FRESHNESS & ANOMALIES ──┼──── 5 ALERTS & INCIDENTS ─────────┤
-│ watermark lag/age · claim     │ firing alerts · open incidents ·  │
-│ count vs baseline · flags     │ review queue · incident table     │
+├──────── 2 PERFORMA ───────────┬──── 3 PROSES & KUALITAS ──────────┤
+│ tren durasi · bar task ·      │ baris ext/pub/quar · quality score│
+│ retry per task                │ baris gagal per severity · recon  │
+├──── 4 FRESHNESS & ANOMALI ────┼──── 5 ALERT & INSIDEN ────────────┤
+│ lag/umur watermark · claim    │ alert firing · insiden terbuka ·  │
+│ count vs baseline · flag      │ antrean review · tabel insiden    │
 └───────────────────────────────┴───────────────────────────────────┘
 ```
 
-## 5. Alerting requirements (alert matrix)
+## 5. Kebutuhan alerting (matriks alert)
 
-| Alert | Metric | Condition | Threshold source | Severity | Window (`for`) | Owner | First action | Status |
+| Alert | Metrik | Kondisi | Sumber ambang | Severity | Window (`for`) | Pemilik | Tindakan pertama | Status |
 |---|---|---|---|---|---|---|---|---|
-| PipelineRunFailed | `msig_pipeline_last_run_success` | `== 0` | rule | critical | none → [PROPOSED] keep (status of last run) | On-call DE | task_runs, logs, LLM hypothesis; rerun after fix | [IMPLEMENTED] fired |
-| PipelineDurationSLAViolated | `msig_pipeline_duration_sla_violation` | `== 1` | config 300 s | warning | none → [PROPOSED] 5m | On-call DE | slowest task | [IMPLEMENTED] |
-| QualityGateFailed | `msig_quality_gate_last_decision{decision="FAIL"}` | `== 1` | rule | critical | none | Feed owner | DQ report, quarantine | [IMPLEMENTED] fired |
-| MissingClaimBatch | `msig_batch_metric{metric="claim_count"}` | `== 0` | rule | critical | none | Feed owner | confirm source delivery | [IMPLEMENTED] |
-| AbnormalBatchVolume | `msig_anomaly_latest_flag` | either detector `== 1` | M3 detectors | warning | none | Feed owner | investigate, do not auto-reject | [IMPLEMENTED] fired |
-| HighDuplicateRate | `msig:batch_duplicate_rate` | `> 0.1` | rule | warning | none | Feed owner | source duplicates | [IMPLEMENTED] |
-| ReconciliationFailed | `msig_reconciliation_last_status` | `== 0` | rule | critical | none | On-call DE | hold watermark, compare counts | [IMPLEMENTED] |
-| FreshnessLag | `msig_watermark_source_lag_seconds` | `> 93600` | config 26 h | warning | none → [PROPOSED] 15m | On-call DE | scheduler / source | [IMPLEMENTED] |
-| OpenCriticalIncident | `msig_incidents` | critical open > 0 | rule | warning | none | Governance | close or escalate | [IMPLEMENTED] firing at verification |
-| ExporterDatabaseDown | `msig_exporter_db_up` | `== 0 or absent` | rule | critical | 1m | On-call DE | restore monitoring | [IMPLEMENTED] |
-| StaleWarehouseData (lab) | `msig_watermark_age_seconds` | `> 26*3600` | lab | warning | 10m | On-call DE | check schedule | Lab M4.3 |
-| StuckRun | `msig_pipeline_running_runs` | `> 0` for longer than the task timeout | proposed | warning | 15m | On-call DE | mark orphaned run | [PROPOSED] |
-| RetrySpike | `msig_task_retries_total` | `increase(...[1d]) > 5` [ILLUSTRATIVE threshold] | proposed | warning | — | On-call DE | source stability | [PROPOSED] |
+| PipelineRunFailed | `msig_pipeline_last_run_success` | `== 0` | rule | critical | tidak ada (status run terakhir) | On-call DE | task_runs, log, hipotesis LLM; rerun setelah perbaikan | [IMPLEMENTED] pernah firing |
+| PipelineDurationSLAViolated | `msig_pipeline_duration_sla_violation` | `== 1` | config 300 s | warning | tidak ada → [PROPOSED] 5m | On-call DE | task paling lambat | [IMPLEMENTED] |
+| QualityGateFailed | `msig_quality_gate_last_decision{decision="FAIL"}` | `== 1` | rule | critical | tidak ada | Pemilik feed | laporan DQ, karantina | [IMPLEMENTED] pernah firing |
+| MissingClaimBatch | `msig_batch_metric{metric="claim_count"}` | `== 0` | rule | critical | tidak ada | Pemilik feed | konfirmasi pengiriman sumber | [IMPLEMENTED] |
+| AbnormalBatchVolume | `msig_anomaly_latest_flag` | salah satu detektor `== 1` | detektor M3 | warning | tidak ada | Pemilik feed | investigasi, jangan auto-reject | [IMPLEMENTED] pernah firing |
+| HighDuplicateRate | `msig:batch_duplicate_rate` | `> 0.1` | rule | warning | tidak ada | Pemilik feed | duplikat di sumber | [IMPLEMENTED] |
+| ReconciliationFailed | `msig_reconciliation_last_status` | `== 0` | rule | critical | tidak ada | On-call DE | tahan watermark, bandingkan hitungan | [IMPLEMENTED] |
+| FreshnessLag | `msig_watermark_source_lag_seconds` | `> 93600` | config 26 h | warning | tidak ada → [PROPOSED] 15m | On-call DE | scheduler / sumber | [IMPLEMENTED] |
+| OpenCriticalIncident | `msig_incidents` | critical open > 0 | rule | warning | tidak ada | Governance | tutup atau eskalasi | [IMPLEMENTED] firing saat verifikasi |
+| ExporterDatabaseDown | `msig_exporter_db_up` | `== 0 or absent` | rule | critical | 1m | On-call DE | pulihkan monitoring | [IMPLEMENTED] |
+| StaleWarehouseData | `msig_watermark_age_seconds` | dirancang peserta di Latihan M4.3 | latihan | — | — | On-call DE | cek jadwal | Latihan M4.3 (lembar kerja) |
+| StuckRun | `msig_pipeline_running_runs` | `> 0` lebih lama dari timeout task | usulan | warning | 15m | On-call DE | tandai run yatim | [PROPOSED] |
+| RetrySpike | `msig_task_retries_total` | `increase(...[1d]) > 5` [ILLUSTRATIVE] | usulan | warning | — | On-call DE | stabilitas sumber | [PROPOSED] |
 
-Routing requirements [PROPOSED]:
-- Deploy Alertmanager or configure Grafana Alerting.
-- Group alerts by pipeline and severity.
-- Route critical alerts to on-call paging and warnings to a team channel during business hours.
-- Silence alerts during maintenance windows.
-- Review thresholds monthly against alert history.
+Kebutuhan routing [PROPOSED]:
+- Deploy Alertmanager atau konfigurasikan Grafana Alerting.
+- Kelompokkan alert per pipeline dan severity.
+- Kirim critical ke paging on-call, warning ke kanal tim pada jam kerja.
+- Silence alert selama jendela maintenance.
+- Tinjau threshold bulanan terhadap riwayat alert.
 
-## 6. Interpretation guidance (worked reading, at screenshot capture time)
+## 6. Panduan membaca (contoh, pada saat capture screenshot)
 
-- **Last run success 1**, hours since success 0.05, duration SLA 0 → healthy.
-- **Success ratio 69.4%** looks bad, but it covers *all* runs, including deliberate failure tests (pytest_fatal, scenarios B/D). **Action:** filter test scenarios or use a 7-day window.
-- **Runs in progress = 1** → check for an orphaned RUNNING row (proposed StuckRun alert).
-- **Freshness dashboard:** reconciliation 1, retries 2, failures 9 (warehouse_publish 6, reconciliation 2, transform 1), lag 0 s → healthy. The failures are test-induced.
-- **"Time since watermark commit" shows red at 3.78 min** because the panel has no threshold. **Action:** add thresholds (design fix).
-- **61 anomalies pending review** → backlog. Review capacity or detector calibration (M3) is needed, otherwise alert fatigue follows.
+- **Last run success 1**, hours since success 0,05, duration SLA 0 → sehat.
+- **Success ratio 69,4%** tampak buruk, tetapi mencakup *semua* run termasuk uji kegagalan yang disengaja (pytest_fatal, skenario B/D). **Tindakan:** filter skenario uji atau pakai jendela 7 hari.
+- **Runs in progress = 1** → cek baris RUNNING yang yatim (usulan alert StuckRun).
+- **Dashboard freshness:** reconciliation 1, retries 2, failures 9 (warehouse_publish 6, reconciliation 2, transform 1), lag 0 s → sehat; kegagalan berasal dari uji.
+- **"Time since watermark commit" merah pada 3,78 menit** karena panel tanpa threshold. **Tindakan:** tambahkan threshold (perbaikan desain).
+- **61 anomali pending review** → backlog. Perlu kapasitas review atau kalibrasi detektor (M3), kalau tidak terjadi alert fatigue.
 
-## 7. Owners and actions
+## 7. Pemilik dan tindakan
 
-| Role | Responsibility on this dashboard |
+| Peran | Tanggung jawab di dashboard ini |
 |---|---|
-| On-call data engineer | Areas 1, 2, 4 (freshness) and monitoring health. First response to all critical alerts. Never commits the watermark manually. |
-| Data / feed owner | Areas 3, 4 (volume, anomalies). Confirms source behaviour. |
-| Governance reviewer | Area 5. Release/waiver decisions in `governance.human_review`. Reviews LLM hypotheses. |
-| Dashboard owner (platform) | Thresholds, units, panel hygiene. Monthly review. |
+| On-call data engineer | Area 1, 2, 4 (freshness) dan kesehatan monitoring. Respons pertama untuk semua alert critical. Tidak pernah komit watermark manual. |
+| Pemilik data / feed | Area 3, 4 (volume, anomali). Konfirmasi perilaku sumber. |
+| Governance reviewer | Area 5. Keputusan rilis/waiver di `governance.human_review`. Meninjau hipotesis LLM. |
+| Pemilik dashboard (platform) | Threshold, unit, kerapian panel. Tinjauan bulanan. |
 
-## 8. Completed example — how the concept handles scenario D [EXECUTED evidence: `15_Execution_Evidence/11_scenarios/scenario_D.json`]
+## 8. Contoh terisi — bagaimana konsep menangani skenario D [EXECUTED: `15_Execution_Evidence/11_scenarios/scenario_D.json`, 2026-12-11]
 
-1. **Transient extract error** → attempt 1 RETRY, attempt 2 SUCCESS. `msig_task_retries_total` +1 (Area 2), and the run stays SUCCESS.
-2. **Fatal publish failure** ("permission denied for warehouse.fact_claim").
-   - Last run success → 0 (Area 1).
-   - PipelineRunFailed evaluates true.
-   - Failures by task shows warehouse_publish (Area 2).
-   - fact_claim stays at 17,069 rows, so nothing partial was published.
-   - The watermark is unchanged.
-   - Incident + LLM diagnosis (hypothesis: access/configuration) + human review appear in Area 5.
-3. **Rerun SUCCESS** → reconciliation PASS (83 = 1 quarantined + 82 published).
-   - The watermark commits.
-   - Last run success → 1 and the alert clears.
+1. **Error extract transient** (run `inc_20261211T072458_e72dc5`) → attempt 1 RETRY, attempt 2 SUCCESS. `msig_task_retries_total` +1 (Area 2); run tetap SUCCESS.
+2. **Publish gagal fatal** (run `inc_20261211T072500_d59574`, "permission denied for warehouse.fact_claim").
+   - Last run success → 0 (Area 1); PipelineRunFailed firing dalam ±30 detik (scrape + evaluasi).
+   - Failures by task menunjukkan warehouse_publish (Area 2).
+   - fact_claim tetap **17.820** baris — tidak ada publish parsial.
+   - Watermark tetap 2026-07-29 19:51:38+07:00.
+   - Insiden + diagnosis LLM (hipotesis: masalah akses/konfigurasi) + human review muncul di Area 5.
+3. **Rerun SUCCESS** (run `inc_20261211T072539_be011c`) → reconciliation PASS (claims 83 = 1 karantina + 82 publish).
+   - fact_claim 17.862; watermark dikomit ke 2026-07-30 19:54:16+07:00.
+   - Last run success → 1 dan alert hilang setelah scrape + evaluasi berikutnya.
 
-## 9. Gaps and next steps [PROPOSED]
+## 9. Gap dan langkah berikutnya [PROPOSED]
 
-1. Alertmanager or Grafana Alerting with real channels.
-2. Thresholds on every coloured panel.
-3. A 7-day success ratio that excludes test runs.
-4. A duration trend panel and a StuckRun alert.
-5. A host exporter for CPU/memory/disk.
-6. MTTD/MTTR from `monitoring.incidents.created_at/resolved_at`.
-7. Owner and business-impact fields in incidents.
-8. Retention-aware counters.
+1. Alertmanager atau Grafana Alerting dengan kanal nyata.
+2. Threshold di setiap panel berwarna.
+3. Success ratio 7 hari yang mengecualikan run uji.
+4. Panel tren durasi dan alert StuckRun.
+5. Host exporter untuk CPU/memori/disk.
+6. MTTD/MTTR dari `monitoring.incidents.created_at/resolved_at`.
+7. Field pemilik dan dampak bisnis di insiden.
+8. Counter yang sadar retensi.

@@ -1,19 +1,20 @@
 # M7 — Participant Deliverable Template (handover ke M8)
 
+> **Last verified:** 2026-12-13.
 > **Tidak menggantikan** lembar kerja resmi `17_Praktikum/M7_Workshop/latihan/m7_lembar_kerja_kelompok.md` — isi lembar kerja itu dulu. Template ini hanya merangkum bukti menjadi enam blok (O1–O6) yang langsung dipindahkan ke `M8_Participant_Final_Presentation_Template.pptx`.
 > Data sintetis. Jangan menempelkan isi `.env`, kunci, password, atau payload karantina. Status "Passed" hanya dengan bukti.
 
 **Kelompok:** ______ **Anggota & peran:** ______ **Skenario:** ______ **Track:** Core / Full **Mode LLM:** OFFLINE_MOCK / REAL_API
 
-## Pemetaan ke lembar kerja resmi
+## Pemetaan ke lembar kerja resmi (bagian 1–14 = LAB M7.1–M7.14; slide 33 deck M7)
 | Blok | Sumber di lembar kerja | Slide M8 |
 |---|---|---|
-| O1 | §1 Masalah bisnis | Problem & solution |
-| O2 | §3 Hasil aktual | Working implementation |
-| O3 | §2 Prediksi + §3 Hasil aktual | Validation evidence |
-| O4 | §4 Diagnosis + checklist governance | Governance |
-| O5 | §5 Perbaikan & rerun | Demo |
-| O6 | §6 Prototipe kelompok + refleksi | Limitations & improvements |
+| O1 | §1 Business scenario (M7.1) + §3 kondisi awal (M7.2) | Problem & solution |
+| O2 | §4 Baseline & insiden (M7.3–M7.4) + §7 orkestrasi + §8 observability | Working implementation |
+| O3 | §2 Prediksi + §4–§6 hasil aktual (M7.4–M7.6) + §12 safe rerun (M7.12) | Validation evidence |
+| O4 | §9 Diagnosis AI + §10 Human review (M7.9–M7.10) + checklist governance | Governance |
+| O5 | §11–§12 Remediation & rerun (M7.11–M7.12) | Demo |
+| O6 | §13 Prototipe kelompok (M7.13) + §14 Dokumentasi bukti (M7.14) | Limitations & improvements |
 
 ## O1 — Solution overview
 - Masalah bisnis (1 kalimat): ______

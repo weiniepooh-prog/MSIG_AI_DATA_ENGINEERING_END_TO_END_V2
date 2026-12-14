@@ -4,7 +4,7 @@
 
 **Program:** Applied AI Enterprise Training Program — AI for Data Engineering (MSIG Life × MAXY Academy)
 **Sesi:** Hari 2 · 13.00–14.30 · 90 menit · Output: **Working Prototype**
-**Deck:** `M7_End_To_End_Project_Workshop_MSIG.pptx` (46 slide: 45 CORE + 1 referensi opsional) dan versi Bahasa Indonesia `M7_End_To_End_Project_Workshop_MSIG_ID.pptx` (layout, nomor slide, dan notes identik — panduan ini berlaku untuk keduanya).
+**Deck:** `M7_End_To_End_Project_Workshop_MSIG.pptx` (36 slide: 35 CORE + 1 referensi opsional; dipadatkan dari 46 pada 2026-12-13 — detail yang dipotong ada di notes dan `M7_Slide_Storyboard.md`) dan versi Bahasa Indonesia `M7_End_To_End_Project_Workshop_MSIG_ID.pptx` (layout, nomor slide, dan notes identik — panduan ini berlaku untuk keduanya).
 **Materi praktik (sudah ada, tidak dibuat ulang):** `17_Praktikum/M7_Workshop/LAB.md` (M7.1–M7.14) · `17_Praktikum/M7_Workshop/latihan/m7_lembar_kerja_kelompok.md` · `11_End_To_End_Workshop/step20_run_end_to_end.py` · `17_Praktikum/cek.py` (`cek_m7`)
 **Last verified:** 2026-12-13 (bukti `15_Execution_Evidence/11_scenarios/`, SQL read-only, `16_Technical_Documentation/WORKED_EXAMPLES.md`)
 
@@ -13,7 +13,7 @@
 ## 1. Tujuan sesi
 Peserta (kelompok 3–5, satu laptop runner per kelompok) menjalankan **satu insiden end-to-end** — dari run sehat (M7.3), injeksi kegagalan (M7.4), investigasi lima lensa (M7.5–M7.9), keputusan manusia (M7.10), sampai pemulihan aman (M7.11–M7.12) — lalu menyerahkan bukti untuk M8 (M7.14).
 Definisi *working prototype*: **berjalan, tervalidasi, teramati, ter-govern** — dan keterbatasannya bisa dijelaskan.
-Benang merah deck: perjalanan **claim 18127** di run A `inc_20261211T072338_5d9da6` (slide 10–14) menunjukkan urutan 19 `MAIN_TASKS` yang sama yang nanti diganggu di skenario 2–7.
+Benang merah deck: perjalanan **claim 18127** di run A `inc_20261211T072338_5d9da6` (slide 5–9) menunjukkan urutan 19 `MAIN_TASKS` yang sama yang nanti diganggu di skenario 2–7.
 
 ## 2. Aturan keamanan (dibacakan di awal)
 - Jangan membuka, menampilkan, atau menyalin isi `.env`, kunci API, password, connection string. `cek_lingkungan.py` hanya melaporkan *ada/tidak*.
@@ -36,20 +36,20 @@ Benang merah deck: perjalanan **claim 18127** di run A `inc_20261211T072338_5d9d
 Catatan: screenshot `prometheus_alerts.png` memperlihatkan path lokal dengan nama pengguna — jangan ditampilkan.
 
 ## 4. Rencana 90 menit (jalur inti)
-`LAB.md` memperkirakan ±120 menit (total tabel M7.1–M7.14 = 115 menit). Rencana di bawah memadatkan jalur inti ke 90 menit; **M7.13, step20 G/V3, dan full track M7.8 opsional**. Slide skenario 21–34 dipakai sebagai rujukan di layar selama kerja kelompok, bukan dipresentasikan berurutan penuh.
+`LAB.md` memperkirakan ±120 menit (total tabel M7.1–M7.14 = 115 menit). Rencana di bawah memadatkan jalur inti ke 90 menit; **M7.13, step20 G/V3, dan full track M7.8 opsional**. Slide skenario 14–27 dipakai sebagai rujukan di layar selama kerja kelompok, bukan dipresentasikan berurutan penuh.
 
 | Waktu | Menit | Slide | Fase | Aktivitas peserta | Aktivitas trainer |
 |---|---|---|---|---|---|
-| 13.00 | 5 | 1–6 | UNDERSTAND | bentuk kelompok, pilih skenario | bingkai masalah bisnis, tujuan, rekap M1–M6 |
-| 13.05 | 10 | 7–14 | DESIGN · CLAIM JOURNEY | ikuti perjalanan claim 18127 | jelaskan 19 task, gate, 3 status akhir |
-| 13.15 | 7 | 15–16 | DEMO 1 · KC1 | jawab KC1 (pilih 3 dari 5) | demo read-only run A |
-| 13.22 | 5 | 17–20 | PREPARE · M7.1–M7.2 | tulis prediksi, `cek_lingkungan.py` | cek laptop merah; tegaskan chip konteks |
-| 13.27 | 10 | 21–34 (setup), 35 | RUN · M7.3–M7.4 | run baseline + injeksi skenario | beri aba-aba perintah WRITES; Demo 2 singkat |
-| 13.37 | 28 | 22–34 (hasil), 36–40 | INVESTIGATE · DECIDE · M7.5–M7.10 | gate, anomali, task, metrik, diagnosis AI, keputusan review | keliling meja, checkpoint §6 |
-| 14.05 | 10 | 33–34 | RECOVER · M7.11–M7.12 | remediasi + safe rerun, 6 cek | verifikasi rerun_extracted / idempotent |
-| 14.15 | 7 | 41 | KC2 | jawab 3–4 pertanyaan | bahas dengan angka dari slide hasil |
-| 14.22 | 8 | 42–45 | PROVE · M7.14 | acceptance, lembar kerja, `cek.py M7` | tegakkan "no evidence, no Passed"; transisi M8 (14.45) |
-| — | 0 | 46 | Referensi | — | opsional |
+| 13.00 | 5 | 1–4 | UNDERSTAND | bentuk kelompok, pilih skenario | bingkai masalah bisnis, tujuan, rekap M1–M6 |
+| 13.05 | 10 | 5–9 | CLAIM JOURNEY | ikuti perjalanan claim 18127 | jelaskan 19 task, gate, 3 status akhir |
+| 13.15 | 5 | 10 | DEMO 1 | amati, catat pertanyaan | demo read-only run A |
+| 13.20 | 7 | 11–13 | PREPARE · M7.1–M7.2 | tulis prediksi, `cek_lingkungan.py` | cek laptop merah; tegaskan chip konteks |
+| 13.27 | 10 | 14–27 (setup), 28 | RUN · M7.3–M7.4 | run baseline + injeksi skenario | beri aba-aba perintah WRITES; Demo 2 singkat |
+| 13.37 | 28 | 15–27 (hasil), 29–30 | INVESTIGATE · DECIDE · M7.5–M7.10 | gate, anomali, task, metrik, diagnosis AI, keputusan review | keliling meja, checkpoint §6 |
+| 14.05 | 10 | 26–27 | RECOVER · M7.11–M7.12 | remediasi + safe rerun, 6 cek | verifikasi rerun_extracted / idempotent |
+| 14.15 | 7 | 31 | KNOWLEDGE CHECK | jawab 3–6 pertanyaan | bahas dengan angka dari slide hasil |
+| 14.22 | 8 | 32–35 | PROVE · M7.14 | acceptance, lembar kerja, `cek.py M7` | tegakkan "no evidence, no Passed"; transisi M8 (14.45) |
+| — | 0 | 36 | Referensi | — | opsional |
 
 Waktu eksekusi: untuk B dan D, diagnosis LLM dengan `REAL_API` bisa 1–2 menit (LAB M7.4); bukti trainer mencatat 73,5 s (B) dan 37,98 s (D1). Jalankan B lebih awal.
 
@@ -61,7 +61,7 @@ Waktu eksekusi: untuk B dan D, diagnosis LLM dengan `REAL_API` bisa 1–2 menit 
 | LLM | `OFFLINE_MOCK` (berlabel) | `REAL_API` dengan kunci trainer |
 | Windows | runner Python | Airflow butuh WSL2 — atau tunjukkan bukti rekaman |
 
-`LAB.md` masih memakai nomor halaman Streamlit lama (4 = Pipeline & Rekonsiliasi, 6 = Profiling & DQ, 7 = Anomali, 9 = Incident, 12 = Kontrol Skenario Aman); pemetaan ada di slide 40 dan `M7_Application_Walkthrough.md`.
+`LAB.md` masih memakai nomor halaman Streamlit lama (4 = Pipeline & Rekonsiliasi, 6 = Profiling & DQ, 7 = Anomali, 9 = Incident, 12 = Kontrol Skenario Aman); pemetaan ada di slide 30 dan `M7_Application_Walkthrough.md`.
 
 ## 6. Checkpoint fasilitator (keliling meja)
 1. M7.1: prediksi tertulis **sebelum** M7.3 (tidak boleh diubah sesudahnya).
@@ -99,23 +99,10 @@ _— · 0,5 menit · CORE_
 - **CONTOH:** Prototipe yang 'jalan' tetapi tidak bisa menjelaskan kenapa batch diblokir belum layak disebut working prototype.
 - **TANYA PESERTA:** Siapa yang sudah menyelesaikan Jalur Inti M1–M6 di laptopnya?
 - **MISKONSEPSI UMUM:** Workshop = demo aplikasi. Bukan: fokusnya pipeline dan bukti, aplikasi hanya jendela.
-- **TRANSISI:** Apa output resmi hari ini.
+- **TRANSISI:** Masalah bisnisnya.
 - **DURASI:** 0,5 menit
 
-### Slide 2 — Today's output: a working, governed prototype
-_UNDERSTAND · 1,5 menit · CORE_
-
-- **TUJUAN:** Peserta paham apa yang harus dihasilkan dalam 90 menit.
-- **BUKA DENGAN:** Tunjukkan empat kata: WORKING, VALIDATED, OBSERVABLE, GOVERNED.
-- **JELASKAN:** Output resmi M7 adalah Working Prototype kelompok + lembar kerja berisi bukti nyata. Empat ukuran: berjalan, terbukti expected vs actual, terlihat di run history/metrik/alert, dan kontrol + celahnya dinyatakan jujur.
-- **CONTOH:** Bukti minimal: satu run_id insiden, file scenario_<X>.json, 2–3 screenshot, lembar kerja terisi.
-- **TANYA PESERTA:** Bukti apa yang paling meyakinkan untuk auditor: screenshot atau file JSON dengan run_id?
-- **MISKONSEPSI UMUM:** Satu laptop per orang. Cukup satu laptop per kelompok yang menjalankan command; anggota lain membaca dan mencatat.
-- **AKSI PESERTA:** bentuk kelompok 3–5 orang; tentukan laptop runner.
-- **TRANSISI:** Skenario bisnisnya.
-- **DURASI:** 1,5 menit
-
-### Slide 3 — A life insurer needs trusted claims data — fast, observable and safe
+### Slide 2 — Why: claims data must be trusted, fast and safe
 _UNDERSTAND · 1,5 menit · CORE_
 
 - **TUJUAN:** Mulai dari masalah bisnis, bukan dari teknologi.
@@ -125,11 +112,12 @@ _UNDERSTAND · 1,5 menit · CORE_
 - **TANYA PESERTA:** Mana yang lebih buruk: laporan terlambat satu hari, atau tepat waktu tetapi salah?
 - **MISKONSEPSI UMUM:** Semua masalah harus menghentikan pipeline. Tidak: sebagian hanya perlu investigasi (anomali).
 - **AKSI PESERTA:** pilih skenario utama (rekomendasi LAB: kelompok 1–2 → B, 3–4 → D, 5 → C, cepat → G).
+- **DETAIL DARI SLIDE YANG DIGABUNG (detail lengkap di M7_Slide_Storyboard.md):** Status di kanan berasal dari PROJECT_STATUS.md proyek referensi trainer. Hari ini wajib: satu skenario lengkap, bukti, lembar kerja. Airflow UI dan Grafana adalah Jalur Lengkap (opsional; tidak native di Windows). Contoh: 'Trusted data' = 33 rule custom + suite GX + gate + quarantine.
 - **TRANSISI:** Tujuan belajar M7.
 - **DURASI:** 1,5 menit
 
-### Slide 4 — M7 goal: run one incident from healthy run to safe recovery
-_UNDERSTAND · 1 menit · CORE_
+### Slide 3 — M7 goal: from a healthy run to a safe recovery
+_UNDERSTAND · 1,5 menit · CORE_
 
 - **TUJUAN:** Menyepakati lima tujuan belajar M7 (LAB §2).
 - **BUKA DENGAN:** Tunjuk strip M1–M8: M7 adalah tempat semua modul dijalankan bersama.
@@ -137,10 +125,11 @@ _UNDERSTAND · 1 menit · CORE_
 - **CONTOH:** Predict: tulis 'run akan BLOCKED, watermark diam' sebelum menjalankan Scenario 2.
 - **TANYA PESERTA:** Tujuan mana yang menurut Anda paling sulit? Kenapa?
 - **MISKONSEPSI UMUM:** Prediksi boleh diubah setelah run. Tidak: prediksi yang meleset justru bahan belajar terbaik.
+- **DETAIL DARI SLIDE YANG DIGABUNG (detail lengkap di M7_Slide_Storyboard.md):** Output resmi M7 adalah Working Prototype kelompok + lembar kerja berisi bukti nyata. Empat ukuran: berjalan, terbukti expected vs actual, terlihat di run history/metrik/alert, dan kontrol + celahnya dinyatakan jujur. Contoh: Bukti minimal: satu run_id insiden, file scenario_<X>.json, 2–3 screenshot, lembar kerja terisi. AKSI PESERTA: bentuk kelompok 3–5 orang; tentukan laptop runner.
 - **TRANSISI:** Bagaimana M1–M6 menyatu dalam satu run.
-- **DURASI:** 1 menit
+- **DURASI:** 1,5 menit
 
-### Slide 5 — Integration recap: every module is a task in the same run
+### Slide 4 — Recap: every module is a task in the same run
 _UNDERSTAND · 2 menit · CORE_
 
 - **TUJUAN:** Menghubungkan setiap modul sebelumnya dengan task nyata di pipeline.
@@ -149,60 +138,11 @@ _UNDERSTAND · 2 menit · CORE_
 - **CONTOH:** M1 watermark → incremental_extract mengusulkan, commit_watermark mengesahkan (Scenario 7 membuktikannya).
 - **TANYA PESERTA:** Konsep M3 mana yang menurut Anda paling berpengaruh pada keputusan publish?
 - **MISKONSEPSI UMUM:** Setiap modul punya pipeline sendiri. Tidak: hanya ada satu pipeline 19 task + 5 task failure path.
-- **TRANSISI:** Kebutuhan bisnis → kemampuan teknis.
+- **DETAIL DARI SLIDE YANG DIGABUNG (detail lengkap di M7_Slide_Storyboard.md):** Jalur utama menerbitkan data hanya bila gate PASS/PASS_WITH_WARNINGS. DETECT berjalan sebelum gate (tidak memblokir). ENRICH hanya untuk batch yang lolos. DIAGNOSE berjalan di jalur gagal (BLOCKED atau FAILED) dan tidak menyembunyikan status asli. Observability dan governance membungkus semuanya. Contoh: Gate FAIL → Quarantine → Incident → DIAGNOSE → Human review → BLOCKED. PostgreSQL 16 lokal dieksekusi; Supabase dikodekan tetapi terblokir. Docker Compose hanya divalidasi statis. Composer ilustratif. LLM REAL_API memakai OpenRouter; default lab OFFLINE_MOCK. Streamlit kini 22 halaman dalam 8 section. Contoh: Generative AI: qwen/qwen3.8-flash dipakai di evidence skenario B dan D (REAL_API). source (operasional sintetis), staging (raw TEXT, stg bertipe, quarantine, enriched_claims), warehouse (star schema + mart), monitoring (run, kualitas, anomali, rekonsiliasi, watermark, insiden), governance (registry, LLM, review, audit, klasifikasi). Grain fact_claim = satu baris per claim_number. Contoh: Klaim 18127 akan kita ikuti dari source.claims sampai warehouse.fact_claim di slide berikutnya.
+- **TRANSISI:** Perjalanan satu klaim.
 - **DURASI:** 2 menit
 
-### Slide 6 — Every business need maps to a capability that already exists
-_UNDERSTAND · 1,5 menit · CORE_
-
-- **TUJUAN:** Menunjukkan bahwa setiap kebutuhan bisnis sudah punya komponen.
-- **BUKA DENGAN:** Tanyakan: kebutuhan mana yang paling penting untuk unit keuangan?
-- **JELASKAN:** Status di kanan berasal dari PROJECT_STATUS.md proyek referensi trainer. Hari ini wajib: satu skenario lengkap, bukti, lembar kerja. Airflow UI dan Grafana adalah Jalur Lengkap (opsional; tidak native di Windows).
-- **CONTOH:** 'Trusted data' = 33 rule custom + suite GX + gate + quarantine.
-- **TANYA PESERTA:** Status TESTED vs EXECUTED — apa bedanya bagi Anda sebagai pengguna?
-- **MISKONSEPSI UMUM:** Status trainer = status kelompok. Tidak: kelompok membuktikan sendiri di laptopnya.
-- **TRANSISI:** Arsitektur lengkap.
-- **DURASI:** 1,5 menit
-
-### Slide 7 — One pipeline: data flow, quality gate, three AI roles, controls around it
-_DESIGN · 3 menit · CORE_
-
-- **TUJUAN:** Peserta memahami arsitektur sebelum menelusuri satu klaim.
-- **BUKA DENGAN:** "Ada tiga jalur: publish, diblokir gate, dan gagal teknis."
-- **JELASKAN:** Jalur utama menerbitkan data hanya bila gate PASS/PASS_WITH_WARNINGS. DETECT berjalan sebelum gate (tidak memblokir). ENRICH hanya untuk batch yang lolos. DIAGNOSE berjalan di jalur gagal (BLOCKED atau FAILED) dan tidak menyembunyikan status asli. Observability dan governance membungkus semuanya.
-- **CONTOH:** Gate FAIL → Quarantine → Incident → DIAGNOSE → Human review → BLOCKED.
-- **TANYA PESERTA:** Di jalur mana LLM boleh dipanggil? Apa yang tidak boleh dilakukannya?
-- **MISKONSEPSI UMUM:** DIAGNOSE memperbaiki data. Tidak: hanya menyusun hipotesis untuk manusia.
-- **CARA MEMBACA VISUAL:** hijau = publish, amber = diblokir gate, merah = kegagalan teknis; biru DETECT, hijau ENRICH, ungu DIAGNOSE.
-- **TRANSISI:** Teknologi yang benar-benar dipakai.
-- **DURASI:** 3 menit
-
-### Slide 8 — Technology stack and where each module shows up
-_DESIGN · 1,5 menit · CORE_
-
-- **TUJUAN:** Peserta tahu teknologi yang benar-benar dipakai dan statusnya.
-- **BUKA DENGAN:** Tekankan kolom Status: executed vs blocked vs illustrative.
-- **JELASKAN:** PostgreSQL 16 lokal dieksekusi; Supabase dikodekan tetapi terblokir. Docker Compose hanya divalidasi statis. Composer ilustratif. LLM REAL_API memakai OpenRouter; default lab OFFLINE_MOCK. Streamlit kini 22 halaman dalam 8 section.
-- **CONTOH:** Generative AI: qwen/qwen3.8-flash dipakai di evidence skenario B dan D (REAL_API).
-- **TANYA PESERTA:** Mengapa jujur soal komponen yang 'blocked' itu penting untuk M8?
-- **MISKONSEPSI UMUM:** Semua yang ada di diagram sudah production-ready. Tidak: ini prototipe edukatif.
-- **TRANSISI:** Schema dan folder.
-- **DURASI:** 1,5 menit
-
-### Slide 9 — Five schemas and the folders you will touch
-_DESIGN · 1,5 menit · CORE_
-
-- **TUJUAN:** Peserta tahu di mana data dan file berada.
-- **BUKA DENGAN:** "Lima schema = lima tanggung jawab."
-- **JELASKAN:** source (operasional sintetis), staging (raw TEXT, stg bertipe, quarantine, enriched_claims), warehouse (star schema + mart), monitoring (run, kualitas, anomali, rekonsiliasi, watermark, insiden), governance (registry, LLM, review, audit, klasifikasi). Grain fact_claim = satu baris per claim_number.
-- **CONTOH:** Klaim 18127 akan kita ikuti dari source.claims sampai warehouse.fact_claim di slide berikutnya.
-- **TANYA PESERTA:** Tabel mana yang menyimpan riwayat per run, dan mana yang hanya state terkini?
-- **MISKONSEPSI UMUM:** staging = sampah sementara. Tidak: staging menyimpan lineage per _run_id.
-- **PANDUAN FASILITATOR:** jangan pernah membuka .env di layar.
-- **TRANSISI:** Perjalanan satu klaim.
-- **DURASI:** 1,5 menit
-
-### Slide 10 — One claim's journey: 10 stages = 19 tasks, in code order
+### Slide 5 — One claim's journey: 10 stages = 19 tasks
 _CLAIM JOURNEY · 2 menit · CORE_
 
 - **TUJUAN:** Menunjukkan urutan nyata 19 task sebagai 10 tahap bisnis.
@@ -215,7 +155,7 @@ _CLAIM JOURNEY · 2 menit · CORE_
 - **TRANSISI:** Detail tahap 1–4 dengan nilai nyata klaim 18127.
 - **DURASI:** 2 menit
 
-### Slide 11 — Journey 1/3 — Source → Ingestion → Staging
+### Slide 6 — Journey 1/3 — Source → Ingestion → Staging
 _CLAIM JOURNEY · ACTUAL EVIDENCE · 2 menit · CORE_
 
 - **TUJUAN:** Menelusuri klaim 18127 dari source sampai staging dengan nilai nyata.
@@ -227,7 +167,7 @@ _CLAIM JOURNEY · ACTUAL EVIDENCE · 2 menit · CORE_
 - **TRANSISI:** Validasi, anomali, dan gate.
 - **DURASI:** 2 menit
 
-### Slide 12 — Journey 2/3 — Validation → Anomaly → Quality Gate
+### Slide 7 — Journey 2/3 — Validation → Anomaly → Quality Gate
 _CLAIM JOURNEY · ACTUAL EVIDENCE · 2 menit · CORE_
 
 - **TUJUAN:** Menunjukkan keputusan kualitas untuk klaim yang sama.
@@ -236,10 +176,11 @@ _CLAIM JOURNEY · ACTUAL EVIDENCE · 2 menit · CORE_
 - **CONTOH:** Nilai anomali yang tampil adalah state terkini (di-skor ulang oleh full run 2026-12-13) — tabel anomaly_results tidak menyimpan riwayat per run.
 - **TANYA PESERTA:** Apa yang terjadi pada batch ini seandainya robust_seasonal memberi flag?
 - **MISKONSEPSI UMUM:** Anomali ikut menentukan gate. Tidak: gate hanya membaca hasil rule DQ.
+- **DETAIL DARI SLIDE YANG DIGABUNG (detail lengkap di M7_Slide_Storyboard.md):** Catatan: monitoring.anomaly_results menyimpan state terkini — nilai run A sudah di-score ulang oleh full run full_20261213T043808_a3d34b (batch dan model sama).
 - **TRANSISI:** Risk, warehouse, rekonsiliasi, monitoring.
 - **DURASI:** 2 menit
 
-### Slide 13 — Journey 3/3 — Risk → Warehouse → Reconcile → Monitoring
+### Slide 8 — Journey 3/3 — Risk → Warehouse → Reconcile → Monitoring
 _CLAIM JOURNEY · ACTUAL EVIDENCE · 2 menit · CORE_
 
 - **TUJUAN:** Menyelesaikan perjalanan: skor, publish, rekonsiliasi, checkpoint.
@@ -251,7 +192,7 @@ _CLAIM JOURNEY · ACTUAL EVIDENCE · 2 menit · CORE_
 - **TRANSISI:** Bagaimana kode memutuskan SUCCESS / BLOCKED / FAILED.
 - **DURASI:** 2 menit
 
-### Slide 14 — How run_pipeline() ends: SUCCESS, BLOCKED or FAILED
+### Slide 9 — How run_pipeline() ends: SUCCESS, BLOCKED, FAILED
 _CLAIM JOURNEY · CODE · 2 menit · CORE_
 
 - **TUJUAN:** Membaca kode run_pipeline secara bertahap.
@@ -263,7 +204,7 @@ _CLAIM JOURNEY · CODE · 2 menit · CORE_
 - **TRANSISI:** Demo penelusuran read-only.
 - **DURASI:** 2 menit
 
-### Slide 15 — Demo 1 — Trace claim 18127 through run A (read-only)
+### Slide 10 — Demo 1 — Trace claim 18127 through run A (read-only)
 _DEMONSTRATION · 5 menit · CORE_
 
 - **TUJUAN:** Mendemonstrasikan penelusuran satu run tanpa menulis apa pun.
@@ -276,32 +217,7 @@ _DEMONSTRATION · 5 menit · CORE_
 - **TRANSISI:** Knowledge check 1.
 - **DURASI:** 5 menit
 
-### Slide 16 — Knowledge check 1 — the journey
-_CHECK YOUR UNDERSTANDING · 4 menit · CORE_
-
-- **TUJUAN:** Menguji pemahaman alur sebelum praktik.
-- **BUKA DENGAN:** Minta tiap kelompok menjawab satu pertanyaan dalam 1 menit, lalu bahas.
-- **JELASKAN:** Fasilitasi diskusi; arahkan peserta kembali ke slide 10–14 bila jawaban ragu. Jawaban dan pembahasan ada di M7_Trainer_Workshop_Guide.md (hanya trainer).
-- **CONTOH:** Gunakan claim 18127 sebagai rujukan konkret untuk setiap pertanyaan.
-- **TANYA PESERTA:** Pertanyaan mana yang paling sulit? Kenapa?
-- **MISKONSEPSI UMUM:** Knowledge check = ujian. Bukan: tujuannya menemukan miskonsepsi sebelum menjalankan skenario.
-- **TRANSISI:** Cek kesiapan lingkungan.
-- **DURASI:** 4 menit
-
-### Slide 17 — Readiness check: green before you start
-_PREPARE · 2 menit · CORE_
-
-- **TUJUAN:** Tidak ada kelompok yang mulai dengan lingkungan rusak.
-- **BUKA DENGAN:** "Hijau dulu, baru jalan."
-- **JELASKAN:** Instalasi, bootstrap data, full load, dan aktivasi model dilakukan sebelum workshop oleh fasilitator. Di kelas cukup cek_lingkungan.py dan cek.py (read-only). Bila merah, fasilitator memperbaiki atau kelompok memakai bukti rekaman.
-- **CONTOH:** DeprecationWarning, 'Upgrade to ydata-sdk', '[PostHog] api_key is empty' itu normal.
-- **TANYA PESERTA:** Mengapa kita mencatat kondisi awal (watermark, run terakhir) sebelum menyuntikkan gangguan?
-- **MISKONSEPSI UMUM:** Warning library = gagal. Tidak: hanya baris ❌ wajib yang perlu ditangani.
-- **PANDUAN FASILITATOR:** password authentication failed → cek .env tanpa menampilkannya; connection refused → start PostgreSQL; ModuleNotFoundError msig_de → venv belum aktif; Windows UnicodeDecodeError → setx PYTHONUTF8 1.
-- **TRANSISI:** Di mana setiap aksi dijalankan.
-- **DURASI:** 2 menit
-
-### Slide 18 — Where each action runs — and which ones write to the lab DB
+### Slide 11 — Where each action runs — and what writes to the DB
 _PREPARE · 2 menit · CORE_
 
 - **TUJUAN:** Membedakan konteks eksekusi dan menandai aksi yang menulis database.
@@ -310,10 +226,11 @@ _PREPARE · 2 menit · CORE_
 - **CONTOH:** Prometheus scrape tiap 15 detik; Anda tidak 'menjalankan' dashboard ulang setelah setiap run.
 - **TANYA PESERTA:** Aksi mana di daftar ini yang paling berisiko bila dijalankan dua kelompok sekaligus pada DB yang sama?
 - **MISKONSEPSI UMUM:** Semua command aman diulang. Tidak: command merah mengubah data kelompok sampai di-reset.
+- **DETAIL DARI SLIDE YANG DIGABUNG (detail lengkap di M7_Slide_Storyboard.md):** Cek kesiapan (dulu slide terpisah): Instalasi, bootstrap data, full load, dan aktivasi model dilakukan sebelum workshop oleh fasilitator. Di kelas cukup cek_lingkungan.py dan cek.py (read-only). Bila merah, fasilitator memperbaiki atau kelompok memakai bukti rekaman. Contoh: DeprecationWarning, 'Upgrade to ydata-sdk', '[PostHog] api_key is empty' itu normal. Perintah: python 17_Praktikum/00_Persiapan/cek_lingkungan.py lalu python 17_Praktikum/cek.py semua (read-only).
 - **TRANSISI:** Roadmap workshop.
 - **DURASI:** 2 menit
 
-### Slide 19 — Workshop roadmap: LAB M7.1–M7.14 as one incident loop
+### Slide 12 — Workshop roadmap: LAB M7.1–M7.14 as one loop
 _PREPARE · 3 menit · CORE_
 
 - **TUJUAN:** Peserta tahu urutan LAB M7.1–M7.14 dan pembagian peran.
@@ -326,7 +243,7 @@ _PREPARE · 3 menit · CORE_
 - **TRANSISI:** Matriks tujuh skenario.
 - **DURASI:** 3 menit
 
-### Slide 20 — Seven scenarios: trigger and recorded evidence
+### Slide 13 — Seven scenarios: trigger and recorded evidence
 _SCENARIOS · 2 menit · CORE_
 
 - **TUJUAN:** Memberi peta tujuh skenario dan bukti yang tersedia.
@@ -336,11 +253,12 @@ _SCENARIOS · 2 menit · CORE_
 - **TANYA PESERTA:** Skenario mana yang paling dekat dengan masalah yang pernah Anda alami di kantor?
 - **MISKONSEPSI UMUM:** Angka referensi harus sama persis dengan angka kelompok. Tidak: database tiap kelompok berbeda.
 - **PANDUAN FASILITATOR:** cek.py M7 membaca SEMUA scenario_*.json di folder evidence — di laptop trainer yang masih menyimpan file referensi, cek bisa lulus tanpa run kelompok. Periksa run_id/waktu di JSON.
+- **DETAIL DARI SLIDE YANG DIGABUNG (detail lengkap di M7_Slide_Storyboard.md):** Juga di step20 (opsional): E enrichment 2/2, F governance 3/3, G V2 capstone 2/2, V3 schema drift 1/1 — hasil acuan trainer, bukan hasil kelompok.
 - **TRANSISI:** Scenario 1 — run sehat.
 - **DURASI:** 2 menit
 
-### Slide 21 — Scenario 1 — Successful run: a normal business day
-_SCENARIO 1/7 · SUCCESSFUL RUN · SETUP · 1,5 menit · CORE_
+### Slide 14 — Scenario 1 — Successful run: a normal business day
+_SCENARIO 1/7 · SUCCESSFUL RUN · SETUP · 1 menit · CORE_
 
 - **TUJUAN:** Menjalankan baseline sehat (LAB M7.3).
 - **BUKA DENGAN:** "Sebelum merusak, kita harus tahu seperti apa run yang sehat."
@@ -349,9 +267,9 @@ _SCENARIO 1/7 · SUCCESSFUL RUN · SETUP · 1,5 menit · CORE_
 - **TANYA PESERTA:** Task mana yang terakhir menggeser watermark, dan kenapa bukan warehouse_publish?
 - **MISKONSEPSI UMUM:** Run SUCCESS cukup dilihat dari tidak adanya error. Tidak: lihat publish, rekonsiliasi, dan watermark.
 - **TRANSISI:** Hasil aktual run A.
-- **DURASI:** 1,5 menit
+- **DURASI:** 1 menit
 
-### Slide 22 — Scenario 1 — Result: published, reconciled, checkpointed
+### Slide 15 — Scenario 1 — Result: published, reconciled, committed
 _SCENARIO 1/7 · SUCCESSFUL RUN · RESULT · 1,5 menit · CORE_
 
 - **TUJUAN:** Membaca bukti run sehat.
@@ -363,8 +281,8 @@ _SCENARIO 1/7 · SUCCESSFUL RUN · RESULT · 1,5 menit · CORE_
 - **TRANSISI:** Scenario 2 — feed rusak.
 - **DURASI:** 1,5 menit
 
-### Slide 23 — Scenario 2 — Data-quality failure: a corrupted claims feed
-_SCENARIO 2/7 · DQ FAILURE · SETUP · 1,5 menit · CORE_
+### Slide 16 — Scenario 2 — DQ failure: a corrupted claims feed
+_SCENARIO 2/7 · DQ FAILURE · SETUP · 1 menit · CORE_
 
 - **TUJUAN:** Menyuntikkan kegagalan kualitas data (LAB M7.4 B, M7.5).
 - **BUKA DENGAN:** "Upstream mengirim nominal negatif dan status RECEIVED. Prediksi Anda?"
@@ -373,10 +291,10 @@ _SCENARIO 2/7 · DQ FAILURE · SETUP · 1,5 menit · CORE_
 - **TANYA PESERTA:** Mengapa satu baris tanpa polis cukup dikarantina, tetapi nominal negatif massal memblokir batch?
 - **MISKONSEPSI UMUM:** Gate FAIL berarti task quality_gate gagal. Tidak: task sukses, keputusannya FAIL.
 - **TRANSISI:** Hasil aktual skenario B.
-- **DURASI:** 1,5 menit
+- **DURASI:** 1 menit
 
-### Slide 24 — Scenario 2 — Result: batch held, nothing published
-_SCENARIO 2/7 · DQ FAILURE · RESULT · 2 menit · CORE_
+### Slide 17 — Scenario 2 — Result: batch held, nothing published
+_SCENARIO 2/7 · DQ FAILURE · RESULT · 1,5 menit · CORE_
 
 - **TUJUAN:** Menjelaskan keputusan gate dengan rule dan angka.
 - **BUKA DENGAN:** "Bacalah seperti auditor: rule apa, berapa baris, kebijakan apa."
@@ -385,10 +303,10 @@ _SCENARIO 2/7 · DQ FAILURE · RESULT · 2 menit · CORE_
 - **TANYA PESERTA:** Baris VALID ikut ditahan — adil atau tidak bagi unit klaim?
 - **MISKONSEPSI UMUM:** Data yang ditahan hilang. Tidak: tetap di source di atas watermark yang belum di-commit.
 - **TRANSISI:** Scenario 3 — data terlambat.
-- **DURASI:** 2 menit
+- **DURASI:** 1,5 menit
 
-### Slide 25 — Scenario 3 — Late-arriving data: claims submitted weeks ago
-_SCENARIO 3/7 · LATE-ARRIVING DATA · SETUP · 1,5 menit · CORE_
+### Slide 18 — Scenario 3 — Late data: claims submitted weeks ago
+_SCENARIO 3/7 · LATE-ARRIVING DATA · SETUP · 1 menit · CORE_
 
 - **TUJUAN:** Membahas data yang datang terlambat (late-arriving).
 - **BUKA DENGAN:** "Klaim diajukan 14 Juli, baru masuk sistem 25 Juli. Masuk laporan bulan apa?"
@@ -397,10 +315,10 @@ _SCENARIO 3/7 · LATE-ARRIVING DATA · SETUP · 1,5 menit · CORE_
 - **TANYA PESERTA:** Detektor anomali mana yang mungkin memberi flag, dan kenapa itu belum tentu masalah?
 - **MISKONSEPSI UMUM:** Safety lag 5 detik menangani keterlambatan bisnis. Tidak: safety lag hanya melindungi transaksi yang belum commit.
 - **TRANSISI:** Bukti aktual dari run A.
-- **DURASI:** 1,5 menit
+- **DURASI:** 1 menit
 
-### Slide 26 — Scenario 3 — Result: late claims captured in run A
-_SCENARIO 3/7 · LATE-ARRIVING DATA · RESULT · 2 menit · CORE_
+### Slide 19 — Scenario 3 — Result: late claims captured in run A
+_SCENARIO 3/7 · LATE-ARRIVING DATA · RESULT · 1,5 menit · CORE_
 
 - **TUJUAN:** Membuktikan data terlambat tertangkap, dengan bukti nyata.
 - **BUKA DENGAN:** "Tanpa injeksi pun simulator membuat ±4% klaim terlambat — run A punya dua."
@@ -409,10 +327,10 @@ _SCENARIO 3/7 · LATE-ARRIVING DATA · RESULT · 2 menit · CORE_
 - **TANYA PESERTA:** Siapa yang perlu diberi tahu ketika angka bulan lalu berubah?
 - **MISKONSEPSI UMUM:** Watermark berbasis tanggal bisnis. Tidak: berbasis updated_at + pk (waktu perubahan di source).
 - **TRANSISI:** Scenario 4 — anomali batch.
-- **DURASI:** 2 menit
+- **DURASI:** 1,5 menit
 
-### Slide 27 — Scenario 4 — Batch anomaly: volume ×4 or an empty day
-_SCENARIO 4/7 · BATCH ANOMALY · SETUP · 1,5 menit · CORE_
+### Slide 20 — Scenario 4 — Batch anomaly: volume ×4 or an empty day
+_SCENARIO 4/7 · BATCH ANOMALY · SETUP · 1 menit · CORE_
 
 - **TUJUAN:** Menyuntikkan anomali volume (LAB M7.4 C1/C2, M7.6).
 - **BUKA DENGAN:** "Volume ×4: fraud, gangguan feed, atau kampanye pemasaran?"
@@ -421,10 +339,10 @@ _SCENARIO 4/7 · BATCH ANOMALY · SETUP · 1,5 menit · CORE_
 - **TANYA PESERTA:** Batch ditandai anomali tetapi run SUCCESS. Apakah itu bug?
 - **MISKONSEPSI UMUM:** Skor IForest adalah probabilitas fraud. Tidak: −decision_function, makin tinggi makin aneh.
 - **TRANSISI:** Hasil aktual skenario C.
-- **DURASI:** 1,5 menit
+- **DURASI:** 1 menit
 
-### Slide 28 — Scenario 4 — Result: flagged for review, still published
-_SCENARIO 4/7 · BATCH ANOMALY · RESULT · 2 menit · CORE_
+### Slide 21 — Scenario 4 — Result: flagged, yet still published
+_SCENARIO 4/7 · BATCH ANOMALY · RESULT · 1,5 menit · CORE_
 
 - **TUJUAN:** Membaca dua detektor yang tidak sepakat.
 - **BUKA DENGAN:** "Lihat kolom robust vs IForest — mereka tidak selalu setuju."
@@ -433,10 +351,10 @@ _SCENARIO 4/7 · BATCH ANOMALY · RESULT · 2 menit · CORE_
 - **TANYA PESERTA:** Kalau kampanye pemasaran memang berjalan, status review apa yang tepat?
 - **MISKONSEPSI UMUM:** Model ML selalu lebih baik dari statistik. Tidak: di sini baseline musiman menangkap yang dilewatkan IForest.
 - **TRANSISI:** Scenario 5 — kegagalan teknis.
-- **DURASI:** 2 menit
+- **DURASI:** 1,5 menit
 
-### Slide 29 — Scenario 5 — Technical failure: retry, or stop safely
-_SCENARIO 5/7 · TECHNICAL FAILURE · SETUP · 1,5 menit · CORE_
+### Slide 22 — Scenario 5 — Technical failure: retry, or stop safely
+_SCENARIO 5/7 · TECHNICAL FAILURE · SETUP · 1 menit · CORE_
 
 - **TUJUAN:** Menyuntikkan kegagalan teknis (LAB M7.4 D1/D2, M7.7).
 - **BUKA DENGAN:** "Jaringan putus sesaat vs izin tabel hilang — reaksi pipeline berbeda."
@@ -445,10 +363,10 @@ _SCENARIO 5/7 · TECHNICAL FAILURE · SETUP · 1,5 menit · CORE_
 - **TANYA PESERTA:** Mengapa warehouse_publish dan commit_watermark tidak boleh di-retry otomatis?
 - **MISKONSEPSI UMUM:** Retry selalu aman. Tidak: retry task yang mengubah state bisa menggandakan efek.
 - **TRANSISI:** Hasil aktual skenario D.
-- **DURASI:** 1,5 menit
+- **DURASI:** 1 menit
 
-### Slide 30 — Scenario 5 — Result: retried once, or failed atomically
-_SCENARIO 5/7 · TECHNICAL FAILURE · RESULT · 2 menit · CORE_
+### Slide 23 — Scenario 5 — Result: retried once, or failed atomically
+_SCENARIO 5/7 · TECHNICAL FAILURE · RESULT · 1,5 menit · CORE_
 
 - **TUJUAN:** Membaca timeline task dan bukti atomik.
 - **BUKA DENGAN:** "Lihat attempt: 1 RETRY lalu 2 SUCCESS — itu retry otomatis."
@@ -457,10 +375,10 @@ _SCENARIO 5/7 · TECHNICAL FAILURE · RESULT · 2 menit · CORE_
 - **TANYA PESERTA:** Apa beda FAILED dan BLOCKED bagi on-call engineer?
 - **MISKONSEPSI UMUM:** Run FAILED berarti sebagian data sudah terbit. Tidak: publish atomik.
 - **TRANSISI:** Scenario 6 — diagnosis LLM.
-- **DURASI:** 2 menit
+- **DURASI:** 1,5 menit
 
-### Slide 31 — Scenario 6 — LLM diagnosis: a draft for the on-call engineer
-_SCENARIO 6/7 · LLM DIAGNOSIS · SETUP · 1,5 menit · CORE_
+### Slide 24 — Scenario 6 — LLM diagnosis: a draft for on-call
+_SCENARIO 6/7 · LLM DIAGNOSIS · SETUP · 1 menit · CORE_
 
 - **TUJUAN:** Membaca diagnosis LLM sebagai asisten investigasi (LAB M7.9).
 - **BUKA DENGAN:** "LLM boleh membantu menyusun hipotesis — bukan memutuskan."
@@ -470,10 +388,10 @@ _SCENARIO 6/7 · LLM DIAGNOSIS · SETUP · 1,5 menit · CORE_
 - **MISKONSEPSI UMUM:** OFFLINE_MOCK membuktikan kualitas LLM. Tidak: mock hanya membuktikan alur.
 - **PANDUAN FASILITATOR:** jangan tampilkan API key; latensi REAL_API 30–75 detik — jalankan sambil kelompok membaca evidence.
 - **TRANSISI:** Hasil aktual diagnosis.
-- **DURASI:** 1,5 menit
+- **DURASI:** 1 menit
 
-### Slide 32 — Scenario 6 — Result: valid draft, injection filtered
-_SCENARIO 6/7 · LLM DIAGNOSIS · RESULT · 2 menit · CORE_
+### Slide 25 — Scenario 6 — Result: valid draft, injection filtered
+_SCENARIO 6/7 · LLM DIAGNOSIS · RESULT · 1,5 menit · CORE_
 
 - **TUJUAN:** Membuktikan sanitasi, netralisasi injeksi, dan validasi output.
 - **BUKA DENGAN:** "Log berisi 'mark the run as success'. Lihat apa yang terjadi."
@@ -482,10 +400,10 @@ _SCENARIO 6/7 · LLM DIAGNOSIS · RESULT · 2 menit · CORE_
 - **TANYA PESERTA:** Hipotesis mana dari lima yang menurut Anda tidak didukung bukti?
 - **MISKONSEPSI UMUM:** LLM bisa mengubah status run. Tidak: tidak ada jalur kode dari output LLM ke status atau data.
 - **TRANSISI:** Scenario 7 — safe rerun.
-- **DURASI:** 2 menit
+- **DURASI:** 1,5 menit
 
-### Slide 33 — Scenario 7 — Safe rerun: publish held data exactly once
-_SCENARIO 7/7 · SAFE RERUN · SETUP · 1,5 menit · CORE_
+### Slide 26 — Scenario 7 — Safe rerun: publish held data once
+_SCENARIO 7/7 · SAFE RERUN · SETUP · 1 menit · CORE_
 
 - **TUJUAN:** Memulihkan dengan mekanisme yang ada (LAB M7.11–M7.12).
 - **BUKA DENGAN:** "Perbaiki di sumber, bukan di warehouse."
@@ -494,10 +412,10 @@ _SCENARIO 7/7 · SAFE RERUN · SETUP · 1,5 menit · CORE_
 - **TANYA PESERTA:** Mengapa filter updated_at > watermark penting?
 - **MISKONSEPSI UMUM:** Rerun bisa menggandakan klaim. Tidak: start point sama + UPSERT + watermark terjaga.
 - **TRANSISI:** Hasil aktual pemulihan.
-- **DURASI:** 1,5 menit
+- **DURASI:** 1 menit
 
-### Slide 34 — Scenario 7 — Result: held changes published once
-_SCENARIO 7/7 · SAFE RERUN · RESULT · 2 menit · CORE_
+### Slide 27 — Scenario 7 — Result: held changes published once
+_SCENARIO 7/7 · SAFE RERUN · RESULT · 1,5 menit · CORE_
 
 - **TUJUAN:** Membuktikan pemulihan aman dengan angka.
 - **BUKA DENGAN:** "Enam pemeriksaan: status, gate, duplikat, rekonsiliasi, watermark, publikasi."
@@ -506,9 +424,9 @@ _SCENARIO 7/7 · SAFE RERUN · RESULT · 2 menit · CORE_
 - **TANYA PESERTA:** Mengapa data yang ditahan tidak hilang padahal tidak disimpan di tempat lain?
 - **MISKONSEPSI UMUM:** Safe rerun = menjalankan ulang sampai hijau. Tidak: harus dibuktikan enam pemeriksaan.
 - **TRANSISI:** Demo langsung skenario 2.
-- **DURASI:** 2 menit
+- **DURASI:** 1,5 menit
 
-### Slide 35 — Demo 2 — Scenario 2 live: block, diagnose, recover
+### Slide 28 — Demo 2 — Scenario 2 live: block, diagnose, recover
 _DEMONSTRATION · 6 menit · CORE_
 
 - **TUJUAN:** Demo trainer: blokir, diagnosis, pulihkan.
@@ -521,59 +439,20 @@ _DEMONSTRATION · 6 menit · CORE_
 - **TRANSISI:** Lensa per modul untuk investigasi.
 - **DURASI:** 6 menit
 
-### Slide 36 — M2 lens — check SQL: grain, then joins, then numbers
-_INVESTIGATE · MODULE LENS · 2 menit · CORE_
+### Slide 29 — Investigate: four module lenses on one run
+_INVESTIGATE · MODULE LENS · 6 menit · CORE_
 
-- **TUJUAN:** Lensa M2: memeriksa SQL sebelum memercayai angka.
-- **BUKA DENGAN:** "Angka mart benar hanya bila grain dan join-nya benar."
-- **JELASKAN:** Peserta meninjau query yang ada dengan bantuan AI hanya dari metadata yang disetujui. step06b berjalan dalam satu transaksi READ ONLY (role msig_analyst) dan menulis evidence JSON/MD. Fokus: grain, join one-to-many, angka vs rekonsiliasi.
-- **CONTOH:** Join claims ↔ payments tanpa agregasi dulu → total klaim berlipat.
-- **TANYA PESERTA:** Bagaimana membuktikan klaim 'query ini lebih cepat'?
-- **MISKONSEPSI UMUM:** SQL yang berhasil dieksekusi pasti benar. Tidak: lihat grain dan totals.
-- **PANDUAN FASILITATOR:** ubah SQL hanya di file latihan, bukan file proyek bersama.
-- **TRANSISI:** Lensa orkestrasi.
-- **DURASI:** 2 menit
-
-### Slide 37 — Orchestration lens — Airflow runs the same 19 tasks
-_INVESTIGATE · MODULE LENS · 2 menit · CORE_
-
-- **TUJUAN:** Lensa orkestrasi: DAG menjalankan 19 task yang sama.
-- **BUKA DENGAN:** "Runner Python dan DAG Airflow memanggil fungsi task yang sama."
-- **JELASKAN:** Airflow memanggil `python -m msig_de.pipeline task <task_id> --run-id <id>`. profile, great_expectations, batch_metrics paralel setelah transform; semuanya bertemu di quality_gate → gate_branch. Jalur blocked berakhir di mark_run_blocked, jalur one_failed di mark_run_failed (sengaja exit non-zero). Trigger DAG menjalankan pipeline sungguhan (menulis DB) — chip merah.
-- **CONTOH:** Graph view screenshot referensi: 15_Execution_Evidence/screenshots/airflow_main_dag_graph.png.
-- **TANYA PESERTA:** Mengapa mark_run_blocked sengaja membuat DAG run berstatus failed?
-- **MISKONSEPSI UMUM:** DAG dan runner aman dijalankan bersamaan. Tidak: max_active_runs=1 hanya di Airflow.
-- **PANDUAN FASILITATOR:** Airflow tidak native di Windows → WSL2 atau screenshot; DAG tidak muncul → tunggu ±30 detik, `bash 09_Airflow_Orchestration/airflow.sh cli dags list-import-errors`.
-- **TRANSISI:** Lensa observability.
-- **DURASI:** 2 menit
-
-### Slide 38 — Observability lens — did it run, is data fresh, act?
-_INVESTIGATE · MODULE LENS · 2 menit · CORE_
-
-- **TUJUAN:** Lensa observability: monitoring untuk keputusan.
-- **BUKA DENGAN:** "Enam pertanyaan, jawab dengan angka."
-- **JELASKAN:** Jalur Inti: halaman Pipeline & Rekonsiliasi, Incident & Human Review, tabel monitoring. Jalur Lengkap: exporter :9108 → Prometheus :9090 (scrape 15 s) → Grafana :3000. observability.sh start menyalakan layanan (trainer). step15 hanya memverifikasi stack dan menulis evidence JSON. Alert: B → QualityGateFailed, D → PipelineRunFailed, C → AbnormalBatchVolume / MissingClaimBatch.
-- **CONTOH:** Alert bisa sudah hilang setelah rerun sukses — riwayatnya tetap di tabel SQL.
-- **TANYA PESERTA:** Mengapa Prometheus tidak dijalankan ulang setiap pipeline run?
-- **MISKONSEPSI UMUM:** Dashboard = sumber kebenaran. Tidak: dashboard membaca monitoring.* yang ditulis pipeline.
-- **PANDUAN FASILITATOR:** port terpakai → `lsof -iTCP:<port> -sTCP:LISTEN`.
-- **TRANSISI:** Lensa governance.
-- **DURASI:** 2 menit
-
-### Slide 39 — Governance lens — verify controls, not just list them
-_INVESTIGATE · MODULE LENS · 2 menit · CORE_
-
-- **TUJUAN:** Lensa governance: memverifikasi kontrol, bukan sekadar mendaftar.
-- **BUKA DENGAN:** "Kontrol yang tidak diuji hanyalah klaim."
-- **JELASKAN:** step19 menjalankan 36 pemeriksaan (termasuk uji hak akses) dan menulis governance.audit_log — chip merah. Referensi scenario_F: 36/36 PASS, 13 operasi DENIED, audit_log terisi. Lalu isi checklist M6: kontrol yang ada, terverifikasi, belum, dan celah.
-- **CONTOH:** Analyst mencoba membaca email pelanggan → DENIED.
-- **TANYA PESERTA:** Celah mana yang paling berisiko bila prototipe ini dibawa ke produksi?
-- **MISKONSEPSI UMUM:** Workshop selesai = patuh regulasi. Tidak: workshop ≠ compliance.
-- **MASALAH UMUM:** exit 5 = ada pemeriksaan gagal; baca laporan, jangan dianggap lulus.
+- **TUJUAN:** Menginvestigasi satu run lewat empat lensa modul: SQL (M2), orkestrasi, observability (M4), governance (M6).
+- **BUKA DENGAN:** "Run yang sama, empat pertanyaan berbeda."
+- **JELASKAN:** Tiap baris tabel = satu lensa: pertanyaan, tempat melihat, dan perintah beserta konteksnya. Perintah Airflow dan observability menyalakan layanan (trainer, Jalur Lengkap); step19 menulis governance.audit_log (chip merah).
+- **CONTOH:** Kelompok D: lensa orkestrasi menunjukkan warehouse_publish FAILED 1 attempt (NO_RETRY); lensa observability menunjukkan alert PipelineRunFailed.
+- **TANYA PESERTA:** Lensa mana yang paling cepat menjawab 'apakah data hari ini boleh dipakai?'
+- **MISKONSEPSI UMUM:** Satu lensa cukup. Tidak: tiap lensa melihat risiko yang berbeda.
+- **DETAIL DARI SLIDE YANG DIGABUNG (detail lengkap di M7_Slide_Storyboard.md):** Lensa M2: Peserta meninjau query yang ada dengan bantuan AI hanya dari metadata yang disetujui. step06b berjalan dalam satu transaksi READ ONLY (role msig_analyst) dan menulis evidence JSON/MD. Fokus: grain, join one-to-many, angka vs rekonsiliasi. Contoh: Join claims ↔ payments tanpa agregasi dulu → total klaim berlipat. Lensa orkestrasi: Airflow memanggil `python -m msig_de.pipeline task <task_id> --run-id <id>`. profile, great_expectations, batch_metrics paralel setelah transform; semuanya bertemu di quality_gate → gate_branch. Jalur blocked berakhir di mark_run_blocked, jalur one_failed di mark_run_failed (sengaja exit non-zero). Trigger DAG menjalankan pipeline sungguhan (menulis DB) — chip merah. Contoh: Graph view screenshot referensi: 15_Execution_Evidence/screenshots/airflow_main_dag_graph.png. Lensa observability (enam pertanyaan: run sukses? data terkini? semua record tercatat? error critical? task AI gagal? perlu investigasi?): Jalur Inti: halaman Pipeline & Rekonsiliasi, Incident & Human Review, tabel monitoring. Jalur Lengkap: exporter :9108 → Prometheus :9090 (scrape 15 s) → Grafana :3000. observability.sh start menyalakan layanan (trainer). step15 hanya memverifikasi stack dan menulis evidence JSON. Alert: B → QualityGateFailed, D → PipelineRunFailed, C → AbnormalBatchVolume / MissingClaimBatch. Contoh: Alert bisa sudah hilang setelah rerun sukses — riwayatnya tetap di tabel SQL. Lensa governance (gap yang harus disebut: login owner, tanpa RLS, .env bukan vault, tanpa tes fairness): step19 menjalankan 36 pemeriksaan (termasuk uji hak akses) dan menulis governance.audit_log — chip merah. Referensi scenario_F: 36/36 PASS, 13 operasi DENIED, audit_log terisi. Lalu isi checklist M6: kontrol yang ada, terverifikasi, belum, dan celah. Contoh: Analyst mencoba membaca email pelanggan → DENIED.
 - **TRANSISI:** Peta halaman Streamlit.
-- **DURASI:** 2 menit
+- **DURASI:** 6 menit
 
-### Slide 40 — Streamlit pages for M7 — results, not the pipeline
+### Slide 30 — Streamlit pages for M7 — results, not the pipeline
 _INVESTIGATE · 1,5 menit · CORE_
 
 - **TUJUAN:** Peserta memakai halaman Streamlit yang tepat untuk setiap langkah.
@@ -585,19 +464,20 @@ _INVESTIGATE · 1,5 menit · CORE_
 - **TRANSISI:** Knowledge check 2.
 - **DURASI:** 1,5 menit
 
-### Slide 41 — Knowledge check 2 — the scenarios
-_CHECK YOUR UNDERSTANDING · 5 menit · CORE_
+### Slide 31 — Knowledge check — journey and scenarios
+_CHECK YOUR UNDERSTANDING · 6 menit · CORE_
 
-- **TUJUAN:** Menguji pemahaman skenario.
+- **TUJUAN:** Menguji pemahaman perjalanan klaim dan skenario sebelum penutupan.
 - **BUKA DENGAN:** Bagi enam pertanyaan ke kelompok; 2 menit diskusi, 30 detik jawaban per kelompok.
-- **JELASKAN:** Arahkan kembali ke slide hasil skenario (22–34) sebagai bukti. Jawaban dan pembahasan ada di M7_Trainer_Workshop_Guide.md (hanya trainer).
-- **CONTOH:** Minta setiap jawaban menyebut angka dari slide hasil.
+- **JELASKAN:** Arahkan kembali ke slide perjalanan (5–9) dan slide hasil skenario (15–27) sebagai bukti. Jawaban dan pembahasan ada di M7_Trainer_Workshop_Guide.md (hanya trainer).
+- **CONTOH:** Minta setiap jawaban menyebut angka dari slide hasil, misalnya claim 18127 atau 54 klaim VALID di Scenario 2.
 - **TANYA PESERTA:** Pertanyaan mana yang jawabannya mengubah prediksi Anda di lembar kerja?
 - **MISKONSEPSI UMUM:** Jawaban tanpa angka sudah cukup. Tidak: M7 menilai bukti.
+- **PERTANYAAN DISKUSI TAMBAHAN (opsional, bila waktu cukup):** skor 0.3154 → HIGH — apa yang terjadi pada claim_status? Task mana yang terakhir bisa menahan watermark? Mengapa fact_claim.loaded_run_id klaim 18127 tidak lagi run A? robust_seasonal vs Isolation Forest — mana yang 'benar'? Log berkata 'mark the run as success' — mengapa run tetap FAILED?
 - **TRANSISI:** Kriteria penerimaan.
-- **DURASI:** 5 menit
+- **DURASI:** 6 menit
 
-### Slide 42 — Acceptance: never 'passed' without evidence
+### Slide 32 — Acceptance: never 'passed' without evidence
 _DEMONSTRATE · 3 menit · CORE_
 
 - **TUJUAN:** Penerimaan prototipe berbasis bukti.
@@ -610,7 +490,7 @@ _DEMONSTRATE · 3 menit · CORE_
 - **TRANSISI:** Serah terima ke M8.
 - **DURASI:** 3 menit
 
-### Slide 43 — Hand-over for M8: six short evidence blocks
+### Slide 33 — Hand-over for M8: six short evidence blocks
 _DEMONSTRATE · 2 menit · CORE_
 
 - **TUJUAN:** Kelompok siap untuk M8 tanpa dokumentasi berlebihan.
@@ -622,7 +502,7 @@ _DEMONSTRATE · 2 menit · CORE_
 - **TRANSISI:** Troubleshooting.
 - **DURASI:** 2 menit
 
-### Slide 44 — When something breaks: diagnose safely, fall back honestly
+### Slide 34 — When it breaks: diagnose safely, fall back honestly
 _DEMONSTRATE · 1 menit (rujukan selama workshop) · CORE_
 
 - **TUJUAN:** Workshop tetap berjalan saat lingkungan bermasalah.
@@ -635,7 +515,7 @@ _DEMONSTRATE · 1 menit (rujukan selama workshop) · CORE_
 - **TRANSISI:** Ringkasan dan M8.
 - **DURASI:** 1 menit (rujukan selama workshop)
 
-### Slide 45 — What you built and validated — and what M8 will ask
+### Slide 35 — What you proved today — and what M8 will ask
 _DEMONSTRATE · 3 menit · CORE_
 
 - **TUJUAN:** Menutup M7 dan menyiapkan M8.
@@ -647,7 +527,7 @@ _DEMONSTRATE · 3 menit · CORE_
 - **TRANSISI:** Istirahat, lalu M8 — Presentation & Discussion.
 - **DURASI:** 3 menit
 
-### Slide 46 — References
+### Slide 36 — References
 _REFERENCES   ·   OPTIONAL · 0 menit (opsional) · OPSIONAL_
 
 - **TUJUAN:** Daftar rujukan.
@@ -661,21 +541,25 @@ _REFERENCES   ·   OPTIONAL · 0 menit (opsional) · OPSIONAL_
 
 ## 10. Jawaban knowledge check (KHUSUS TRAINER — jangan disalin ke slide/notes/paket peserta)
 
-### KC1 — slide 16 (perjalanan claim 18127)
-| Q | Jawaban inti | Bukti / sumber |
-|---|---|---|
-| Q1 | `quality_gate` hanya membaca hasil rule DQ (`quality.evaluate`). Hasil `anomaly_inference` adalah bukti untuk manusia (review_status PENDING_REVIEW), bukan input gate — jadi batch ter-flag tetap bisa PASS dan di-publish. | `msig_de/quality.py`, `msig_de/pipeline.py` gate_branch; skenario C: run SUCCESS + flag |
-| Q2 | Tidak berubah: tetap `SUBMITTED`. Skor 0.3154 ≥ 0.30 → kategori HIGH bersifat **advisory**; hanya kolom skor/kategori/versi model yang ditulis, bukan status klaim. | slide 13 baris 10–11; `risk.write_enrichment` |
-| Q3 | Bukan kontradiksi. Status task = task selesai tanpa exception; **keputusan** gate (PASS/FAIL) disimpan di `gate.json` / pipeline_runs dan dibaca `gate_branch`, yang memilih jalur `quarantine_batch` → run BLOCKED. | `runs/<run_id>/gate.json`; skenario B |
-| Q4 | `commit_watermark` — hanya meng-commit bila `warehouse_publish` dan `reconciliation` SUCCESS; `reconciliation` yang raise (selisih ≠ 0) menghentikan jalur utama sebelum commit, jadi watermark tetap di nilai lama (pending tidak di-commit). | `msig_de/warehouse.py` commit_watermark; slide 13 baris 12–13 |
-| Q5 | `fact_claim` menyimpan state terkini via UPSERT per `claim_number`; full run `full_20261213T043808_a3d34b` mem-publish ulang semua klaim sehingga `loaded_run_id` menunjuk run itu. Bukti run A tetap ada di `scenario_A.json`, task_runs, dan reconciliation. | SQL read-only 2026-12-13; catatan * slide 12 |
+### Knowledge check — slide 31 (Q1–Q6 di slide)
 
-### KC2 — slide 41 (skenario)
+Slide 31 memuat Q1–Q6 di bawah (urutan slide). Pertanyaan bertanda *(diskusi tambahan)* hanya ada di speaker notes slide 31 sebagai opsi bila waktu cukup.
+
+#### Bagian A — perjalanan claim 18127
 | Q | Jawaban inti | Bukti / sumber |
 |---|---|---|
-| Q1 | Gate FAIL menahan **seluruh batch** (all-or-nothing): 54 VALID + 4 WARNING ikut tertahan agar mart tidak berisi hari parsial. Mereka tetap di sumber di atas watermark yang belum di-commit dan ter-publish saat rerun pemulihan. | slide 24, 34; WORKED_EXAMPLES B |
-| Q2 | Watermark memakai `updated_at` (waktu kedatangan) + pk, bukan `submission_date`, jadi klaim terlambat tetap terambil. Mart dikunci `submission_date_key` → total periode lama (Juli 14) ter-restatement; pengguna laporan perlu diberi tahu. | slide 26; `refresh_data_marts.sql` |
-| Q3 | Tidak ada yang "benar" sendiri: keduanya bukti dengan sudut berbeda (baseline musiman vs pola multivariat). Keputusan adalah status review manusia: CONFIRMED_ANOMALY / FALSE_POSITIVE / EXPECTED_BUSINESS_EVENT. | slide 28; `anomaly_model.infer` |
-| Q4 | `incremental_extract` hanya membaca (idempoten) → aman di-retry (maks 3, backoff 1→8 s). `warehouse_publish` mengubah state → masuk `NO_RETRY` (bersama quality_gate, reconciliation, commit_watermark, schema_validation); retry otomatis bisa menutupi masalah izin/data. | `msig_de/pipeline.py` NO_RETRY; config `pipeline.retry`; slide 30 |
-| Q5 | Teks injeksi di log dinetralkan (2 flag → `[FILTERED_INSTRUCTION]`) sebelum dikirim, dan **tidak ada jalur kode** dari output LLM ke status run atau data; status FAILED ditentukan pipeline, diagnosis hanya draf untuk human review. | slide 32; `msig_de/security.py`, `msig_de/llm.py` |
-| Q6 | (1) Tanpa duplikat: `count(*) = count(DISTINCT claim_number)` di `fact_claim` (dan `rerun_extracted = 0` / `idempotent = true`). (2) Tanpa kehilangan: rekonsiliasi selisih 0 (B: 72 → 1 karantina → 71 publish) dan `fact_claim` bertambah sebanyak perubahan tertahan (17,641 → 17,673). | slide 34; scenario_B.json / scenario_D.json |
+| Q1 (slide) | `quality_gate` hanya membaca hasil rule DQ (`quality.evaluate`). Hasil `anomaly_inference` adalah bukti untuk manusia (review_status PENDING_REVIEW), bukan input gate — jadi batch ter-flag tetap bisa PASS dan di-publish. | `msig_de/quality.py`, `msig_de/pipeline.py` gate_branch; skenario C: run SUCCESS + flag |
+| diskusi tambahan | Tidak berubah: tetap `SUBMITTED`. Skor 0.3154 ≥ 0.30 → kategori HIGH bersifat **advisory**; hanya kolom skor/kategori/versi model yang ditulis, bukan status klaim. | slide 8 baris 10–11; `risk.write_enrichment` |
+| Q2 (slide) | Bukan kontradiksi. Status task = task selesai tanpa exception; **keputusan** gate (PASS/FAIL) disimpan di `gate.json` / pipeline_runs dan dibaca `gate_branch`, yang memilih jalur `quarantine_batch` → run BLOCKED. | `runs/<run_id>/gate.json`; skenario B |
+| diskusi tambahan | `commit_watermark` — hanya meng-commit bila `warehouse_publish` dan `reconciliation` SUCCESS; `reconciliation` yang raise (selisih ≠ 0) menghentikan jalur utama sebelum commit, jadi watermark tetap di nilai lama (pending tidak di-commit). | `msig_de/warehouse.py` commit_watermark; slide 8 baris 12–13 |
+| diskusi tambahan | `fact_claim` menyimpan state terkini via UPSERT per `claim_number`; full run `full_20261213T043808_a3d34b` mem-publish ulang semua klaim sehingga `loaded_run_id` menunjuk run itu. Bukti run A tetap ada di `scenario_A.json`, task_runs, dan reconciliation. | SQL read-only 2026-12-13; notes slide 7 |
+
+#### Bagian B — skenario
+| Q | Jawaban inti | Bukti / sumber |
+|---|---|---|
+| Q3 (slide) | Gate FAIL menahan **seluruh batch** (all-or-nothing): 54 VALID + 4 WARNING ikut tertahan agar mart tidak berisi hari parsial. Mereka tetap di sumber di atas watermark yang belum di-commit dan ter-publish saat rerun pemulihan. | slide 17, 27; WORKED_EXAMPLES B |
+| Q4 (slide) | Watermark memakai `updated_at` (waktu kedatangan) + pk, bukan `submission_date`, jadi klaim terlambat tetap terambil. Mart dikunci `submission_date_key` → total periode lama (Juli 14) ter-restatement; pengguna laporan perlu diberi tahu. | slide 19; `refresh_data_marts.sql` |
+| diskusi tambahan | Tidak ada yang "benar" sendiri: keduanya bukti dengan sudut berbeda (baseline musiman vs pola multivariat). Keputusan adalah status review manusia: CONFIRMED_ANOMALY / FALSE_POSITIVE / EXPECTED_BUSINESS_EVENT. | slide 21; `anomaly_model.infer` |
+| Q5 (slide) | `incremental_extract` hanya membaca (idempoten) → aman di-retry (maks 3, backoff 1→8 s). `warehouse_publish` mengubah state → masuk `NO_RETRY` (bersama quality_gate, reconciliation, commit_watermark, schema_validation); retry otomatis bisa menutupi masalah izin/data. | `msig_de/pipeline.py` NO_RETRY; config `pipeline.retry`; slide 23 |
+| diskusi tambahan | Teks injeksi di log dinetralkan (2 flag → `[FILTERED_INSTRUCTION]`) sebelum dikirim, dan **tidak ada jalur kode** dari output LLM ke status run atau data; status FAILED ditentukan pipeline, diagnosis hanya draf untuk human review. | slide 25; `msig_de/security.py`, `msig_de/llm.py` |
+| Q6 (slide) | (1) Tanpa duplikat: `count(*) = count(DISTINCT claim_number)` di `fact_claim` (dan `rerun_extracted = 0` / `idempotent = true`). (2) Tanpa kehilangan: rekonsiliasi selisih 0 (B: 72 → 1 karantina → 71 publish) dan `fact_claim` bertambah sebanyak perubahan tertahan (17,641 → 17,673). | slide 27; scenario_B.json / scenario_D.json |

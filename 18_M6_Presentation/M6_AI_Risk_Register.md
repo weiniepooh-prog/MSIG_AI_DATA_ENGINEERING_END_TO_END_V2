@@ -21,7 +21,7 @@ Applies to the synthetic training project's AI systems:
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | R-01 | DIAGNOSE | PII or secrets disclosed to an external LLM provider | Raw logs contain emails, IDs, DSNs, passwords | Personal data breach; credential compromise | 4 | 5 | 20 High | Code sanitization (secret / PII patterns), context minimization, size cap | step19 sanitizer test | "redacted=True, flags=2"; structured logs PII-free | Data Engineer + Privacy | 2 | 4 | 8 Medium | Reduce. Residual: regex gaps, provider retention. Add vendor/DPA review |
 | R-02 | DIAGNOSE | Prompt injection through log content (OWASP LLM01) | Untrusted text inside error records | Misleading diagnosis; attempted secret extraction | 3 | 4 | 12 High | Injection filter, `<untrusted_log>` wrapper, no tools / DB, schema validation | Scenario D (REAL_API) | 2 patterns neutralized, VALID | Data Engineer | 2 | 2 | 4 Low | Reduce. Residual: unknown patterns |
-| R-03 | DIAGNOSE | Wrong but convincing root cause (LLM09) | Hallucination; partial context | Wrong remediation; wasted time; unsafe change | 4 | 4 | 16 High | Structured output, human_review_required forced, destructive SQL flagged, no auto-action | step18 cases; LAB trial | 7 validation cases; LAB: 1 of 3 hypotheses correct | Governance reviewer | 3 | 3 | 9 Medium | Reduce. Train reviewers; add a review SLA |
+| R-03 | DIAGNOSE | Wrong but convincing root cause (LLM09) | Hallucination; partial context | Wrong remediation; wasted time; unsafe change | 4 | 4 | 16 High | Structured output, human_review_required forced, destructive SQL flagged, no auto-action | step18 cases; LAB trial | 7 validation cases; M5 LAB: 6 hypotheses, only the 1st correct, 2 confidently wrong | Governance reviewer | 3 | 3 | 9 Medium | Reduce. Train reviewers; add a review SLA |
 | R-04 | DIAGNOSE | AI service unavailable | Provider outage, timeout | Delayed investigation | 3 | 2 | 6 Medium | Timeout 90 s, 3 attempts, labelled OFFLINE_MOCK_FALLBACK, incident kept | Fallback executed | FALLBACK rows in `llm_interactions` | Technical owner | 3 | 1 | 3 Low | Accept |
 | R-05 | ENRICH | Risk score used to reject or delay a claim | Misunderstood advisory score | Unfair customer treatment | 3 | 5 | 15 High | Advisory-only design; no write to claim status; documentation | Code review | Pipeline design, M5 docs | Business owner | 2 | 5 | 10 Medium | Reduce. Label scores; train users; policy sign-off |
 | R-06 | ENRICH | Bias through a sensitive or proxy feature (`claim_type`, `product_line`) | Feature selection; historical label bias | Unequal treatment of groups | 3 | 4 | 12 High | **None tested.** `income_band` excluded from features | None | None | Model owner + compliance | 3 | 4 | 12 High | **Open.** Fairness / segment analysis required |
@@ -49,3 +49,17 @@ Re-assess the register whenever:
 - an incident or near-miss involves an AI component;
 - there is a regulatory change;
 - at least every scheduled governance review.
+
+
+## Pembaruan 13 Des 2026 (edisi deck 37 slide)
+
+Angka diverifikasi dengan query read-only dan pembacaan kode (lihat `M6_Reference_Register.md` bagian G). Rujukan slide mengikuti deck 37 slide.
+
+| Temuan / keterbatasan | Dampak | Kontrol saat ini | Status | Slide |
+|---|---|---|---|---|
+| Pipeline & aplikasi login sebagai owner DB (superuser), dipersempit `SET LOCAL ROLE` | Bug atau `get_engine()` langsung membaca semua PII | `role_session()` + allow-list role; uji step19 hanya menguji role tugas | PARTIAL — jalur owner tidak diuji | 15, 29 |
+| 3 tabel `staging.stream_*` tanpa grant | Fitur streaming tidak terbaca role tugas (deny by default); grant baru perlu dijalankan ulang | — | Celah konfigurasi | 13 |
+| Nomor telepon berspasi tidak diredaksi `sanitize_text()` | PII bisa masuk payload LLM | Minimasi konteks; redaksi regex | PARTIAL | 11 |
+| 50 human review PENDING, 0 diputuskan; HUMAN_REVIEW_DECISION = 0 di audit_log | Oversight manusia belum berjalan | Antrean human_review; reviewer tidak bisa menulis ulang ringkasan LLM | EXECUTED tanpa SLA | 26, 27 |
+| Validasi output step18: JSON rusak, field hilang, severity tidak valid ditolak; human_review_required=false dipaksa true; saran DROP TABLE ditandai | Format terjaga, isi belum terverifikasi | `validate_output()` + review manusia | TESTED (format) | 23 |
+| audit_log & model_registry di DB yang sama | Bukti dapat diubah owner | — | NOT IMPLEMENTED (tamper protection) | 27, 29 |

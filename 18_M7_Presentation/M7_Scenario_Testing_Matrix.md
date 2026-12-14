@@ -25,13 +25,13 @@ Semua trigger = `python 04_Data_Engineering_Fundamentals/step05_incremental_load
 
 | # (slide) | Skenario | Opsi pemicu | Expected run status | Evidence step20 | Reference |
 |---|---|---|---|---|---|
-| 1 (21–22) | Successful run | — | SUCCESS, watermark maju | A | 4/4 |
-| 2 (23–24) | Data-quality failure | `--inject-source dq_failure` | BLOCKED, tidak ada publikasi | B | 9/9 |
-| 3 (25–26) | Late-arriving data | `--inject-source late_batch` | SUCCESS, late_arrival_rate naik | **tidak ada** (bukti: klaim terlambat alami di run A) | — |
-| 4 (27–28) | Batch anomaly | `--inject-source volume_spike` / `missing_batch` | SUCCESS + flag + alert | C | 8/8 |
-| 5 (29–30) | Technical failure | `--inject fatal:warehouse_publish` / `transient:incremental_extract` | FAILED / retry → SUCCESS | D | 10/10 |
-| 6 (31–32) | LLM diagnosis | jalur kegagalan skenario 2 dan 5 | VALID JSON, human_review_required | B, D | VALID (REAL_API) |
-| 7 (33–34) | Safe rerun | `perbaiki_upstream.sql` (B) + `step05 … --rerun` | SUCCESS, tanpa duplikat | B rerun, D rerun | lulus |
+| 1 (14–15) | Successful run | — | SUCCESS, watermark maju | A | 4/4 |
+| 2 (16–17) | Data-quality failure | `--inject-source dq_failure` | BLOCKED, tidak ada publikasi | B | 9/9 |
+| 3 (18–19) | Late-arriving data | `--inject-source late_batch` | SUCCESS, late_arrival_rate naik | **tidak ada** (bukti: klaim terlambat alami di run A) | — |
+| 4 (20–21) | Batch anomaly | `--inject-source volume_spike` / `missing_batch` | SUCCESS + flag + alert | C | 8/8 |
+| 5 (22–23) | Technical failure | `--inject fatal:warehouse_publish` / `transient:incremental_extract` | FAILED / retry → SUCCESS | D | 10/10 |
+| 6 (24–25) | LLM diagnosis | jalur kegagalan skenario 2 dan 5 | VALID JSON, human_review_required | B, D | VALID (REAL_API) |
+| 7 (26–27) | Safe rerun | `perbaiki_upstream.sql` (B) + `step05 … --rerun` | SUCCESS, tanpa duplikat | B rerun, D rerun | lulus |
 
 Skenario step20 tambahan: E enrichment 2/2 · F governance 3/3 · G V2 capstone 2/2 (DB terpisah) · V3 schema drift 1/1.
 Ringkasan resmi: `15_Execution_Evidence/11_scenarios/scenario_summary.md` (A 4,2 s · B 75,0 s · C 1,6 s · D 41,8 s ·

@@ -102,6 +102,25 @@ def para(s, x, y, w, h, lines, size=18, **kw):
     return add_text(s, x, y, w, h, lines, size=size, **kw)
 
 
+def my_demo(deck, title, section, *, objective, prerequisite, steps, source=None, size=16):
+    """Seperti msig_deck.demo_slide, tetapi baris lebih tinggi (0.74 in) agar instruksi 2 baris @16 pt muat
+    (ADDENDUM 3: tidak ada teks < 16 pt; maks 6 langkah)."""
+    assert len(steps) <= 6
+    s_ = deck.new_slide(title, section, source=source)
+    add_text(s_, X0, 1.3, 6.0, 0.7, f"**Demo objective:** {objective}", size=16, fill="lt_blue", rounded=True,
+             anchor="m", inset=0.06)
+    add_text(s_, 6.75, 1.3, 5.95, 0.7, f"**Prerequisite:** {prerequisite}", size=16, fill="lt_amber",
+             rounded=True, anchor="m", inset=0.06)
+    top, row = 2.1, 0.74
+    for i, (lab, chip, instr) in enumerate(steps):
+        yy = top + i * row
+        add_text(s_, X0, yy, 2.15, row - 0.06, lab, size=size, bold=True, color="white", fill="teal", anchor="m",
+                 rounded=True, inset=0.06)
+        add_chip(s_, 2.85, yy + (row - 0.38) / 2, chip, w=1.95, size=11)
+        add_text(s_, 4.9, yy, 7.8, row - 0.06, instr, size=size, anchor="m", fill="light", inset=0.05)
+    return s_
+
+
 NEW = {}   # key -> slide
 
 
@@ -367,8 +386,7 @@ for a_, b_ in ((r1[-1], r2[0]), (r2[-1], r3[0])):
     ax, ay, aw, ah = (Emu(v).inches for v in (a_.left, a_.top, a_.width, a_.height))
     bx, by, bw, bh = (Emu(v).inches for v in (b_.left, b_.top, b_.width, b_.height))
     elbow(s, ax + aw / 2, ay + ah, bx + bw / 2, by, ay + ah + 0.22)
-add_text(s, X0, 5.55, CONTENT_W, 0.5, "**Run by:** CLI `step04`/`step05` or DAG `msig_02_incremental_watermark`; "
-         "parameters from `config.yaml`", size=18, color="ink")
+add_text(s, X0, 5.55, CONTENT_W, 0.5, "**Run by:** CLI `step04`/`step05` or DAG `msig_02_incremental_watermark`", size=18, color="ink")
 add_legend(s, ["database", "script", "file"], y=6.2)
 set_notes(s, notes(
     tujuan="Peserta bisa menunjuk file dan function yang bertanggung jawab di setiap tahap batch run.",
@@ -582,17 +600,13 @@ s = new("wm_late", "Late data, overlap re-read and clock skew", "C. FULL LOAD, I
         "msig_de/etl.py docstring + line 84; 00_Project_Configuration/config.yaml (watermark_strategy, overlap_minutes)",
         chips=["VS CODE"])
 add_card(s, X0, 1.3, 3.9, 4.45, "Late-arriving data",
-         ["A row arrives with an `updated_at` **older** than the watermark (long transaction, delayed feed).",
-          "Composite + lag cannot see it: it is behind the bookmark."], accent="red", body_size=18)
+         ["Row arrives with an `updated_at` **older** than the watermark.", "Composite + lag cannot see it."], accent="red", body_size=18)
 add_card(s, 4.7, 1.3, 3.9, 4.45, "Overlap re-read",
-         ["Optional strategy `overlap`: re-read the last `overlap_minutes: 10`.",
-          "Re-read rows are made harmless by PK dedup + idempotent upsert.",
-          "Cost: extra reads every run. Default here: `composite`."], accent="amber", body_size=18)
+         ["Strategy `overlap`: re-read the last `overlap_minutes: 10`.", "Dedup + upsert make it harmless. "
+          "Default: `composite`."], accent="amber", body_size=18)
 add_card(s, 8.8, 1.3, 3.9, 4.45, "Clock skew",
-         ["App servers stamp `updated_at` with clocks that disagree.",
-          "A fast clock can push the watermark past rows from a slow clock.",
-          "Mitigate: one clock (DB timestamps), overlap, or CDC."], accent="purple", body_size=18)
-add_callout(s, "No timestamp watermark is perfect. CDC reads the transaction log instead (section D).", y=5.95,
+         ["Server clocks disagree on `updated_at`.", "Mitigate: one DB clock, overlap, or CDC."], accent="purple", body_size=18)
+add_callout(s, "No timestamp watermark is perfect; CDC reads the transaction log instead.", y=5.95,
             h=0.55, size=18)
 set_notes(s, notes(
     tujuan="Peserta mengenal tiga sumber kehilangan data yang tidak diselesaikan composite watermark, dan pilihan "
@@ -840,22 +854,21 @@ set_notes(s, notes(
     durasi="1 menit"))
 
 # ---- N: demo incremental ---------------------------------------------------------------------------
-s = demo_slide(d, "Demo: incremental run, rerun and watermark commit", "C. FULL LOAD, INCREMENTAL LOAD, WATERMARK",
+s = my_demo(d, "Demo: incremental run, rerun and watermark commit", "C. FULL LOAD, INCREMENTAL LOAD, WATERMARK",
                objective="Only changes are read, a rerun reads nothing, the watermark moves only after success.",
                prerequisite="M1.1–M1.2 done (full load SUCCESS); PostgreSQL up; repo root; venv active.",
-               steps=[("Step 1 — Open file", "VS CODE",
+               steps=[("1 · Open file", "VS CODE",
                        "`step05_incremental_load.py` docstring; `msig_de/etl.py` → `extract()`"),
-                      ("Step 2 — Review logic", "VS CODE",
+                      ("2 · Review logic", "VS CODE",
                        "composite WHERE + `upper` (etl.py 72–89); `commit_watermark()` guard"),
-                      ("Step 3 — Execute", "TERMINAL / CLI",
+                      ("3 · Execute", "TERMINAL / CLI",
                        "`python 04_Data_Engineering_Fundamentals/step05_incremental_load.py --simulate 1 --rerun`"),
-                      ("Step 4 — Inspect output", "TERMINAL / CLI",
+                      ("4 · Inspect output", "TERMINAL / CLI",
                        "JSON: `after`, `rerun_extracted`, `idempotent`, `watermarks_after`"),
-                      ("Step 5 — Validate", "DATABASE CLIENT",
+                      ("5 · Validate", "DATABASE CLIENT",
                        "`SELECT * FROM monitoring.watermarks;` then `python 17_Praktikum/cek.py M1`"),
-                      ("Step 6 — Interpret", "STREAMLIT UI",
-                       "Pipeline & Rekonsiliasi: only new claims added; rerun 0 rows; PASS"),
-                      ("Step 7 — Next", "VS CODE", "Exercise M1.4: `latihan/m1_watermark.py`")],
+                      ("6 · Interpret", "STREAMLIT UI",
+                       "Pipeline & Rekonsiliasi: only new claims added; rerun 0 rows; PASS")],
                source="17_Praktikum/M1_Fundamentals/LAB.md (M1.3); 04_Data_Engineering_Fundamentals/step05_incremental_load.py",
                size=16)
 add_slidenum(s)
@@ -939,13 +952,13 @@ set_notes(s, notes(
 s = new("st_offset", "Consumer offset: commit after writing, not before", "D. BATCH AND STREAMING",
         "04_Data_Engineering_Fundamentals/streaming/consumer.py lines 32–38, 124–136; kafka_client.py (run)",
         chips=["VS CODE", "ILLUSTRATIVE EXAMPLE"])
-add_card(s, X0, 1.3, 5.95, 2.25, "Commit BEFORE write: at-most-once",
+add_card(s, X0, 1.3, 5.95, 1.95, "Commit BEFORE write: at-most-once",
          ["read 0–9 → commit 10 → crash while writing", "restart at 10 → events 0–9 **lost**"], accent="red",
          body_size=18)
-add_card(s, 6.75, 1.3, 5.95, 2.25, "Commit AFTER write: at-least-once (our code)",
+add_card(s, 6.75, 1.3, 5.95, 1.95, "Commit AFTER write: at-least-once (our code)",
          ["read 0–9 → write 0–9 → crash before commit", "restart at 0 → 0–9 again → skipped by `event_id`"],
          accent="green", body_size=18)
-add_code(s, X0, 3.75, CONTENT_W, 2.8, '''INSERT_SQL = text("""INSERT INTO staging.stream_claim_events (event_id, ...) ...
+add_code(s, X0, 3.4, CONTENT_W, 3.15, '''INSERT_SQL = text("""INSERT INTO staging.stream_claim_events (event_id, ...) ...
 ON CONFLICT (event_id) DO NOTHING""")
 ...
             n = c.execute(INSERT_SQL, {...}).rowcount
@@ -1014,11 +1027,11 @@ ob = add_flow(s, [("script", "Business write", "simulator.py"), ("database", "cl
                   ("script", "Consumer", "dedup event_id")], y=1.35, h=1.15, gap=0.45,
               labels=["1 txn", "read", "send", "poll"], size=16, sub_size=16)
 para(s, X0, 2.75, CONTENT_W, 3.0, [
-    "**Problem:** write DB, then publish → a crash in between loses the event (dual write).",
-    "**1** One transaction writes the claim row **and** the outbox row (`_outbox(conn, …)`).",
-    "**2** The relay reads committed rows after `(created_at, event_id)`, 500 per batch.",
-    "**3** It sends with key `aggregate_id`, then saves its progress marker.",
-    "**4** Crash before the marker → re-sent → consumer skips by `event_id`."], size=18)
+    "**Problem:** write DB, then publish → a crash in between loses the event.",
+    "**1** One transaction: claim row **and** outbox row (`_outbox(conn, …)`).",
+    "**2** Relay reads committed rows after `(created_at, event_id)`.",
+    "**3** Sends with key `aggregate_id`, then saves its marker.",
+    "**4** Crash before the marker → re-sent → skipped by `event_id`."], size=18)
 add_callout(s, "Evidence: 3,818 events relayed in 8 calls (7 × 500 + 318); 3,818 distinct in the sink.",
             y=5.95, h=0.55, size=18, fill="green")
 set_notes(s, notes(
@@ -1088,23 +1101,21 @@ set_notes(s, notes(
     durasi="2 menit"))
 
 # ---- N: demo streaming -----------------------------------------------------------------------------
-s = demo_slide(d, "Demo: streaming crash, restart and replay", "D. BATCH AND STREAMING",
+s = my_demo(d, "Demo: streaming crash, restart and replay", "D. BATCH AND STREAMING",
                objective="Producer → log → consumer → table survives a crash and a replay without loss or duplicates.",
                prerequisite="PostgreSQL up; source.outbox_events filled by M1.3 simulation; repo root; venv active.",
-               steps=[("Step 1 — Open file", "VS CODE",
+               steps=[("1 · Open file", "VS CODE",
                        "`streaming/run_streaming_demo.py` → docstring steps 1–8"),
-                      ("Step 2 — Review logic", "VS CODE",
+                      ("2 · Review logic", "VS CODE",
                        "`consumer.py` → `poll()`: insert, **then** commit the offset"),
-                      ("Step 3 — Execute", "TERMINAL / CLI",
+                      ("3 · Execute", "TERMINAL / CLI",
                        "`python 04_Data_Engineering_Fundamentals/streaming/run_streaming_demo.py`"),
-                      ("Step 4 — Inspect output", "TERMINAL / CLI",
+                      ("4 · Inspect output", "TERMINAL / CLI",
                        "JSON: `crash`, `restart_after_crash`, `replay_from_earliest`, `checks`"),
-                      ("Step 5 — Validate", "DATABASE CLIENT",
+                      ("5 · Validate", "DATABASE CLIENT",
                        "`SELECT count(DISTINCT event_id) FROM staging.stream_claim_events;`"),
-                      ("Step 6 — Interpret", "TERMINAL / CLI",
-                       "rows = expected unique events; replay inserted 0"),
-                      ("Step 7 — Next", "TERMINAL / CLI",
-                       "optional: `python 04_Data_Engineering_Fundamentals/streaming/cdc/debezium_consumer.py --samples`")],
+                      ("6 · Interpret", "TERMINAL / CLI",
+                       "rows = expected unique events; replay inserted 0")],
                source="17_Praktikum/M1_Fundamentals/LAB.md (M1.3); 04_Data_Engineering_Fundamentals/streaming/README.md",
                size=16)
 add_slidenum(s)
@@ -1437,8 +1448,7 @@ add_card(s, X0, 1.3, 5.95, 3.1, "Manual: scripts + cron + memory",
 add_card(s, 6.75, 1.3, 5.95, 3.1, "Orchestrated: explicit and recoverable",
          ["Dependencies declared in code", "Schedule daily · retry 3×", "Stop downstream; status + logs in UI"],
          accent="green", body_size=18)
-para(s, X0, 4.6, CONTENT_W, 1.0, "**It answers:** what runs first, what in parallel, what if a task fails, how to "
-     "retry, schedule and monitor?", size=18)
+para(s, X0, 4.6, CONTENT_W, 1.0, "**It answers:** order, parallelism, failure handling, retry, schedule, monitoring.", size=18)
 add_callout(s, "Airflow coordinates tools; it does not process the data itself.", y=5.85, h=0.65, size=18)
 
 # ---- r_dag (B25)
@@ -1624,6 +1634,11 @@ for tgt, src in ((R_["r_life"], B[5]), (R_["r_life"], B[7]), (R_["r_layers"], B[
                  (R_["r_arch"], B[33])):
     absorb(tgt, src)
 
+set_field(NEW["demo_inc"], "LANGKAH LANJUTAN", "Setelah demo, peserta mengerjakan Latihan M1.4 di "
+          "17_Praktikum/M1_Fundamentals/latihan/m1_watermark.py (dicek dengan python 17_Praktikum/cek.py M1).")
+set_field(NEW["demo_st"], "LANGKAH LANJUTAN", "Opsional: python "
+          "04_Data_Engineering_Fundamentals/streaming/cdc/debezium_consumer.py --samples (parser CDC pada 6 sampel "
+          "buatan tangan).")
 FINAL = [("cover", B[1]), ("r_plan", R_["r_plan"]), ("r_problem", R_["r_problem"]), ("r_de", R_["r_de"]),
          ("r_life", R_["r_life"]), ("r_layers", R_["r_layers"]), ("contract", NEW["contract"]),
          ("config", NEW["config"]), ("r_etl", R_["r_etl"]), ("r_transform", R_["r_transform"]),
@@ -1711,6 +1726,14 @@ for _, sl in FINAL[1:]:
             for r_ in p_.runs:
                 if r_.font.size is not None and 13 <= r_.font.size.pt < 16:
                     r_.font.size = Pt(16)
+
+for _, sl in FINAL[1:]:
+    for sh in sl.shapes:
+        if sh.has_text_frame and abs(Emu(sh.height).inches - 0.38) < 0.01 and sh.text_frame.paragraphs[0].runs \
+                and (sh.text_frame.paragraphs[0].runs[0].font.name or "") == "Menlo":
+            tf_ = sh.text_frame
+            tf_.margin_top = tf_.margin_bottom = 0
+            tf_.word_wrap = False
 
 # ============================================================================================ order
 for sl in list(d.slides):

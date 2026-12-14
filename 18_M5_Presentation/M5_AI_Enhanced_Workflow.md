@@ -165,3 +165,10 @@ Note that the local BashOperators reference a local `.venv` path, so they need a
 | Warehouse publication is reconciled | reconciliation task; scenario D/A evidence |
 | Processing checkpoints are updated safely | `dag4_technical_failure`: commit_watermark upstream_failed |
 | Whole DAG behaves as expected | validation matrix 10/10 |
+
+## 10. Deck mapping (38-slide deck, English and `_ID`)
+
+The design matrix in §2 is presented on slide 36 ("AI-Enhanced Workflow: your design matrix"); the validation criteria of §9
+are listed in that slide's speaker notes. Use cases: DETECT slides 6–8, ENRICH slides 9–16, DIAGNOSE slides 17–22; DAG 04
+flow slide 25; branch / ONE_FAILED slide 26; failure policies slide 28. Slide numbers are identical in
+`M5_AI_in_Data_Pipeline_and_Workflow_MSIG_ID.pptx`.

@@ -100,7 +100,7 @@ keterbatasan, diagram IPO) → orkestrasi Airflow (DAG 04 aktual) → reliabilit
 
 Status: **CORE** = wajib diajarkan · **OPTIONAL** = bila waktu cukup · **OPTIONAL_REFERENCE** = 0 menit live.
 Chip konteks di slide: ACTUAL EVIDENCE · ILLUSTRATIVE · VS CODE · TERMINAL / CLI · STREAMLIT UI · AIRFLOW UI.
-Knowledge check (slide 27, 37, 47): jawaban hanya di `M5_Trainer_Teaching_Guide.md` §9.
+Knowledge check (slide 35, enam pertanyaan; pertanyaan cadangan di notes): jawaban hanya di `M5_Trainer_Teaching_Guide.md` §9.
 
 | # | Judul | Section | Status | Menit |
 |---|---|---|---|---|

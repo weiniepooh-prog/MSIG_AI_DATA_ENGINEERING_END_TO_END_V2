@@ -449,7 +449,7 @@ def build() -> Path:
     add_table(s, X0, 2.65, CONTENT_W, [
         ["Step", "Function", "Stores / settings"],
         ["1 Incident", "create_incident()", "monitoring.incidents"],
-        ["2 Evidence", "_evidence()", "task_runs · dq_results · anomaly_results"],
+        ["2 Evidence", "`_evidence()`", "task_runs · dq_results · anomaly_results"],
         ["3 Sanitize", "build_payload()", "security.py patterns · ≤ 12,000 chars"],
         ["4 LLM", "diagnose()", "timeout 90 s · 3 attempts · temperature 0"],
         ["5 Validate", "validate_output()", "governance.llm_interactions"],
@@ -733,7 +733,7 @@ def build() -> Path:
     callout(s, "Never show .env, API keys or kunci/ on the projector.", y=5.45, fill="red")
 
     # 35 knowledge check
-    s = new(d, "Knowledge check", "L. KNOWLEDGE CHECK")
+    s = new(d, "Knowledge check", "K. KNOWLEDGE CHECK")
     qs = ["An Isolation Forest score is −0.05. Is the model broken?",
           "settled_amount is added and PR-AUC jumps. What happened?",
           "A new version was trained last night. Is it scoring today?",
@@ -749,7 +749,7 @@ def build() -> Path:
              italic=True, color="grey")
 
     # 36 workflow matrix
-    s = new(d, "AI-Enhanced Workflow: your design matrix", "K. AI-ENHANCED WORKFLOW",
+    s = new(d, "AI-Enhanced Workflow: your design matrix", "L. AI-ENHANCED WORKFLOW",
             "M5_AI_Enhanced_Workflow.md; M5_AI_Use_Case_Catalog.md; dag_04_main_ai_pipeline.py")
     add_table(s, X0, 1.35, CONTENT_W, [
         ["", "DETECT", "ENRICH", "DIAGNOSE"],

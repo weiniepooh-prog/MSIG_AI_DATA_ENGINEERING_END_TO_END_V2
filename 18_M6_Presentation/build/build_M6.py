@@ -462,8 +462,8 @@ s = demo("Demo B — prove one role's access", "D. PILLAR 2 — DEMO",
          "a column grant refuses PII; the masked view serves the same need",
          [("DATABASE CLIENT", "Connect to local `msig_ai_de` — never display `.env`"),
           ("VS CODE", "Open `07_roles_and_grants.sql`, section 4: analyst column grant"),
-          ("DATABASE CLIENT", "Run the block below → `permission denied for table dim_customer`"),
-          ("DATABASE CLIENT", "As analyst: `SELECT email_masked FROM warehouse.v_customer_masked`"),
+          ("DATABASE CLIENT", "Run the block below → expect `permission denied`"),
+          ("DATABASE CLIENT", "As analyst, query `v_customer_masked` → masked email"),
           ("STREAMLIT UI", "Governance & Audit → tab **Role matrix**")],
          "BEGIN;\nSET LOCAL ROLE msig_analyst;\nSELECT email FROM warehouse.dim_customer LIMIT 1;\nROLLBACK;",
          code_h=1.3)
@@ -759,13 +759,13 @@ s = demo("Demo A — run the 36 governance checks", "N. PRACTICAL BRIDGE — DEM
          "17_Praktikum/M6_Governance_Security/LAB.md (M6.1) · step19_execute_governance_checks.py · "
          "17_Praktikum/cek.py",
          "prove least privilege, masking, sanitization and model integrity with re-runnable tests",
-         [("VS CODE", "`step19_execute_governance_checks.py` → `PRIVILEGE_TESTS` (23 tuples)"),
-          ("TERMINAL / CLI", "Run step19 (trainer, local DB only) — writes 36 `audit_log` rows"),
+         [("VS CODE", "Open step19 → `PRIVILEGE_TESTS` (23 tuples)"),
+          ("TERMINAL / CLI", "Run step19 (trainer only) — writes 36 audit_log rows"),
           ("VS CODE", "`outputs/governance_checklist_results.md` → 36/36 PASS"),
-          ("TERMINAL / CLI", "`cek.py M6` → Governance checks (step19) lulus semua — 36/36"),
+          ("TERMINAL / CLI", "`cek.py M6` → “lulus semua — 36/36”"),
           ("STREAMLIT UI", "Governance & Audit → tab **Audit log**: new GOVERNANCE_CHECK rows")],
          ".venv/bin/python 10_AI_Governance_Security/step19_execute_governance_checks.py\n"
-         "python 17_Praktikum/cek.py M6", code_h=0.95)
+         "python 17_Praktikum/cek.py M6", code_h=1.15)
 reg("demoA", s, compose("demoA", "o30", dur=3, cut="Prasyarat: PostgreSQL berjalan, role M1 sudah diterapkan, .venv, "
                         "root repo. Bila tidak ingin menulis audit_log, tunjukkan laporan yang sudah ada saja. Retensi "
                         "(M6.2): step19b_retention_and_backup.py → DRY_RUN; trainer saja."), 3)

@@ -125,6 +125,8 @@ class Deck:
             if self.prs.slides.part.related_part(el.get(qn("r:id"))) is slide.part:
                 self.prs.part.drop_rel(el.get(qn("r:id")))
                 lst.remove(el)
+                # cegah nama part ganda (slideN.xml) saat slide baru ditambahkan setelah delete
+                self.prs.part.rename_slide_parts([e.get(qn("r:id")) for e in lst])
                 return
 
     # ---- pembuatan slide
@@ -301,7 +303,7 @@ def add_code(slide, x, y, w, h, code: str, *, highlight: Iterable[int] = (), siz
         raise ValueError(f"baris kode > {max_chars - gutter} karakter untuk w={w}in @ {size}pt: {too_long[0]!r}")
     top = y
     if header:
-        add_text(slide, x, y, w, 0.38, header, size=13, bold=True, color="white", fill="navy", anchor="m",
+        add_text(slide, x, y, w, 0.38, header, size=12, bold=True, color="white", fill="navy", anchor="m",
                  font=MONO, inset=0.08)
         top = y + 0.38
     sh = add_text(slide, x, top, w, h - (top - y), "", fill="code_bg", inset=0.12)
@@ -448,15 +450,15 @@ def add_legend(slide, kinds: Sequence[str], *, y=6.25, x=X0, size=11):
 # --------------------------------------------------------------------------------------------- pola slide
 def demo_slide(deck: Deck, title: str, section: str, *, objective: str, prerequisite: str,
                steps: Sequence[tuple[str, str, str]], source: str | None = None, at=None, after=None,
-               size=15):
+               size=18):
     """Slide demo terstruktur (spec §11). steps = [(label_langkah, CONTEXT_CHIP, instruksi)], mis.
     ('Step 3 — Execute', 'TERMINAL / CLI', '`.venv/bin/python -m msig_de.pipeline run --mode INCREMENTAL`').
     Maks 7 langkah; bila lebih, pecah menjadi dua slide.
     """
     s = deck.new_slide(title, section, source=source, at=at, after=after)
-    add_text(s, X0, 1.3, 6.0, 0.62, f"**Demo objective:** {objective}", size=15, fill="lt_blue", rounded=True,
+    add_text(s, X0, 1.3, 6.0, 0.62, f"**Demo objective:** {objective}", size=16, fill="lt_blue", rounded=True,
              anchor="m")
-    add_text(s, 6.75, 1.3, 5.95, 0.62, f"**Prerequisite:** {prerequisite}", size=15, fill="lt_amber",
+    add_text(s, 6.75, 1.3, 5.95, 0.62, f"**Prerequisite:** {prerequisite}", size=16, fill="lt_amber",
              rounded=True, anchor="m")
     top, row = 2.05, min(0.62, (Y_MAX - 2.05) / max(1, len(steps)))
     for i, (lab, chip, instr) in enumerate(steps):

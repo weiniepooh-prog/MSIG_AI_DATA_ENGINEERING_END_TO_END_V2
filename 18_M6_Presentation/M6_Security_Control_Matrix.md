@@ -53,7 +53,29 @@ The matrix maps each control in the synthetic training project to the pipeline s
 | C-35 | Fairness / segment analysis | AI risk | ENRICH | — | Unfair outcomes | — | — (no test defined) | — | — | Model owner + compliance | NOT IMPLEMENTED | Bias unknown | NIST MEASURE |
 | C-36 | Formal risk assessment | Governance | All | — | Unmanaged risk | — | — (no test defined) | — | — | Risk owner | NOT IMPLEMENTED | — | ISO/IEC 23894 |
 
-## 2. User and service permission matrix (from `07_roles_and_grants.sql`)
+## 2. Matriks izin AKTUAL dari catalog (query read-only, 13 Des 2026) — dipakai di slide 13
+
+Sumber: `has_table_privilege` / `has_schema_privilege` / `has_column_privilege` pada `information_schema` (SELECT saja). R = SELECT · RW = + INSERT/UPDATE/DELETE · INS/UPD = hanya insert/update · n/N = objek yang diberi / total objek di skema · kolom = grant level kolom · – = tidak ada.
+
+| Role (msig_…) | source | staging | warehouse | monitoring | governance |
+|---|---|---|---|---|---|
+| source_reader | R 13/13 | – | – | – | – |
+| staging_processor | R 13/13 | RW 25/28 | R 13/13 | RW 11/12 | R 2 · INS 3 |
+| publisher | – | R 25/28 | RW 13/13 | RW 11/12 | – |
+| analyst | – | – | R 12/13 + 11 kolom dim_customer | – | – |
+| monitoring_viewer | – | – | – | R 12/12 | 5 kolom human_review |
+| governance_reviewer | – | R 1/28 + UPD | – | R 12/12 + UPD | R 5/5 · INS |
+| metadata_preparer | USAGE saja | – | USAGE saja | – | – |
+| grafana_reader (LOGIN, anggota monitoring_viewer) | – | – | – | R 12/12 | 5 kolom human_review |
+| Login aplikasi/pipeline | owner DB (superuser di mesin build) — semua, dipersempit via `SET LOCAL ROLE` | | | | |
+
+Temuan catalog:
+- Analis **tidak** dapat membaca 9 dari 20 kolom `warehouse.dim_customer`: full_name, email, phone_number, customer_code, customer_id, is_duplicate_suspect, source_updated_at, loaded_run_id, loaded_at.
+- Tiga tabel `staging.stream_*` **tanpa grant** untuk role mana pun (deny by default; akan tetap begitu sampai grant dijalankan ulang). Penyebab: tidak ada `ALTER DEFAULT PRIVILEGES`.
+- `income_band` ber-tag SENSITIVE tetapi termasuk kolom yang di-grant ke analis — keputusan yang perlu didokumentasikan pemilik data.
+- Hasil uji perilaku (step19): 23/23 uji privilege sesuai desain (10 ALLOWED, 13 DENIED); 36/36 cek PASS.
+
+## 2b. Matriks desain (from `07_roles_and_grants.sql`)
 
 | Role / login | Type | source | staging | warehouse | monitoring | governance |
 |---|---|---|---|---|---|---|
@@ -68,6 +90,16 @@ The matrix maps each control in the synthetic training project to the pipeline s
 | Application login | Owner / admin | all (switches via SET LOCAL ROLE) | | | | |
 
 **Note.** Section 1 describes the governance_reviewer and monitoring_viewer grants at the level stated in the SQL inventory. Re-read the SQL file before using this table as a reference for a specific object.
+
+## 2c. Bukan batas keamanan (slide 28) dan keterbatasan yang diketahui (slide 29)
+
+| Kontrol | Peran sebenarnya | Mengapa bukan batas | Batas nyata |
+|---|---|---|---|
+| Folder isolation (`ai_workspace/.claude/settings.json`, `.claudeignore`) | Mencegah asisten membaca rahasia secara tidak sengaja | Izin alat sisi klien; proses lain milik user OS yang sama tetap bisa membaca | Role `msig_metadata_preparer` tanpa SELECT; folder tidak berisi data sensitif |
+| UI hiding (Streamlit Participant Preview) | Tampilan mengajar yang bersih | Hanya tampilan; login DB aplikasi tetap owner | Paket peserta tanpa `kunci/`; auth trainer sisi server (PBKDF2 `MSIG_TRAINER_PASSWORD_HASH` atau `MSIG_TRAINER_LOCAL` di loopback); GRANT |
+| Prompt instruction (`SYSTEM_PROMPT`) | Mengarahkan model | Model masih bisa menuruti teks injeksi; data sudah terkirim | Sanitasi di kode, LLM tanpa tools/DB, validasi skema, review manusia |
+
+Keterbatasan: (1) login owner + `SET LOCAL ROLE`; (2) panggilan `get_engine()` langsung (model_registry, runtime, incidents, simulator, pipeline, training_tasks) berjalan dengan hak owner; (3) `RESET ROLE` hanya diblokir `guard()` di Streamlit; (4) audit_log dan model_registry di DB yang sama dapat diubah owner; (5) tanpa RLS dan default privileges.
 
 ## 3. Trust boundaries
 

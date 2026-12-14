@@ -1,102 +1,107 @@
 # M5 — Presentation QA Report
 
-Deck: `M5_AI_in_Data_Pipeline_and_Workflow_MSIG.pptx`
-- 37 slides: 36 CORE + 1 OPTIONAL_REFERENCE (references, 0 min).
-- 16:9; same design system as M1–M4. Native shapes, tables and charts.
-- Bahasa Indonesia speaker notes on every slide.
+Deck:
+- `M5_AI_in_Data_Pipeline_and_Workflow_MSIG.pptx` (English)
+- `M5_AI_in_Data_Pipeline_and_Workflow_MSIG_ID.pptx` (Bahasa Indonesia)
 
-## 1. Totals
+Both decks come from `build/build_M5.py`; the `_ID` deck is made by `translate_deck.build_id` using `build/id_translations.json`. The two decks have identical slides, order, numbering and speaker notes.
+
+Deck details:
+- 38 slides: 36 CORE, 1 OPTIONAL (Demo 3) and 1 OPTIONAL_REFERENCE (references, 0 minutes).
+- 16:9, MSIG theme, Calibri for text and Menlo for code.
+- Speaker notes in Bahasa Indonesia on every slide.
+
+Status date: 2026-12-13 (version 3, after ADDENDUM 3).
+
+## 1. History and totals
+
+| Version | Slides | Notes |
+|---|---|---|
+| Baseline (`build/baseline/`) | 37 | starting point |
+| v2 (enhanced) | 58 | +25 new, −4 replaced: use-case cards, worked examples C and E, claim-risk detail, Airflow detail, 3 KCs, 3 demos |
+| **v3 (final, ADDENDUM 3)** | **38** | condensed to ≤ 40 slides. Only the baseline cover is kept; the other 37 slides were rebuilt as single, clean slides. Removed detail moved to notes, the Storyboard and the Trainer Guide §11 |
 
 | Item | Result |
 |---|---|
-| Slide count | 37. This is slightly above the preferred 25–35 and well under the 50 maximum, because the three use cases need input/output/validation/failure coverage. |
-| Teaching duration | 90 min (sum of slide minutes): concepts 75 min incl. 15-min guided practice, output 2.5, summary 2 |
-| Allocation vs master prompt | Pipelines 5.5 · AI & inference 10.5 · DETECT 6.5 · ENRICH 10.5 · DIAGNOSE 12 · Airflow 15 · Reliability & monitoring 5 · Composer 5 · Practice 15 · Output & wrap 4.5 |
-| Validator | `validate.py` PASSED |
-| Speaker notes | 37/37 (TUJUAN, KONSEP, ALASAN/MEKANISME, VISUAL, CONTOH, MISKONSEPSI, PERTANYAAN, TRANSISI, DURASI as relevant) |
+| Duration | 90 minutes for CORE slides (Storyboard table). Practice slot 15 minutes = Demo 1 (3) + Demo 2 (4) + practice (8) |
+| Speaker notes | 38/38, format TUJUAN · PEMBUKA · PENJELASAN · CONTOH · TANYA PESERTA · MISKONSEPSI · TRANSISI · DURASI. Detail cut from slides is under "Detail yang tidak lagi tampil di slide" |
+| Knowledge check | 1 slide (35), 6 questions. Answers and reserve questions are in the Trainer Guide §9 only |
 
-## 2. Curriculum alignment
+## 2. Curriculum alignment (§9 M5)
 
-| Requirement | Status |
+| Requirement | Slide |
 |---|---|
-| Official syllabus (Airflow + Cloud Composer) | Airflow: slides 24–29. Composer: slides 32–33. |
-| Expected output: AI-Enhanced Workflow | Slide 35 + `M5_AI_Enhanced_Workflow.md` |
-| Storyline Traditional pipeline → … → Deliver AI-enhanced data | Order 3 → 5–7 → 8–9 → 10–23 → 24–29 → 30–31 → 35 |
-| Three use cases DETECT / ENRICH / DIAGNOSE | Slides 10–12, 13–17, 18–23 |
-| Framework Input → AI → Output → Validation → Decision → Action | Slide 2, then applied per use case |
-| No code or Airflow config at the start | First code appears on slide 20 (prompt), and the Airflow snippet on slide 24 |
-| Boundaries | M3 IF theory not repeated (slide 10 recap only). M4 tools not re-taught (slide 31 only). Governance deferred to M6. |
-| Day 1 reconnection and M6 transition | Slides 2, 36 |
+| Three use cases, each with problem, approach, input, model, processing, output, destination table, human involvement, limits and an IPO diagram | Cards on 6, 9, 17. The full 9 attributes are in `M5_AI_Use_Case_Catalog.md` |
+| Claim risk | Training vs inference 10 · target/label 11 · features with calculation (claim 18127) 12 · leakage 13 · actual metrics 14 · score → threshold → category 15 · registry and activation via DAG 05 16 |
+| LLM chain Incident → Evidence → Sanitization → LLM → Validation → Human Review | 18. Also 19 (sanitization), 20 (contract and validation), 21 (mock / real / fallback), 22 (example E, no auto-remediation) |
+| Airflow | 23 (DAG/task/operator/scheduler/branch), 24 (DAG vs pipeline, `python -m msig_de.pipeline task <id> --run-id`), 25 (actual DAG 04 flow), 26 (gate branching + ONE_FAILED), 27 (DAG 05 + 10/10) |
+| Demos, practice, KC | 31–33, 34, 35 |
+| Official output AI-Enhanced Workflow | 36 + `M5_AI_Enhanced_Workflow.md` |
+| Cloud Composer (concept) | 30 |
 
-## 3. Technical accuracy and project consistency
+## 3. Typography and structure (ADDENDUM 3)
 
-| Area | Check |
-|---|---|
-| DAG names and tasks | All names match `dag_04_main_ai_pipeline.py`, `dag_05_model_training.py`, `msig_common.py`. Task inventory is in the workflow document. |
-| Operators | BashOperator via `pipeline_task`; BranchPythonOperator `gate_branch`; ShortCircuitOperator `has_changes` (DAG 02). TaskFlow, Sensors and XCom-for-data are stated as **not used**. |
-| Dependencies | Parallel profile ‖ great_expectations ‖ batch_metrics are shown as in code. The deck explicitly says there is **no** parallel per-table extraction (the master prompt's example differs from the project). |
-| Trigger rules / final status | `one_failed` failure path; `mark_run_*` exit 1. Evidence comes from the validation matrix. |
-| Features | DETECT `IF_FEATURES` and ENRICH `FEATURES` / `FORBIDDEN` copied from code. |
-| Algorithms and parameters | IF 300 trees, threshold quantile 0.95; LR vs RF parameters and selection rule from `risk.py`. |
-| Performance | Only step13 evidence values (v20261202064042). The latest retrain values are noted in the notes. The trainer-only Spearman metric is **not** shown. |
-| Thresholds | 0.15 / 0.30 from `config.yaml`. The illustrative before/after categories obey them; an earlier draft risked 0.15 → "Low", which was corrected to MEDIUM. |
-| Output fields | `anomaly_results`, `enriched_claims`, `fact_claim` risk columns, `llm_interactions` match code and DDL usage. |
-| Prompt and schema | `SYSTEM_PROMPT` excerpt and `DiagnosisModel` fields copied from `llm.py`. |
-| Real vs mock LLM | REAL_API execution is supported by scenario D, the Airflow blocked-run log and step18 stored interactions. Mock and fallback are labelled. The Anthropic provider is marked "implemented, not executed". |
-| Failure policies | Derived from code: NO_ACTIVE_MODEL handling, "refusing to enrich", hash mismatch, LLM fallback. The dedicated enrichment-failure scenario is marked **not executed**. |
-| Cloud Composer | Official renaming to Managed Service for Apache Airflow (verified). Components and responsibilities come from Google docs. Project status ILLUSTRATIVE_ONLY, labelled "Conceptual … Not Executed". |
-| Model registry / serving | Registry exists (`governance.model_registry`). A serving API, async processing and Agentic AI are stated as absent. |
+- Titles are 30 pt and one line: English ≤ 51 characters, `_ID` ≤ 57 characters. `build_M5.py` asserts ≤ 55 for English.
+- Body text is 18–20 pt. Tables, code and diagram labels are at least 16 pt.
+- Only section labels, chips, the legend and the source footer use 10–11 pt.
+- The cover keeps a 13 pt program label and a 12 pt disclaimer (footer function). Its 15 pt lines were raised to 16 pt.
+- Nodes in diagrams have no 11 pt sub-labels any more. Functions and tables moved to tables or notes.
+- Maximum 6 bullets per text block.
+- Body words per slide (including node, chip and legend labels) are mostly 40–70, measured by script. Use-case cards and demo slides are at the top of that range because of labels.
 
-## 4. ML / LLM accuracy
+## 4. Static checks (final)
 
-- Supervised vs unsupervised is correctly distinguished (IF vs LR).
-- PR-AUC is compared to the base rate. Accuracy is not used. Precision/recall are given at both thresholds.
-- The risk score is called a model score, not a validated probability. The calibration remark is sourced from scikit-learn docs.
-- Leakage controls are shown as code-enforced.
-- LLM output: structural validation is distinguished from factual correctness, using the LAB real-API example (2 of 3 hypotheses wrong).
-- Sanitization is presented as programmatic, citing OWASP LLM01/02/05/06.
-
-## 5. Visual QA
-
-All 37 slides were rendered and inspected. The following were found and fixed:
-
-| Slide | Issue | Fix |
+| Check | English | `_ID` |
 |---|---|---|
-| 2 | Time-bar labels overlapped; last label ran off the slide; syllabus text wrapped | Shorter labels, right-clamped last label, smaller font |
-| 6 | Arrow direction contradicted the ladder | "↓ more complexity" |
-| 8 | Registry arrow label crossed the arrow; "load ACTIVE" crossed the inference header | Moved labels; header placed left of the inference chain |
-| 14 | "Claim submitted" label overlapped a feature card | Label moved beside the timeline marker |
-| 15 | Metrics mini-table unreadable | Replaced by a readable metrics box |
-| 17 | Task captions overlapped | Shortened and aligned under each task |
-| 18 | Title wrapped; ML chain overlapped a card | Title shortened; chain narrowed |
-| 22 | Chain label wrapped mid-word | Relabelled "Store interaction record" |
-| 23 | Card header wrapped into body | Header shortened |
-| 25 | "features first" overlapped another caption | Moved |
-| 29 | Grid caption squeezed | Caption moved into the evidence box |
-| 31 | Unused space | Metric list enlarged |
+| `lint_deck.py --min-body 16` | 0 ERROR · 0 WARN | 0 ERROR · 0 WARN |
+| Runs < 16 pt | 11 pt only (section, chips, legend) + cover 12/13 pt | same |
+| Shapes below y 6.6 in (besides footer/slide number) | none | — |
+| Untranslated paragraphs | — | 0 (636 unique paragraphs in the dictionary) |
+| Slide number on new slides | slidenum placeholder copied by `Deck.new_slide` | same |
 
-Known minor limits:
-- Dense tables on slides 7, 28, 29, 34, 35 use 10–11.5 pt. They are acceptable for reading, but the trainer should zoom when presenting.
-- The Airflow grid screenshot is narrow; the full capture is in evidence.
-- The fake values on slide 19 (password, email, phone) are illustrative.
+## 5. Visual QA — honest status
 
-## 6. Reference QA
+- **Renders done before the stop (v2, 58 slides):**
+  - r1: all slides viewed.
+  - r2: all slides viewed after the fixes. Fixes covered node sub-labels in the use-case cards and the incident chain, wrapped titles on slides 39 and 53, the slide-17 text, and the FORBIDDEN box.
+  - The v2 `_ID` deck was never rendered.
+- **Render-based visual QA was NOT DONE for the final version** (v3, 38 slides, English and `_ID`). Rendering was turned off at the user's request (ADDENDUM 2); only static lint was run.
+- Overflow risk was reduced by:
+  - conservative text lengths;
+  - removing long identifiers from narrow boxes;
+  - an extra geometry check (no shape outside the content area).
+- Remaining risk to check visually when rendering is allowed again:
+  - slide 25: task lists in the 5 stage cards (long names such as `claim_risk_classification`);
+  - slides 6, 9, 17: node labels inside cylinder/hexagon shapes;
+  - slide 29: position of the Grafana screenshot;
+  - slides 31–33: demo instructions at 16 pt.
 
-- 14 external references with URLs/DOIs; see `M5_Reference_Register.md`.
-- OWASP 2025 item names were verified via published summaries; the official page URL is given.
-- No external performance numbers, productivity claims or fabricated DOIs.
-- Every project number on a slide is traceable to a file in `15_Execution_Evidence/` or to code.
+## 6. Technical accuracy
 
-## 7. Security QA
+- All numbers are from evidence, read-only SQL or code/config (see Source on each slide and `M5_Reference_Register.md`).
+- Corrected against the baseline:
+  - scenario D 50.9 s → 38.0 s (37.97 s, interaction 18);
+  - scenario A 87 / 0 / 87;
+  - scenario C 116 vs 36 and 0 vs 34.5;
+  - the LAB M5.4 trial (6 hypotheses);
+  - step18: 14 re-validated, 13 OK, #8 parse error;
+  - version folders 8 IF / 9 risk; registry 1 ACTIVE + 3 CANDIDATE per model.
+- RF ROC-AUC 0.6561 / PR-AUC 0.2637 is taken from the baseline chart, which is based on step13 evidence.
 
-- No real credentials, connection strings or API keys. Credential locations are named only (env vars, `.env` not shown).
-- Trainer-only ground truth (Spearman vs hidden probability) and `kunci/` answers are excluded from slides.
-- The synthetic disclaimer is on the cover and in every footer. The advisory-only statement is repeated for ENRICH.
-- No modification to the application or source code. No cloud resources were provisioned.
+## 7. Security
 
-## 8. Known limitations and discrepancies to mention
+- No credentials, `.env` or `kunci/` on slides. Slide 34 carries a "Never show .env, API keys or kunci/" banner.
+- The notes ship with the participant package, so they contain no KC answers (lint ANSWER_RE: 0 ERROR).
+- The trainer-only Spearman metric is not shown.
+- The work was read-only: no DB writes, no pipeline/Airflow runs, no external LLM calls during preparation.
 
-1. `09_Airflow_Orchestration/README.md` says 9/10 runs. The matrix JSON and `PROJECT_STATUS.md` say 10/10. The deck uses 10/10 and the notes explain the difference.
-2. LAB.md takes about 90 min against a 15-min slot; the guided path covers Steps 1–4 + M5.3, and Steps 5–6 are homework or demo.
-3. Not implemented: model serving API, async inference, Agentic AI, prediction-history table, drift monitoring, token-cost dashboard, Composer deployment.
-4. Scenario E distribution (10 HIGH / 50 LOW / 20 MEDIUM) is a query sample. The deck uses the Airflow run distribution (147 claims) instead.
+## 8. Known limitations and discrepancies
+
+1. `09_Airflow_Orchestration/README.md` says 9/10 runs, while the matrix and `PROJECT_STATUS.md` say 10/10. The deck uses 10/10.
+2. LAB.md takes about 90 minutes against a 15-minute slot. The core is M5.1–M5.4 + M5.3; M5.5 is the full track or homework.
+3. LAB.md prints numbers from a different retrain (11,028 / 1,938, ROC-AUC 0.6661). That version is not in the registry; the deck uses the ACTIVE v20261202064042.
+4. Not implemented: model serving, async inference, Agentic AI, prediction history, drift monitoring, token-cost dashboard, Composer deployment.
+5. Toolkit bugs found (reported, not fixed here):
+   - `Deck.delete` before `new_slide` reuses partnames (zip "Duplicate name").
+   - `translate_deck` drops dictionary keys that start with "_" (e.g. `_evidence()`); worked around with `code` markup.
+   - `demo_slide` / `knowledge_check_slide` / `add_code(header=…)` use fixed 11–15 pt sizes, so own helpers were used in `build_M5.py`.
